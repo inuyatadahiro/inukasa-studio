@@ -51,11 +51,24 @@ npm run build             # 产物在 dist/
 - 字体体积大（public/fonts 约 69MB），改字重前先看 `scripts/build/fetch-cjk.mjs`。
 - 站点 `astro.config.mjs` 里的 `site` 还是 `https://example.com`，上线前要改。
 
-## 素材归档说明
+## 入库范围（2026-12-02 整理）
 
-- `assets/`：原 `_dev/assets` 里的独有素材（plate 六张、logo 变体、calli2/xia/yuan 设计参考），
-  2026-12-02 补入仓库；其中 `plate-01..06.svg` 同时复制到 `public/images/`，源码里 `/images/plate-0X.svg`
-  才解析得到。
-- `shots/`（151 张界面截图，123MB）与 `dist/`、`node_modules/` 未入库，随时可重新生成。
-- `ref/kr.zip`（50MB）是 KazukiReiwa 字体发布包，字体本体已在 `public/fonts/`。
-- `src` 里还引用了 `/img/avatar-placeholder.png`，原项目里就没有这个文件，属于缺失占位，待补。
+**在库里的**：源码 `src/`、构建脚本 `scripts/`、站点资源 `public/`（字体 woff2 9 个 + 图片 + 邮件模板）、
+设计原稿 `素材页/`、logo 变体 `work/brand/`、页面用到的版面图与 logo `assets/`（plate-01..06、horizontal、tight）。
+
+**没入库的，以及原件在哪**：
+
+| 目录 | 大小 | 原因 | 原件位置 |
+|---|---|---|---|
+| `node_modules/` | 270M | 依赖 | `npm ci` 重装 |
+| `dist/` | 72M | 构建产物 | `npm run build` |
+| `shots/` | 123M | Playwright 自动截图 | 重跑脚本 |
+| `ref/` | 17M | 参考图 + 字体包（与 assets 重复） | 手机原目录 `工程打包/ref/` |
+| `public/ref/` | 919K | 未被任何页面引用 | 手机原目录 |
+| `assets/ref-src/` | 1.8M | 第三方设计参考图 | 手机原目录 `_dev/assets/ref-src/` |
+| `public/fonts/KazukiReiwa-*.ttf` | 67M | 当前 CSS 未引用（只有 woff2 在用） | `工程打包/public/fonts/` |
+| `.env` | - | 含 SMTP 授权码 | 本机 |
+
+字体说明：正文用的是 `public/fonts/` 里 9 个 woff2（Inter / Noto SC / IBM Plex Mono / Instrument Serif）。
+KazukiReiwa 三字重是标题备用字体，67MB 原件留在手机上，哪天要用再单独放 Releases 或对象存储，
+不进 git（单文件就 26MB，会把仓库撑大且无法有效压缩）。
