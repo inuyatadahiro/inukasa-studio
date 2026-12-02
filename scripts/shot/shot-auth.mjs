@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+await p.goto('http://localhost:4321/register', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1600);
+await p.screenshot({ path: 'shots/auth-reg.png' });
+await p.goto('http://localhost:4321/login', { waitUntil: 'networkidle' });
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/auth-login.png' });
+await p.setViewportSize({ width: 390, height: 844 });
+await p.goto('http://localhost:4321/register', { waitUntil: 'networkidle' });
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/auth-mobile.png' });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

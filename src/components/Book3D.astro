@@ -1,0 +1,478 @@
+---
+/**
+ * 3D 书本。
+ * 六个面拼成一个有厚度的立方体：封面、封底、书脊、书页截面、上下切口。
+ * 所有尺寸和姿态由外部传参，组件自己不知道书架布局。
+ */
+interface Props {
+  id?: string;
+  title: string;
+  vol?: string;
+  cover?: string;
+  /** 书脊图；传了就用图，没传就用程序化书脊 */
+  spineImage?: string;
+  tone?: [string, string];
+  spine?: string;
+  thickness?: number;
+  /** 抽出时的厚度，不传就按常态的 1.6 倍 */
+  thicknessOut?: number;
+  height?: number;
+  /** 初始朝向：90 = 书脊朝外，0 = 封面正对 */
+  ry?: number;
+  dz?: number;
+  rz?: number;
+  slot?: number;
+  ml?: number;
+  out?: boolean;
+  href?: string;
+}
+
+const {
+  id,
+  title,
+  vol = '',
+  cover,
+  spineImage,
+  tone = ['#4a5568', '#2d3748'],
+  spine = '#2b3a55',
+  thickness = 36,
+  thicknessOut,
+  height = 258,
+  ry = 90,
+  dz = 0,
+  rz = 0,
+  slot,
+  ml = 0,
+  out = false,
+  href,
+} = Astro.props;
+
+const slotW = slot ?? thickness + 2;
+const Tag = href ? 'a' : 'div';
+
+const vars = [
+  `--spine:${spine}`,
+  `--h:${height}px`,
+  `--t-rest:${thickness}px`,
+  `--t-thick:${thicknessOut ?? Math.round(thickness * 1.6)}px`,
+  `--ry:${ry}deg`,
+  `--slot:${slotW}px`,
+  `--dz:${dz}px`,
+  `--rz:${rz}deg`,
+  `--ml:${ml}px`,
+  `--tone-a:${tone[0]}`,
+  `--tone-b:${tone[1]}`,
+].join(';');
+---
+
+<div class:list={['bk', out && 'bk--out']} style={vars} data-id={id}>
+  <Tag class="b3d__box" href={href} aria-label={title}>
+    <span class="b3d__face b3d__front">
+      {
+        cover ? (
+          <img src={cover} alt="" loading="lazy" />
+        ) : (
+          <span class="ph">
+            <span class="ph__cn">{title}</span>
+            <span class="ph__rule" />
+            <span class="ph__en">{vol}</span>
+          </span>
+        )
+      }
+    </span>
+
+    <span class="b3d__face b3d__back"></span>
+
+    <span
+      class:list={['b3d__face', 'b3d__spine', spineImage && 'is-img']}
+      style={spineImage ? `background-image:url(${spineImage})` : undefined}
+    >
+      {!spineImage && <span class="spine-txt">{title}</span>}
+    </span>
+
+    <span class="b3d__face b3d__pages"></span>
+    <span class="b3d__face b3d__top"></span>
+    <span class="b3d__face b3d__bottom"></span>
+  </Tag>
+</div>
+
+<style>
+  /* 注册成可插值的长度，厚度才能在常态/抽出之间平滑过渡 */
+  @property --t {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 40px;
+  }
+
+  .bk {
+    --w: 200px;
+    --t: var(--t-rest, 40px);
+    position: relative;
+    width: var(--slot);
+    height: var(--h);
+    margin-left: var(--ml);
+    perspective: 1700px;
+    /* 透视原点放在底边：往 Z 轴推出去的书不会沉进架子 */
+    perspective-origin: 50% 100%;
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rz));
+    transform-origin: bottom center;
+    transition:
+      transform 620ms var(--ease),
+      --t 700ms var(--ease);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  /* 桌面端才禁掉默认手势，移动端要能滚抽屉 */
+  @media (hover: hover) and (pointer: fine) {
+    .bk {
+      touch-action: none;
+    }
+  }
+  .bk.is-drag {
+    z-index: 30;
+    cursor: grabbing;
+    transition: none;
+  }
+  .bk.is-drag .b3d__box {
+    transition: none;
+  }
+
+  .b3d__box {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    display: block;
+    width: var(--w);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: translateX(-50%) translateZ(var(--dz)) rotateY(var(--ry));
+    transition: transform 780ms var(--ease);
+    text-decoration: none;
+    color: inherit;
+  }
+  a.b3d__box {
+    cursor: pointer;
+  }
+
+  .bk:hover {
+    z-index: 6;
+  }
+  /* 悬停只轻轻往前，不翻面——翻面交给点击 */
+  .bk:hover .b3d__box {
+    transform: translateX(-50%) translateZ(calc(var(--dz) + 18px)) rotateY(var(--ry));
+  }
+
+  /* 抽出展示态 */
+  .bk.is-out {
+    z-index: 8;
+    /* 抽出来才变厚 */
+    --t: var(--t-thick, 60px);
+    /* 拿在手上就立正，不再保留架上的歪斜 */
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(0deg);
+  }
+  .bk.is-out .b3d__box,
+  .bk.is-out:hover .b3d__box {
+    /* --out-x 由脚本算出，把书挪到架子正中；--ry-out 由拖动控制朝向 */
+    transform: translateX(calc(-50% + var(--out-x, 0px))) translateZ(calc(var(--dz) + 110px)) translateY(-56px)
+      rotateY(var(--ry-out, -28deg));
+  }
+  /* 拖动转动时缩短过渡，跟手但不甩 */
+  .bk.is-rotating .b3d__box {
+    transition: transform 90ms linear;
+  }
+  /* 有一本被抽出来时，其余退到背景里去 */
+  .bk.is-dim {
+    opacity: 0.28;
+    filter: saturate(0.55);
+    transition: opacity 420ms var(--ease), filter 420ms var(--ease), transform 620ms var(--ease);
+  }
+
+  .b3d__face {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    backface-visibility: hidden;
+  }
+
+  /* ---------- 封面 ---------- */
+  .b3d__front {
+    width: var(--w);
+    height: var(--h);
+    transform: translate(-50%, -50%) translateZ(calc(var(--t) / 2));
+    border-radius: 1px 4px 4px 1px;
+    overflow: hidden;
+    box-shadow:
+      inset -1px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+  .b3d__front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 封面绕到书脊的折痕 + 圆弧高光 + 环境光 */
+  .b3d__front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.58) 0%,
+        rgba(0, 0, 0, 0.42) 1.2%,
+        rgba(0, 0, 0, 0.16) 2.6%,
+        rgba(255, 255, 255, 0.22) 3.4%,
+        rgba(0, 0, 0, 0.06) 5.5%,
+        transparent 11%
+      ),
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 6%,
+        rgba(255, 255, 255, 0.14) 7.6%,
+        transparent 9.4%,
+        transparent 100%
+      ),
+      linear-gradient(104deg, rgba(255, 255, 255, 0.18) 0%, transparent 24%, transparent 68%, rgba(0, 0, 0, 0.18) 100%);
+  }
+
+  /* ---------- 占位封面 ---------- */
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: linear-gradient(158deg, var(--tone-a) 0%, var(--tone-b) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 44px rgba(0, 0, 0, 0.22);
+  }
+  /* 烫金内框 */
+  .ph::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(226, 198, 138, 0.4);
+    pointer-events: none;
+  }
+  /* 顶部受光 + 四周压角 */
+  .ph::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 74% at 50% -6%, rgba(255, 255, 255, 0.16), transparent 62%),
+      radial-gradient(100% 100% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.26));
+  }
+  .ph__cn {
+    writing-mode: vertical-rl;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    letter-spacing: 0.26em;
+    color: rgba(245, 240, 228, 0.92);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    max-height: 74%;
+    overflow: hidden;
+  }
+  .ph__rule {
+    width: 1px;
+    height: 26px;
+    background: rgba(226, 198, 138, 0.7);
+  }
+  .ph__en {
+    writing-mode: vertical-rl;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.34em;
+    color: rgba(245, 240, 228, 0.6);
+    max-height: 40%;
+    overflow: hidden;
+  }
+
+  /* ---------- 其余五个面 ---------- */
+  .b3d__back {
+    width: var(--w);
+    height: var(--h);
+    transform: translate(-50%, -50%) rotateY(180deg) translateZ(calc(var(--t) / 2));
+    border-radius: 4px 1px 1px 4px;
+    background: linear-gradient(160deg, #e6dfcd, #d6cdb7);
+  }
+
+  .b3d__spine {
+    width: var(--t);
+    height: var(--h);
+    transform: translate(-50%, -50%) rotateY(-90deg) translateZ(calc(var(--w) / 2));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: var(--spine);
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--spine) 76%, black) 0%,
+      var(--spine) 26%,
+      color-mix(in srgb, var(--spine) 86%, white) 52%,
+      var(--spine) 76%,
+      color-mix(in srgb, var(--spine) 70%, black) 100%
+    );
+  }
+  /* 有书脊图时不再画烫印线 */
+  .b3d__spine.is-img::before,
+  .b3d__spine.is-img::after {
+    display: none;
+  }
+  /* 书脊两侧压一点暗，让它有圆柱感 */
+  .b3d__spine.is-img {
+    box-shadow:
+      inset 3px 0 7px -4px rgba(0, 0, 0, 0.5),
+      inset -3px 0 7px -4px rgba(0, 0, 0, 0.5);
+  }
+  /* 烫印横线 */
+  .b3d__spine::before,
+  .b3d__spine::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(226, 198, 138, 0.75) 18%,
+      rgba(226, 198, 138, 0.75) 82%,
+      transparent
+    );
+    opacity: 0.85;
+  }
+  .b3d__spine::before {
+    top: 13px;
+  }
+  .b3d__spine::after {
+    bottom: 13px;
+  }
+
+  .spine-txt {
+    writing-mode: vertical-rl;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: rgba(245, 240, 228, 0.9);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+    max-height: calc(100% - 44px);
+    overflow: hidden;
+  }
+
+  .b3d__pages {
+    width: var(--t);
+    height: var(--h);
+    transform: translate(-50%, -50%) rotateY(90deg) translateZ(calc(var(--w) / 2));
+    background:
+      /* 上下压暗，页块才有圆柱感 */
+      linear-gradient(
+        180deg,
+        rgba(28, 27, 21, 0.26) 0%,
+        rgba(28, 27, 21, 0) 5%,
+        rgba(255, 255, 255, 0.24) 26%,
+        rgba(28, 27, 21, 0) 54%,
+        rgba(28, 27, 21, 0.1) 86%,
+        rgba(28, 27, 21, 0.28) 100%
+      ),
+      /* 纸张束的分界，几叠纸之间会有轻微错位 */
+      linear-gradient(
+        90deg,
+        transparent 0 23%,
+        rgba(28, 27, 21, 0.09) 23% 24%,
+        transparent 24% 48%,
+        rgba(28, 27, 21, 0.07) 48% 49%,
+        transparent 49% 73%,
+        rgba(28, 27, 21, 0.09) 73% 74%,
+        transparent 74% 100%
+      ),
+      /* 一张一张的纸 */
+      repeating-linear-gradient(90deg, #faf5e7 0 1px, #cec5ad 1px 1.7px),
+      #e9e2d1;
+    box-shadow:
+      inset 0 0 22px rgba(28, 27, 21, 0.36),
+      inset 2px 0 5px -3px rgba(0, 0, 0, 0.6);
+  }
+
+  .b3d__top {
+    width: var(--w);
+    height: var(--t);
+    transform: translate(-50%, -50%) rotateX(90deg) translateZ(calc(var(--h) / 2));
+    background:
+      linear-gradient(90deg, rgba(28, 27, 21, 0.14), transparent 12%, transparent 88%, rgba(28, 27, 21, 0.14)),
+      repeating-linear-gradient(90deg, #fbf7ee 0 1px, #e0d9c6 1px 2px);
+  }
+
+  .b3d__bottom {
+    width: var(--w);
+    height: var(--t);
+    transform: translate(-50%, -50%) rotateX(-90deg) translateZ(calc(var(--h) / 2));
+    background: #ddd6c4;
+  }
+
+  /* 抽屉滑入时，书从左侧跟着滑出来，末尾带一点回弹 */
+  @keyframes bookSlideIn {
+    0% {
+      transform: translate(calc(var(--dx, 0px) - 64px), var(--dy, 0px)) rotate(calc(var(--rz) - 5deg));
+    }
+    58% {
+      transform: translate(calc(var(--dx, 0px) + 6px), var(--dy, 0px)) rotate(calc(var(--rz) + 2.2deg));
+    }
+    82% {
+      transform: translate(calc(var(--dx, 0px) - 2px), var(--dy, 0px)) rotate(calc(var(--rz) - 0.6deg));
+    }
+    100% {
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rz));
+    }
+  }
+  .bk.is-in {
+    animation: bookSlideIn 900ms cubic-bezier(0.22, 0.88, 0.24, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bk.is-in {
+      animation: none;
+    }
+    .bk,
+    .b3d__box {
+      transition-duration: 1ms;
+    }
+  }
+
+  /* 站在架上的接触阴影 */
+  .bk::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: calc(var(--slot) * 2.4);
+    height: 14px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(28, 27, 21, 0.3), transparent 68%);
+    filter: blur(4px);
+    pointer-events: none;
+  }
+  /* 抽出来的书阴影更重 */
+  .bk--out::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: calc(var(--w) * 0.82);
+    height: 16px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(28, 27, 21, 0.55), transparent 66%);
+    filter: blur(4px);
+  }
+</style>

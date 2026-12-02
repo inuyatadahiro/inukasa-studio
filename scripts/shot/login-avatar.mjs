@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 4 });
+await p.goto('http://localhost:4321/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1600);
+await p.click('.guest[data-auth="login"]');
+await p.waitForTimeout(600);
+await p.fill('input[name="email"]', 'inuyatadahiro');
+await p.fill('input[name="password"]', '123');
+await p.click('#authSubmit');
+await p.waitForTimeout(1400);
+await p.screenshot({ path: 'shots/login-avatar.png', clip: { x: 1000, y: 6, width: 440, height: 56 } });
+await b.close(); console.log('ok');

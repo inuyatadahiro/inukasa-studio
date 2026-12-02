@@ -1,0 +1,58 @@
+/**
+ * 设定集数据。
+ * 季 → 五类词条。词条状态分「已解锁 / 未解锁」，未解锁只在列表里露名字。
+ * 时间线随季变化：主角会长大，所以每季有自己的年份。
+ */
+
+export type CodexCategory = 'character' | 'event' | 'relic' | 'place' | 'faction';
+
+export type CodexEntry = {
+  id: string;
+  /** 所属季 */
+  season: string;
+  category: CodexCategory;
+  name: string;
+  /** 别名 / 称号，搜索也会命中 */
+  alias?: string[];
+  /** 列表里显示的一句话，未解锁时不展示 */
+  summary?: string;
+  /** 未解锁：列表只露名字，点开提示 */
+  unlocked: boolean;
+  /** 额外标签，搜索用 */
+  tags?: string[];
+};
+
+export type CodexSeason = {
+  id: string;
+  name: string;
+  part: string;
+  /** 元历纪年，主角随季长大 */
+  year: number;
+  unlocked: boolean;
+};
+
+export const CATEGORY_LABEL: Record<CodexCategory, string> = {
+  character: '人物',
+  event: '事件',
+  relic: '神器',
+  place: '地理',
+  faction: '势力',
+};
+
+export const CATEGORY_ORDER: CodexCategory[] = ['character', 'event', 'relic', 'place', 'faction'];
+
+export const seasons: CodexSeason[] = [
+  { id: 's1', name: '第一季', part: '启航篇', year: 529, unlocked: true },
+  { id: 'x1', name: '幕间', part: '奥之细道', year: 529, unlocked: false },
+];
+
+/** 词条。等你把数据灌进来，页面自动出内容。 */
+export const entries: CodexEntry[] = [];
+
+/** 当前时间线 = 第一个已解锁季的年份 */
+export const currentYear = (seasons.find((s) => s.unlocked) ?? seasons[0])?.year ?? 529;
+
+export const entryCount = (seasonId: string, category?: CodexCategory) =>
+  entries.filter((e) => e.season === seasonId && (!category || e.category === category)).length;
+
+export const getEntry = (id: string) => entries.find((e) => e.id === id);

@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+await p.goto('http://localhost:4321/notice', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1600);
+await p.screenshot({ path: 'shots/notice-v4.png' });
+await p.evaluate(() => window.scrollTo(0, 900));
+await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/notice-p2.png' });
+await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/notice-p3.png' });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

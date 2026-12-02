@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+await p.goto('http://localhost:4321/type-specimen.html', { waitUntil: 'networkidle', timeout: 90000 });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: 'shots/spec-1.png' });
+await p.evaluate(() => window.scrollTo(0, 900));
+await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/spec-2.png' });
+await p.evaluate(() => window.scrollTo(0, 2200));
+await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/spec-3.png' });
+await b.close();
+console.log('done');

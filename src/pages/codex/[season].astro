@@ -1,0 +1,279 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopBar from '../../components/TopBar.astro';
+import { currentUser } from '../../data/user.ts';
+import { seasons, entries, CATEGORY_LABEL, CATEGORY_ORDER } from '../../data/codex.ts';
+
+export function getStaticPaths() {
+  return seasons.filter((s) => s.unlocked).map((s) => ({ params: { season: s.id }, props: { season: s } }));
+}
+
+const { season } = Astro.props;
+const mine = entries.filter((e) => e.season === season.id);
+
+const groups = CATEGORY_ORDER.map((key) => ({
+  key,
+  label: CATEGORY_LABEL[key],
+  items: mine.filter((e) => e.category === key),
+})).filter((g) => g.items.length > 0);
+
+const total = mine.length;
+---
+
+<Base title={`${season.name} · ${season.part} — 设定集`} description="大願陟遐 设定集" bare>
+  <div class="page">
+    <div class="atmo" aria-hidden="true">
+      <span class="atmo__wash atmo__wash--a"></span>
+      <span class="atmo__wash atmo__wash--b"></span>
+    </div>
+
+    <TopBar active="codex" user={{ name: currentUser.id, avatar: currentUser.avatar }} timeline={`元历 ${season.year} 年`} />
+
+    <div class="wrap">
+      <a class="back" href="/codex">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M14 6l-6 6 6 6" />
+        </svg>
+        <span>设定集</span>
+      </a>
+
+      <header class="head">
+        <p class="head__eyebrow">元历 {season.year} 年</p>
+        <h1 class="head__title">
+          {season.name} · {season.part}
+        </h1>
+        <p class="head__meta">{total} 条</p>
+      </header>
+
+      <nav class="cats" aria-label="分类">
+        {groups.map((g) => <a class="cat" href={`#${g.key}`}>{g.label}<i>{g.items.length}</i></a>)}
+      </nav>
+
+      {
+        groups.map((g) => (
+          <section class="group" id={g.key}>
+            <h2 class="group__title">{g.label}</h2>
+            <ul class="list">
+              {g.items.map((e) => (
+                <li>
+                  {e.unlocked ? (
+                    <a class="item" href={`/codex/entry/${e.id}`}>
+                      <p class="item__name">{e.name}</p>
+                      {e.summary && <p class="item__sum">{e.summary}</p>}
+                    </a>
+                  ) : (
+                    <div class="item is-locked">
+                      <p class="item__name">{e.name}</p>
+                      <p class="item__lock">未解锁</p>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      {total === 0 && <p class="empty">这一季还没有条目</p>}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    position: relative;
+    min-height: 100svh;
+  }
+  .atmo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .atmo__wash {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.45;
+  }
+  .atmo__wash--a {
+    width: 44vw;
+    height: 44vw;
+    left: -12vw;
+    top: -6vw;
+    background: radial-gradient(circle, rgba(111, 131, 173, 0.45), transparent 68%);
+  }
+  .atmo__wash--b {
+    width: 42vw;
+    height: 38vw;
+    right: -10vw;
+    bottom: -12vw;
+    background: radial-gradient(circle, rgba(142, 127, 168, 0.4), transparent 68%);
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 196px clamp(16px, 4vw, 40px) 80px;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    transition: color 220ms;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+
+  .head {
+    margin: 22px 0 0;
+  }
+  .head__eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    color: var(--accent);
+  }
+  .head__title {
+    margin: 12px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+  }
+  .head__meta {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-4);
+  }
+
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 26px 0 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    transition: all 240ms var(--ease);
+  }
+  .cat:hover {
+    color: var(--ink);
+    border-color: rgba(28, 27, 21, 0.28);
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .cat i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-4);
+  }
+
+  .group {
+    margin-top: 34px;
+    scroll-margin-top: 120px;
+  }
+  .group__title {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--ink-2);
+  }
+  .group__title::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    margin-right: 9px;
+    vertical-align: 5px;
+    background: var(--accent);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .item {
+    display: block;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.45);
+    transition: border-color 260ms var(--ease), background 260ms var(--ease), transform 300ms var(--ease);
+  }
+  a.item:hover {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(28, 27, 21, 0.22);
+    transform: translateY(-1px);
+  }
+  .item__name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+  .item__sum {
+    margin: 7px 0 0;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+  .item.is-locked {
+    background: rgba(255, 255, 255, 0.24);
+    cursor: default;
+  }
+  .item.is-locked .item__name {
+    color: var(--ink-3);
+  }
+  .item__lock {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--ink-4);
+  }
+
+  .empty {
+    margin: 40px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-4);
+  }
+
+  @media (max-width: 860px) {
+    .wrap {
+      padding-top: 150px;
+    }
+  }
+</style>

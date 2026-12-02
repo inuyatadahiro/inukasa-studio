@@ -1,0 +1,352 @@
+---
+import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
+
+const period = '2027 年 第一期';
+const range = '1 月 1 日（周五）— 1 月 8 日（周五）';
+
+const hold: string[] = [
+  '休整网页',
+  '编排编年史',
+  '新角色的画师立绘补充',
+  '编写第二季的主题曲，包括编曲',
+];
+---
+
+<Base title="休刊公告 — 大願陟遐" description="2027 年第一期休刊公告" bare>
+  <!-- 雾与樱：只做极轻的一层，不干扰阅读 -->
+  <div class="atmo" aria-hidden="true">
+    <span class="atmo__wash atmo__wash--a"></span>
+    <span class="atmo__wash atmo__wash--b"></span>
+  </div>
+
+  <div class="page">
+    <TopBar active="event" />
+
+    <article class="notice">
+      <!-- 期号 -->
+      <div class="notice__meta">
+        <span class="notice__period">{period}</span>
+        <span class="notice__range">{range}</span>
+        <span class="notice__state" data-state="off">
+          <span class="notice__dot" aria-hidden="true"></span>
+          休刊中
+        </span>
+      </div>
+
+      <h1 class="notice__title">休刊公告</h1>
+
+      <h2 class="notice__h2">休刊原因</h2>
+
+      <ul class="hold">
+        {hold.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <p class="apology">个人产能有限，十分抱歉。</p>
+
+      <!-- 恢复 -->
+      <h2 class="notice__h2">预计恢复</h2>
+      <p class="resume">
+        2027 年 2 月 · 第六期
+      </p>
+
+      <h2 class="notice__h2">恢复后先更新</h2>
+      <p>
+        全新番外传记《寻找失落之城》——主角忠孝、小武一行人踏上失落遗迹，
+        途中遇到伯恩山兽人莫汉汗的奇幻旅程。
+      </p>
+      <p>
+        幕间物语属于短篇，预计 6 万字完结。其后恢复主线正文的连载。
+      </p>
+
+      <p class="thanks">
+        十分感谢小伙伴们的一路支持。
+      </p>
+
+      <!-- 落款 -->
+      <footer class="sign">
+        <div class="sign__text">
+          <p class="sign__to">此致</p>
+          <p class="sign__name">犬弥忠浩</p>
+          <p class="sign__studio">大願陟遐 · 犬笠工作室</p>
+        </div>
+      </footer>
+
+      <div class="slogan">
+        <p>Miles to go · hand in hand</p>
+        <p>山水间 · 与您执手</p>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page {
+    position: relative;
+    z-index: 2;
+    min-height: 100svh;
+    padding: clamp(206px, 24vh, 258px) clamp(20px, 5vw, 60px) clamp(60px, 9vh, 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ---------- 氛围 ---------- */
+  .atmo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .atmo__wash {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+  }
+  .atmo__wash--a {
+    width: 46vw;
+    height: 46vw;
+    top: -12vw;
+    right: -10vw;
+    background: radial-gradient(circle, rgba(111, 131, 173, 0.36), transparent 68%);
+  }
+  .atmo__wash--b {
+    width: 38vw;
+    height: 38vw;
+    bottom: -8vw;
+    left: -12vw;
+    background: radial-gradient(circle, rgba(138, 120, 168, 0.26), transparent 70%);
+  }
+
+  /* ---------- 顶部标识 ---------- */
+  .brand {
+    width: min(560px, 100%);
+    position: relative;
+    margin-bottom: clamp(34px, 6vh, 70px);
+  }
+  .brand__back {
+    position: absolute;
+    left: -6px;
+    top: 2px;
+    font-size: 15px;
+    color: var(--ink-4);
+    transition: color 220ms, transform 320ms var(--ease);
+  }
+  .brand__back:hover {
+    color: var(--ink);
+    transform: translateX(-3px);
+  }
+  .brand__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .brand__studio {
+    height: 54px;
+    width: auto;
+  }
+  .brand__cross {
+    font-size: 11px;
+    color: var(--ink-4);
+  }
+  .brand__title {
+    height: 60px;
+    width: auto;
+    opacity: 0.96;
+  }
+
+  /* ---------- 正文 ---------- */
+  .notice {
+    width: min(660px, 100%);
+    font-family: var(--font-serif);
+    color: var(--ink-2);
+  }
+
+  .notice__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(28, 27, 21, 0.07);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+  }
+  .notice__period {
+    color: var(--ink);
+    letter-spacing: 0.14em;
+  }
+  .notice__range {
+    color: var(--ink-4);
+    font-size: 11.5px;
+  }
+  .notice__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(168, 57, 42, 0.32);
+    color: var(--accent);
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    background: rgba(168, 57, 42, 0.05);
+  }
+  .notice__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.14);
+  }
+
+  .notice__title {
+    margin: clamp(30px, 5vh, 52px) 0 0;
+    font-size: clamp(34px, 4.4vw, 52px);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .notice p {
+    margin: 0 0 20px;
+    font-size: clamp(15px, 1.15vw, 16.5px);
+    line-height: 2.4;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+    text-indent: 2em;
+  }
+  .notice p.no-indent,
+  .apology,
+  .thanks,
+  .resume {
+    text-indent: 0;
+  }
+
+  /* 休刊原因 */
+  .hold {
+    list-style: none;
+    margin: 8px 0 28px;
+    padding: 0;
+  }
+  .hold li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 15px;
+    font-size: clamp(15px, 1.15vw, 16px);
+    line-height: 2.1;
+    letter-spacing: 0.04em;
+  }
+  .hold li:last-child {
+    margin-bottom: 0;
+  }
+  .hold li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.86em;
+    width: 6px;
+    height: 1px;
+    background: var(--ink-4);
+  }
+
+  .apology {
+    color: var(--ink-3);
+  }
+
+  .notice__h2 {
+    margin: clamp(40px, 5vw, 62px) 0 16px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.42em;
+    color: var(--ink-3);
+  }
+  .notice__h2::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    margin-right: 12px;
+    vertical-align: 0.32em;
+    background: var(--accent);
+  }
+
+  .resume {
+    font-size: clamp(18px, 1.7vw, 23px) !important;
+    letter-spacing: 0.16em !important;
+    color: var(--accent) !important;
+    line-height: 1.6 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .thanks {
+    margin-top: 34px !important;
+    color: var(--ink);
+    letter-spacing: 0.06em !important;
+  }
+
+  /* ---------- 落款 ---------- */
+  .sign {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 46px;
+    padding-top: 4px;
+  }
+  .sign__text {
+    text-align: right;
+  }
+  .sign__to {
+    margin: 0 0 6px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.3em !important;
+    color: var(--ink-4) !important;
+  }
+  .sign__name {
+    margin: 0 0 8px !important;
+    font-size: clamp(20px, 2vw, 26px) !important;
+    letter-spacing: 0.24em !important;
+    color: var(--ink) !important;
+    line-height: 1.5 !important;
+  }
+  .sign__studio {
+    margin: 0 !important;
+    font-size: 12px !important;
+    letter-spacing: 0.16em !important;
+    color: var(--ink-3) !important;
+  }
+
+  .slogan {
+    margin-top: clamp(50px, 8vh, 96px);
+    text-align: center;
+  }
+  .slogan p {
+    margin: 0 0 8px;
+    font-family: var(--font-latin);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--ink-4);
+    line-height: 1.9;
+  }
+  .slogan p:last-child {
+    font-family: var(--font-serif);
+    letter-spacing: 0.26em;
+  }
+
+  @media (max-width: 640px) {
+    .notice__title {
+      letter-spacing: 0.2em;
+    }
+    .notice__state {
+      margin-left: 0;
+    }
+    .sign {
+      text-align: left;
+    }
+  }
+</style>

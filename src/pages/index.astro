@@ -1,0 +1,1441 @@
+---
+import Base from '../layouts/Base.astro';
+import Atmosphere from '../components/Atmosphere.astro';
+import { site } from '../data/site.ts';
+import { currentUser } from '../data/user.ts';
+
+/**
+ * 展示框内容：现在只有一条公告。
+ * 以后更新只换图 —— 把新图放进 public/img/，改这里的 image 即可，
+ * 文字位置按木牌区域的百分比定位，换同构图的图不会跑位。
+ */
+/** 右上角连载状态：两种显示 —— 缩略 + 悬停/点开展开 */
+const serial = {
+  state: 'off' as 'on' | 'off',
+  label: '休刊中',
+  resume: '下周',
+  brief: '预计下周恢复连载',
+  plans: [
+    {
+      title: '更新企划',
+      items: ['番外传记《寻找失落之城》', '幕间物语《奥之细道》'],
+    },
+    {
+      title: '主线正文 · 第二季',
+      items: ['预计 2 月 · 第 6 期'],
+    },
+  ],
+};
+
+type Board = {
+  image: string;
+  /** board = 空白木牌，需要叠字；art = 已经排好版的成品图 */
+  mode: 'board' | 'art';
+  kicker?: string;
+  year?: string;
+  title?: string;
+};
+
+// 以后加公告：往这个数组里追加一项即可，左右箭头会自动启用
+// board 模式要靠 knockout.mjs 抠透明底；art 模式直接用原图铺满
+const source: Board[] = [
+  {
+    image: '/img/notice-s1-finish.jpg',
+    mode: 'art',
+  },
+  {
+    image: '/img/notice-event.jpg',
+    mode: 'art',
+  },
+  {
+    image: '/img/notice-board.png',
+    mode: 'board',
+    kicker: '连载公告',
+    year: '2027 年',
+    title: '第一期企划',
+  },
+];
+
+const boards: Board[] = source;
+---
+
+<Base>
+  <!-- 全屏主背景 -->
+  <div class="stage-bg" aria-hidden="true"></div>
+
+  <!-- 氛围层：雾 + 樱花瓣 -->
+  <Atmosphere />
+
+  <div class="stage">
+    <!-- 顶栏 -->
+    <header class="top">
+      <a class="top__brand" href="/">
+        <span class="top__name">犬笠工作室 × 《大願陟遐》</span>
+      </a>
+
+      <div class="top__right">
+        <div class="status" id="status" data-state={serial.state}>
+          <button class="status__btn" type="button" aria-expanded="false" aria-controls="statusPanel">
+            <span class="status__dot" aria-hidden="true"></span>
+            <span class="status__label">{serial.label}</span>
+            <span class="status__bar" aria-hidden="true"></span>
+            <span class="status__brief">{serial.brief}</span>
+          </button>
+
+          <div class="status__panel" id="statusPanel">
+            <p class="status__head">
+              <span class="status__dot" aria-hidden="true"></span>
+              {serial.label}
+            </p>
+
+            <p class="status__resume">
+              预计 <b>{serial.resume}</b> 恢复连载
+            </p>
+
+            {
+              serial.plans.map((plan) => (
+                <div class="plan">
+                  <p class="plan__title mono">{plan.title}</p>
+                  <ul class="plan__list">
+                    {plan.items.map((it) => (
+                      <li>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+
+            <a class="status__more" href="/notice">查看详细更新企划 →</a>
+          </div>
+        </div>
+
+        <span class="top__split" aria-hidden="true"></span>
+
+        <div class="authlinks" id="authLinks">
+          <button class="guest" type="button" data-auth="login" aria-label="登录或注册">
+            <img class="guest__avatar" src="/img/guest-avatar.png" alt="" />
+            <span class="guest__txt">登录 / 注册</span>
+          </button>
+        </div>
+
+        <div class="user" id="userBox" hidden>
+          <button class="user__btn" type="button" id="userBtn" aria-haspopup="true" aria-expanded="false">
+            <img class="user__avatar" id="userAvatar" src="/img/guest-avatar.png" alt="" />
+            <span class="user__name" id="userName">{currentUser.id}</span>
+            <svg class="user__caret" viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M2.5 4.5L6 8l3.5-3.5" />
+            </svg>
+          </button>
+
+          <div class="user__menu" id="userMenu">
+            <a href="/account#shelf">我的书架</a>
+            <a href="/account">账户设置</a>
+            <button type="button" id="logoutBtn">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主区 -->
+    <main class="main">
+      <div class="hero-group">
+      <!-- 展示框：毛玻璃托盘 + 公告板 -->
+      <div class="deck" id="showcase">
+        <div class="deck__glass">
+          <div class="stack" id="stack">
+            {
+              boards.map((b, i) => (
+                <figure class={`stack-card stack-card--${b.mode}`} data-i={i}>
+                  <img class="stack-card__img" src={b.image} alt={b.kicker ?? '公告'} />
+                  {b.mode === 'board' && (
+                    <figcaption class="stack-card__text">
+                      <p class="stack-card__kicker">{b.kicker}</p>
+                      <p class="stack-card__year">{b.year}</p>
+                      <p class="stack-card__title">{b.title}</p>
+                    </figcaption>
+                  )}
+                </figure>
+              ))
+            }
+          </div>
+
+          <button class="deck__nav deck__nav--prev" type="button" aria-label="上一条公告">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button class="deck__nav deck__nav--next" type="button" aria-label="下一条公告">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <div class="deck__pager mono">
+            <span id="boardNow">01</span><span class="deck__sep">/</span><span id="boardAll">01</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方说明与入口 -->
+      <div class="caption">
+        <div class="caption__text">
+          <p class="caption__season">第一季 · 启航篇</p>
+          <p class="caption__state">开催中</p>
+        </div>
+        <a class="cta" href="#read">去阅读</a>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 登录 / 注册弹层 -->
+  <div class="auth" id="authModal" aria-hidden="true">
+    <div class="auth__scrim" data-auth-close></div>
+
+    <div class="auth__card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <img class="auth__logo" src="/img/logo-studio-wide.png" alt="犬笠工作室" />
+      <button class="auth__x" type="button" data-auth-close aria-label="关闭">×</button>
+
+      <div class="auth__tabs" role="tablist">
+        <button type="button" data-auth="login" class="is-on">登录</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-auth="register">注册</button>
+      </div>
+
+      <h2 class="auth__title" id="authTitle">欢迎回来</h2>
+
+      <form class="auth__form" novalidate>
+        <label class="afield">
+          <span>邮箱</span>
+          <input type="email" name="email" placeholder="you@example.com" autocomplete="email" />
+        </label>
+
+        <label class="afield">
+          <span>密码</span>
+          <input type="password" name="password" placeholder="至少 8 位" autocomplete="current-password" />
+        </label>
+
+        <label class="afield" data-only="register" hidden>
+          <span>确认密码</span>
+          <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
+        </label>
+
+        <div class="auth__row">
+          <label class="acheck">
+            <input type="checkbox" name="remember" />
+            <span data-only="login">在这台设备上保持登录</span>
+            <span data-only="register" hidden>我已阅读并同意服务条款</span>
+          </label>
+          <a class="alink" href="#reset" data-only="login">忘记密码</a>
+        </div>
+
+        <p class="auth__err" hidden></p>
+
+        <button class="abtn" type="submit" id="authSubmit">登录</button>
+      </form>
+
+      <p class="auth__hint">内测中 · 账号系统尚未对外开放</p>
+    </div>
+
+    <div class="auth__slogan">
+      <p class="auth__slogan-en">Paint the world · with a pen</p>
+      <p class="auth__slogan-cn">你我一同 · 绘制世界</p>
+    </div>
+  </div>
+
+</Base>
+
+<style>
+  .stage {
+    position: relative;
+    z-index: 2;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  /* ---------- 主背景 ---------- */
+  .stage-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: url('/img/bg-main.jpg') center / cover no-repeat;
+  }
+  .stage-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(245, 240, 228, 0.7) 0%, rgba(245, 240, 228, 0.16) 16%, transparent 32%),
+      linear-gradient(0deg, rgba(245, 240, 228, 0.54) 0%, transparent 24%);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px clamp(20px, 3vw, 46px) 14px;
+  }
+  .top__name {
+    font-family: var(--font-serif);
+    font-size: clamp(14px, 1.25vw, 17px);
+    letter-spacing: 0.08em;
+  }
+  .top__right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  /* ---------- 连载状态 ---------- */
+  .status {
+    position: relative;
+  }
+  .status__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+  .status__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    transition: background 300ms var(--ease), box-shadow 300ms var(--ease);
+  }
+  .status[data-state='off'] .status__dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.16);
+  }
+  .status[data-state='on'] .status__dot {
+    background: #4c7a57;
+    box-shadow: 0 0 0 3px rgba(76, 122, 87, 0.18);
+  }
+  .status__bar {
+    width: 1px;
+    height: 11px;
+    background: var(--line-2);
+    flex: none;
+  }
+  .status__brief {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 展开面板 */
+  .status__panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    width: min(370px, calc(100vw - 40px));
+    padding: 18px 20px 16px;
+    border-radius: 16px;
+    background: linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(252, 249, 242, 0.52) 46%,
+      rgba(255, 255, 255, 0.68) 100%
+    );
+    -webkit-backdrop-filter: blur(34px) saturate(1.85) brightness(1.06);
+    backdrop-filter: blur(34px) saturate(1.85) brightness(1.06);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+      0 2px 4px rgba(28, 27, 21, 0.05),
+      0 30px 60px -34px rgba(28, 27, 21, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 260ms var(--ease), transform 320ms var(--ease), visibility 260ms;
+    z-index: 80;
+    text-align: left;
+  }
+  .status:hover .status__panel,
+  .status.is-open .status__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* 液态高光 */
+  .status__panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 58% at 18% -12%,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0) 62%
+    );
+  }
+  /* 内部内容压在光层之上 */
+  .status__panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .status__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+
+  .status__resume {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    background: rgba(168, 57, 42, 0.06);
+    border-left: 2px solid var(--accent);
+    border-radius: 3px;
+  }
+  .status__resume b {
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+  }
+
+  .plan {
+    padding: 12px 0 10px;
+    border-top: 1px solid var(--line);
+  }
+  .plan__title {
+    margin: 0 0 8px;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    color: var(--ink-3);
+  }
+  .plan__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .plan__list li {
+    position: relative;
+    padding-left: 12px;
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    line-height: 1.85;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+  .plan__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ink-4);
+  }
+
+  .status__more {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .top__split {
+    width: 1px;
+    height: 13px;
+    background: var(--line-2);
+  }
+  .top__auth {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    transition: color 220ms;
+  }
+  .top__auth:hover {
+    color: var(--accent);
+  }
+  .top__slash {
+    color: var(--ink-4);
+    font-size: 12px;
+    margin: 0 -7px;
+  }
+
+  /* ---------- 主区 ---------- */
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    min-width: 0;
+    /* 右侧补一条与侧栏等宽的内边距，让内容在整屏视觉中央 */
+    padding: clamp(18px, 4.2vh, 52px) var(--rail-w) clamp(24px, 4vh, 48px) 0;
+    overflow: hidden;
+  }
+
+  .hero-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(26px, 4.6vh, 56px);
+    width: 100%;
+    min-height: 0;
+  }
+
+  /* 毛玻璃托盘 */
+  .deck {
+    position: relative;
+    width: min(900px, 86%);
+    align-self: center;
+    filter: drop-shadow(0 34px 60px rgba(20, 30, 20, 0.32));
+  }
+  .deck__glass {
+    position: relative;
+    padding: 13px 13px 44px;
+    border-radius: 26px;
+    background: linear-gradient(158deg, rgba(255, 255, 255, 0.56) 0%, rgba(250, 247, 238, 0.3) 54%, rgba(255, 255, 255, 0.44) 100%);
+    -webkit-backdrop-filter: blur(26px) saturate(1.55);
+    backdrop-filter: blur(26px) saturate(1.55);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  /* ---------- 三卡槽堆叠 ---------- */
+  .stack {
+    --cw: min(560px, 58vw);
+    position: relative;
+    width: var(--cw);
+    aspect-ratio: 1080 / 620;
+    margin: 0 auto;
+  }
+  .stack-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 4px;
+    transform-origin: center center;
+    transition:
+      transform 820ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 520ms var(--ease),
+      filter 520ms var(--ease);
+    will-change: transform;
+  }
+  .stack-card[data-pos='center'] {
+    transform: translateX(0) scale(1);
+    z-index: 3;
+    opacity: 1;
+    filter: drop-shadow(0 18px 34px rgba(20, 30, 20, 0.32))
+      drop-shadow(0 2px 6px rgba(20, 30, 20, 0.18));
+  }
+  .stack-card[data-pos='right'] {
+    transform: translateX(50%) scale(0.52);
+    z-index: 2;
+    opacity: 0.94;
+    filter: brightness(0.9) saturate(0.9);
+  }
+  .stack-card[data-pos='left'] {
+    transform: translateX(-50%) scale(0.52);
+    z-index: 2;
+    opacity: 0.94;
+    filter: brightness(0.9) saturate(0.9);
+  }
+
+  .stack-card__img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .stack-card--art .stack-card__img {
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  /* 木牌：透明底，右移让木牌落回中轴 */
+  .stack-card--board .stack-card__img {
+    object-fit: contain;
+    transform: translateX(10%) scale(1.1);
+  }
+
+  /* 木牌叠字 */
+  .stack-card__text {
+    position: absolute;
+    left: 25%;
+    top: 47%;
+    width: 40%;
+  }
+  .stack-card__kicker {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(9px, 0.8vw, 11.5px);
+    letter-spacing: 0.44em;
+    color: #6b4a26;
+  }
+  .stack-card__kicker::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 9px;
+    vertical-align: 0.28em;
+    background: var(--accent);
+  }
+  .stack-card__year {
+    margin: 10px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(12px, 1.2vw, 16px);
+    letter-spacing: 0.36em;
+    color: #4d361c;
+    text-shadow: 0 1px 0 rgba(255, 244, 220, 0.5);
+  }
+  .stack-card__title {
+    margin: 3px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(17px, 2vw, 29px);
+    letter-spacing: 0.14em;
+    line-height: 1.35;
+    color: #2e1f0c;
+    text-shadow:
+      0 1px 0 rgba(255, 246, 226, 0.62),
+      0 2px 6px rgba(60, 40, 16, 0.14);
+  }
+
+  /* 左右切换 */
+  .deck__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 26px -12px rgba(20, 30, 20, 0.55);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 280ms var(--ease), opacity 240ms, background 240ms;
+  }
+  .deck__nav--prev {
+    left: -46px;
+  }
+  .deck__nav--next {
+    right: -46px;
+  }
+  .deck__nav:hover {
+    transform: translateY(-50%) scale(1.06);
+    background: #fff;
+  }
+  .deck__nav.swiper-button-disabled {
+    opacity: 0.42;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* 页码 */
+  .deck__pager {
+    position: absolute;
+    right: 24px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--ink-3);
+  }
+  .deck__sep {
+    color: var(--ink-4);
+  }
+
+  /* 公告按钮触发时，框轻微亮一下 */
+  .deck.is-ping {
+    animation: ping 900ms var(--ease);
+  }
+  @keyframes ping {
+    0%, 100% { filter: drop-shadow(0 34px 60px rgba(20, 30, 20, 0.32)); }
+    40% { filter: drop-shadow(0 34px 60px rgba(20, 30, 20, 0.32)) brightness(1.07); }
+  }
+
+  /* ---------- 下方说明 ---------- */
+  .caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: 0;
+    text-align: center;
+  }
+  .caption__text {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 7px 20px;
+    border-radius: 999px;
+    background: rgba(250, 247, 238, 0.66);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .caption__season {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(17px, 1.6vw, 23px);
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+  .caption__state {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(12px, 1vw, 14px);
+    letter-spacing: 0.18em;
+    color: var(--accent);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 176px;
+    padding: 17px 44px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    letter-spacing: 0.24em;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 3px 6px rgba(20, 30, 20, 0.08),
+      0 20px 44px -20px rgba(20, 30, 20, 0.55);
+    transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 3px 6px rgba(20, 30, 20, 0.08),
+      0 26px 52px -20px rgba(20, 30, 20, 0.6);
+  }
+
+
+
+  /* ---------- 顶栏登录态 ---------- */
+  .authlinks {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .authlinks[hidden] {
+    display: none;
+  }
+
+  .guest {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 3px 14px 3px 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    cursor: pointer;
+    transition: background 240ms var(--ease), border-color 240ms;
+  }
+  .guest:hover {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+  .guest__avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: block;
+    object-fit: cover;
+    background: #efe7d8;
+    box-shadow: inset 0 0 0 1px rgba(28, 27, 21, 0.08);
+  }
+  .guest__txt {
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+
+  .user {
+    position: relative;
+  }
+  .user[hidden] {
+    display: none;
+  }
+  .user__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: background 240ms var(--ease), border-color 240ms;
+  }
+  .user__btn:hover {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+  .user__avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: block;
+    object-fit: cover;
+    background: #efe7d8;
+    box-shadow: inset 0 0 0 1px rgba(28, 27, 21, 0.08);
+  }
+  .user__name {
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    max-width: 16ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .user__caret {
+    color: var(--ink-4);
+    transition: transform 280ms var(--ease);
+  }
+  .user.is-open .user__caret {
+    transform: rotate(180deg);
+  }
+
+  .user__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 158px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(252, 249, 242, 0.96);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 22px 44px -28px rgba(20, 30, 20, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 220ms var(--ease), transform 300ms var(--ease), visibility 220ms;
+    z-index: 80;
+  }
+  .user.is-open .user__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .user__menu a,
+  .user__menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    text-align: left;
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 200ms, color 200ms;
+  }
+  .user__menu a:hover,
+  .user__menu button:hover {
+    background: rgba(168, 57, 42, 0.07);
+    color: var(--ink);
+  }
+  .user__menu button#logoutBtn:hover {
+    color: var(--accent);
+  }
+
+
+  /* ---------- 登录 / 注册弹层 ---------- */
+  .auth {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms var(--ease);
+  }
+  .auth.is-open {
+    pointer-events: auto;
+    opacity: 1;
+  }
+  .auth__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(22, 30, 22, 0);
+    -webkit-backdrop-filter: blur(0px) saturate(1);
+    backdrop-filter: blur(0px) saturate(1);
+    transition:
+      background 400ms var(--ease),
+      -webkit-backdrop-filter 400ms var(--ease),
+      backdrop-filter 400ms var(--ease);
+  }
+  .auth.is-open .auth__scrim {
+    background: rgba(22, 30, 22, 0.4);
+    -webkit-backdrop-filter: blur(7px) saturate(0.9);
+    backdrop-filter: blur(7px) saturate(0.9);
+  }
+
+  .auth__card {
+    position: relative;
+    width: min(432px, 100%);
+    padding: 30px 32px 26px;
+    border-radius: 22px;
+    background: linear-gradient(
+      156deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(250, 247, 238, 0.9) 52%,
+      rgba(255, 255, 255, 0.93) 100%
+    );
+    -webkit-backdrop-filter: blur(34px) saturate(1.7);
+    backdrop-filter: blur(34px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.5),
+      0 44px 96px -52px rgba(10, 16, 10, 0.8);
+    transform: translateY(12px) scale(0.99);
+    transition: transform 420ms var(--ease);
+    overflow: hidden;
+  }
+  .auth.is-open .auth__card {
+    transform: none;
+  }
+  .auth__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(116% 50% at 18% -10%, rgba(255, 255, 255, 0.8), transparent 58%);
+  }
+
+  /* 卡片右上角的标识 */
+  .auth__logo {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    height: 38px;
+    width: auto;
+    opacity: 0.9;
+    mix-blend-mode: multiply;
+  }
+  .auth__x {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 27, 21, 0.12);
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink-3);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 320ms var(--ease), color 240ms;
+  }
+  .auth__x:hover {
+    transform: rotate(90deg);
+    color: var(--ink);
+  }
+
+  .auth__tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 40px 0 0;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--ink-4);
+  }
+  .auth__tabs button {
+    padding: 0 0 3px;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--ink-4);
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+    transition: color 240ms, border-color 240ms;
+  }
+  .auth__tabs button.is-on {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .auth__title {
+    position: relative;
+    z-index: 1;
+    margin: 18px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.4vw, 29px);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .auth__form {
+    position: relative;
+    z-index: 1;
+    margin-top: 24px;
+    display: grid;
+    gap: 15px;
+  }
+  .afield span {
+    display: block;
+    margin-bottom: 7px;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+  .afield input {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(28, 27, 21, 0.12);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 240ms var(--ease), background 240ms var(--ease), box-shadow 240ms var(--ease);
+  }
+  .afield input::placeholder {
+    color: var(--ink-4);
+  }
+  .afield input:focus {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(168, 57, 42, 0.45);
+    box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.1);
+  }
+
+  .auth__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .acheck {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+  .acheck input {
+    width: 13px;
+    height: 13px;
+    accent-color: var(--accent);
+  }
+  .alink {
+    color: var(--ink-3);
+    border-bottom: 1px solid transparent;
+    transition: color 220ms, border-color 220ms;
+  }
+  .alink:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .abtn {
+    margin-top: 6px;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 0.26em;
+    cursor: pointer;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 16px 32px -22px rgba(12, 18, 12, 0.6);
+    transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
+  }
+  .abtn:hover {
+    transform: translateY(-1.5px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 22px 40px -22px rgba(12, 18, 12, 0.65);
+  }
+
+  .auth__err {
+    margin: -4px 0 0;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .auth__hint {
+    position: relative;
+    z-index: 1;
+    margin: 16px 0 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    color: var(--ink-4);
+  }
+
+  .auth__slogan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(20px, 4vh, 42px);
+    text-align: center;
+    pointer-events: none;
+  }
+  .auth__slogan-en {
+    margin: 0;
+    font-family: var(--font-latin);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 14px rgba(10, 16, 10, 0.55);
+  }
+  .auth__slogan-cn {
+    margin: 8px 0 0;
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.42em;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 1px 14px rgba(10, 16, 10, 0.55);
+  }
+
+  .top__auth {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 900px) {
+    .stage {
+      padding-left: 0;
+      padding-bottom: 70px;
+    }
+    .top {
+      padding: 14px 16px 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .top__hint,
+    .top__split {
+      display: none;
+    }
+    .deck {
+      width: 94%;
+    }
+    .deck__nav {
+      width: 32px;
+      height: 32px;
+    }
+    .deck__nav--prev {
+      left: -10px;
+    }
+    .deck__nav--next {
+      right: -10px;
+    }
+    .showcase__kicker {
+      letter-spacing: 0.3em;
+    }
+    .showcase__title {
+      margin-top: 6px;
+    }
+  }
+</style>
+
+<script>
+  import { currentUser } from '../data/user.ts';
+
+  const stack = document.getElementById('stack');
+  const nowEl = document.getElementById('boardNow');
+  const allEl = document.getElementById('boardAll');
+
+  if (stack) {
+    const cards = [...stack.querySelectorAll<HTMLElement>('.stack-card')];
+    const total = cards.length;
+    let current = 0;
+
+    if (allEl) allEl.textContent = String(total).padStart(2, '0');
+
+    const render = () => {
+      cards.forEach((card, i) => {
+        const off = (i - current + total) % total;
+        card.dataset.pos = off === 0 ? 'center' : off === 1 ? 'right' : 'left';
+      });
+      if (nowEl) nowEl.textContent = String(current + 1).padStart(2, '0');
+    };
+
+    const go = (step: number) => {
+      current = (current + step + total) % total;
+      render();
+    };
+
+    render();
+
+    document.querySelector('.deck__nav--prev')?.addEventListener('click', () => go(-1));
+    document.querySelector('.deck__nav--next')?.addEventListener('click', () => go(1));
+
+    // 自动轮播，悬停暂停
+    let timer = 0;
+    const start = () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(() => go(1), 5200);
+    };
+    const stop = () => window.clearInterval(timer);
+
+    const deckEl = document.getElementById('showcase');
+    deckEl?.addEventListener('mouseenter', stop);
+    deckEl?.addEventListener('mouseleave', start);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+  }
+
+  /* 连载状态：hover 展开（桌面），点击切换（触屏） */
+  const statusEl = document.getElementById('status');
+  const statusBtn = statusEl?.querySelector<HTMLElement>('.status__btn');
+
+  statusBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = statusEl!.classList.toggle('is-open');
+    statusBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!statusEl?.classList.contains('is-open')) return;
+    if (!statusEl.contains(e.target as Node)) {
+      statusEl.classList.remove('is-open');
+      statusBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      statusEl?.classList.remove('is-open');
+      statusBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* 登录 / 注册弹层：不跳页，就地切换 */
+  const authEl = document.getElementById('authModal');
+  const authTitle = document.getElementById('authTitle');
+  const authSubmit = document.getElementById('authSubmit');
+  const authTabBtns = [...document.querySelectorAll<HTMLElement>('.auth__tabs [data-auth]')];
+  const authFields = [...document.querySelectorAll<HTMLElement>('[data-only]')];
+
+  let authMode: 'login' | 'register' = 'login';
+
+  const renderAuth = () => {
+    const isReg = authMode === 'register';
+    if (authTitle) authTitle.textContent = isReg ? '加入旅途' : '欢迎回来';
+    if (authSubmit) authSubmit.textContent = isReg ? '创建账号' : '登录';
+
+    authTabBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.auth === authMode));
+
+    authFields.forEach((el) => {
+      const only = el.dataset.only;
+      el.hidden = only !== authMode;
+    });
+
+    const pwd = authEl?.querySelector<HTMLInputElement>('input[name="password"]');
+    if (pwd) pwd.autocomplete = isReg ? 'new-password' : 'current-password';
+  };
+
+  const openAuth = (mode: 'login' | 'register') => {
+    authMode = mode;
+    renderAuth();
+    authEl?.classList.add('is-open');
+    authEl?.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+  const closeAuth = () => {
+    authEl?.classList.remove('is-open');
+    authEl?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-auth]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const m = btn.dataset.auth === 'register' ? 'register' : 'login';
+      // 顶栏按钮直接切换模式；弹层内 tab 只切模式
+      if (btn.closest('.auth__tabs')) {
+        authMode = m;
+        renderAuth();
+      } else {
+        openAuth(m);
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-auth-close]').forEach((el) =>
+    el.addEventListener('click', closeAuth)
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && authEl?.classList.contains('is-open')) closeAuth();
+  });
+
+  /* ---------- 登录态（前端模拟，仅供联调） ---------- */
+  // 账号数据统一来自 src/data/user.ts。密码在源码里可见，绝不可用于正式环境。
+  const TEST_USERS = [
+    {
+      id: currentUser.id,
+      password: currentUser.password ?? '',
+      name: currentUser.id,
+      initial: currentUser.id.slice(0, 1).toUpperCase(),
+    },
+  ];
+  const STORE_KEY = 'inukasa.session';
+
+  const authLinks = document.getElementById('authLinks');
+  const userBox = document.getElementById('userBox');
+  const userName = document.getElementById('userName');
+  const userAvatar = document.getElementById('userAvatar');
+
+  const readSession = () => {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  };
+
+  const paintUser = () => {
+    const s = readSession();
+    const logged = !!s;
+    if (authLinks) authLinks.hidden = logged;
+    if (userBox) userBox.hidden = !logged;
+    if (logged) {
+      if (userName) userName.textContent = s.id;
+      // 占位头像：用户未上传头像前，始终用游客占位图
+      if (userAvatar) userAvatar.src = '/img/guest-avatar.png';
+    }
+  };
+
+  paintUser();
+
+  /* 下拉菜单 */
+  const userBtn = document.getElementById('userBtn');
+  const userMenu = document.getElementById('userMenu');
+  userBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = userBox?.classList.toggle('is-open');
+    userBtn.setAttribute('aria-expanded', String(!!open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!userBox?.classList.contains('is-open')) return;
+    if (!userBox.contains(e.target as Node)) {
+      userBox.classList.remove('is-open');
+      userBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.getElementById('logoutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(STORE_KEY);
+    userBox?.classList.remove('is-open');
+    paintUser();
+    closeAuth();
+  });
+
+  /* 表单提交 */
+  authEl?.querySelector('form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const id = (form.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
+    const pwd = form.querySelector<HTMLInputElement>('input[name="password"]')?.value || '';
+
+    const err = form.querySelector<HTMLElement>('.auth__err');
+    const fail = (msg: string) => {
+      if (err) {
+        err.textContent = msg;
+        err.hidden = false;
+      }
+    };
+    if (err) err.hidden = true;
+
+    if (!id || !pwd) return fail('请填写账号和密码');
+
+    const hit = TEST_USERS.find((u) => u.id === id && u.password === pwd);
+    if (!hit) return fail('账号或密码不正确');
+
+    localStorage.setItem(
+      STORE_KEY,
+      JSON.stringify({ id: hit.id, name: hit.name, initial: hit.initial })
+    );
+
+    if (authSubmit) authSubmit.textContent = '登录成功';
+    window.setTimeout(() => {
+      closeAuth();
+      paintUser();
+      if (authSubmit) authSubmit.textContent = '登录';
+      form.reset();
+    }, 720);
+  });
+</script>

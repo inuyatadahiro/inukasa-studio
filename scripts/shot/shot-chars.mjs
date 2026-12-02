@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1200, height: 1000 } });
+await p.goto('http://localhost:4321/char-test.html', { waitUntil: 'networkidle', timeout: 90000 });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: 'shots/chars-1.png' });
+await p.evaluate(() => window.scrollTo(0, 620));
+await p.waitForTimeout(500);
+await p.screenshot({ path: 'shots/chars-2.png' });
+await b.close();
+console.log('done');

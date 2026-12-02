@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4321/notice', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+await p.screenshot({ path: 'shots/tb-inline.png', clip: { x: 0, y: 0, width: 1440, height: 300 } });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 1 });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+await p.goto('http://localhost:4321/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2000);
+await p.click('.top__auth[data-auth="register"]');
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/auth-modal-reg.png' });
+await p.click('.auth__tabs [data-auth="login"]');
+await p.waitForTimeout(700);
+await p.screenshot({ path: 'shots/auth-modal-login.png' });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

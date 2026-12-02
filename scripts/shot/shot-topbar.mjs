@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await p.goto('http://localhost:4321/notice', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1400);
+await p.screenshot({ path: 'shots/tb-open.png', clip: { x: 0, y: 0, width: 1440, height: 320 } });
+await p.evaluate(() => window.scrollTo(0, 500));
+await p.waitForTimeout(1100);
+await p.screenshot({ path: 'shots/tb-compact.png', clip: { x: 0, y: 0, width: 1440, height: 160 } });
+await b.close(); console.log('ok');

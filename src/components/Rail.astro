@@ -1,0 +1,745 @@
+---
+import Book3D from './Book3D.astro';
+import { shelfBooks } from '../data/books.ts';
+---
+
+<aside class="rail" id="rail" aria-label="主导航">
+  <a class="rail__mark" href="/" aria-label="犬笠工作室 首页">
+    <img src="/img/logo-inu.png" alt="犬笠工作室" />
+  </a>
+
+  <nav class="rail__nav">
+    <a class="rail__item" href="#works" data-spy="works">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <rect x="3" y="3" width="5.6" height="5.6" rx="0.7" />
+        <rect x="11.4" y="3" width="5.6" height="5.6" rx="0.7" />
+        <rect x="3" y="11.4" width="5.6" height="5.6" rx="0.7" />
+        <rect x="11.4" y="11.4" width="5.6" height="5.6" rx="0.7" />
+      </svg>
+      <span class="rail__label">作品</span>
+    </a>
+
+    <button class="rail__item" type="button" data-open="drawer" aria-controls="shelfDrawer">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <path d="M3.2 3.4h5.9v13.2H3.2z" /><path d="M10.9 3.4h5.9v13.2h-5.9z" />
+        <path d="M5.1 6.3h2.1M5.1 8.8h2.1M12.8 6.3h2.1M12.8 8.8h2.1" />
+      </svg>
+      <span class="rail__label">书架</span>
+    </button>
+
+    <a class="rail__item" href="/codex">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <path d="M5.2 2.8h9.6v14.4H5.2z" />
+        <path d="M7.6 6.4h4.8M7.6 9.4h4.8M7.6 12.4h2.8" />
+        <circle cx="13.4" cy="14.2" r="1.5" />
+      </svg>
+      <span class="rail__label">设定集</span>
+    </a>
+
+    <a class="rail__item" href="#about" data-spy="about">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <circle cx="10" cy="6.7" r="3" />
+        <path d="M3.8 17c0-3.3 2.8-5.3 6.2-5.3s6.2 2 6.2 5.3" />
+      </svg>
+      <span class="rail__label">关于</span>
+    </a>
+
+    <a class="rail__item" href="#contact" data-spy="contact">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <rect x="2.8" y="4.6" width="14.4" height="10.8" rx="1" />
+        <path d="M2.8 6.2l7.2 5 7.2-5" />
+      </svg>
+      <span class="rail__label">联系</span>
+    </a>
+  </nav>
+
+  <div class="rail__foot">
+    <span class="rail__cn">犬笠</span>
+    <span class="rail__dot" aria-hidden="true"></span>
+  </div>
+</aside>
+
+<!-- 书架抽屉 -->
+<div class="drawer" id="shelfDrawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close></div>
+
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="shelfTitle">
+    <header class="drawer__head">
+      <div>
+        <p class="drawer__eyebrow">Shelf / 书架</p>
+        <h2 class="drawer__title" id="shelfTitle">书架</h2>
+      </div>
+      <button class="drawer__close" type="button" data-close aria-label="关闭">
+        <svg viewBox="0 0 20 20" width="15" height="15" stroke="currentColor" stroke-width="1.2" fill="none">
+          <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="drawer__body">
+      <div class="stage">
+        <div class="plank">
+          {
+            shelfBooks.map((b) => (
+              <Book3D
+                id={b.id}
+                title={b.title}
+                vol={b.vol}
+                cover={b.cover}
+                spineImage={b.spineImage}
+                tone={b.tone}
+                spine={b.spine}
+                thickness={b.thickness}
+                thicknessOut={b.thicknessOut}
+                height={b.height}
+                ry={b.ry}
+                dz={b.dz}
+                rz={b.rz}
+                slot={b.slot}
+                ml={b.ml}
+                out={b.out}
+              />
+            ))
+          }
+        </div>
+      </div>
+
+      <ul class="booklist">
+        {
+          shelfBooks.map((b, i) => (
+            <li class="bookitem">
+              <span class="bookitem__no">{String(i + 1).padStart(2, '0')}</span>
+              <div class="bookitem__main">
+                <p class="bookitem__line">
+                  <span class="bookitem__title">{b.title}</span>
+                  <span class="bookitem__st" data-st={b.status}>
+                    {b.status}
+                  </span>
+                  {b.words && <span class="bookitem__words">{b.words}</span>}
+                </p>
+                <p class="bookitem__tags">{b.tags.join(' / ')}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<style>
+  /* 侧栏本体不画背景，由玻璃引擎注入 */
+  .rail {
+    position: fixed;
+    top: 24px;
+    left: 18px;
+    bottom: 24px;
+    width: 74px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0 16px;
+    border-radius: 26px;
+    /* 原生 backdrop 模糊：能吃到背后的水彩层 */
+    background: linear-gradient(
+      168deg,
+      rgba(255, 253, 247, 0.62) 0%,
+      rgba(255, 252, 244, 0.42) 52%,
+      rgba(255, 253, 247, 0.56) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+      0 22px 50px -34px rgba(28, 27, 21, 0.42);
+  }
+
+  .rail__mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: transform var(--dur) var(--ease);
+  }
+  .rail__mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+  }
+  .rail__mark:hover {
+    transform: rotate(-7deg) scale(1.05);
+  }
+
+  .rail__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .rail__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 240ms ease;
+  }
+  .rail__item svg {
+    width: 19px;
+    height: 19px;
+    transition: transform var(--dur) var(--ease);
+  }
+  .rail__item:hover,
+  .rail__item.is-active {
+    color: var(--ink);
+  }
+  .rail__item:hover svg {
+    transform: translateY(-1.5px);
+  }
+
+  .rail__label {
+    position: absolute;
+    left: calc(100% + 14px);
+    writing-mode: vertical-rl;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    padding: 10px 7px;
+    border-radius: 12px;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow: 0 10px 26px -16px rgba(28, 27, 21, 0.5);
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: opacity 240ms ease, transform var(--dur) var(--ease);
+  }
+  .rail__item:hover .rail__label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail__item::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: translateX(-50%);
+    transition: width var(--dur) var(--ease);
+  }
+  .rail__item.is-active::before {
+    width: 15px;
+  }
+
+  .rail__foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+  }
+  .rail__cn {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    writing-mode: vertical-rl;
+  }
+  .rail__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ---------- 书架抽屉 ---------- */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+  }
+  .drawer__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 27, 21, 0.2);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 420ms var(--ease);
+  }
+  .drawer__panel {
+    position: absolute;
+    top: 22px;
+    left: 104px;
+    width: min(600px, calc(100vw - 132px));
+    max-height: calc(100vh - 44px);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 22px;
+    background: linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(252, 249, 242, 0.7) 52%,
+      rgba(255, 255, 255, 0.82) 100%
+    );
+    -webkit-backdrop-filter: blur(30px) saturate(1.7);
+    backdrop-filter: blur(30px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 40px 80px -50px rgba(28, 27, 21, 0.6);
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 380ms var(--ease), transform 560ms var(--ease);
+  }
+  .drawer.is-open {
+    pointer-events: auto;
+  }
+  .drawer.is-open .drawer__scrim {
+    opacity: 1;
+  }
+  .drawer.is-open .drawer__panel {
+    opacity: 1;
+    transform: none;
+  }
+
+  .drawer__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 26px 26px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer__eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .drawer__title {
+    margin: 8px 0 0;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: var(--ink);
+  }
+  .drawer__close {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 220ms, background 220ms, transform 220ms;
+  }
+  .drawer__close:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.9);
+    transform: rotate(90deg);
+  }
+
+  .drawer__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+
+  /* ---------- 架子 ---------- */
+  .stage {
+    display: flex;
+    justify-content: center;
+    padding: 34px 0 4px;
+  }
+  .plank {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 132px 40px 20px 30px;
+    /* 拖动转书时别把文字选中 */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .plank img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .plank::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #dbd1b9, #c4b797 62%, #b3a586);
+    box-shadow:
+      0 14px 26px -16px rgba(28, 27, 21, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  /* ---------- 书单 ---------- */
+  .booklist {
+    list-style: none;
+    margin: 0;
+    padding: 2px 26px 12px;
+  }
+  .bookitem {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 0;
+  }
+  .bookitem + .bookitem {
+    border-top: 1px dashed var(--line);
+  }
+  .bookitem__no {
+    font-family: var(--font-latin);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    flex: none;
+  }
+  .bookitem__main {
+    min-width: 0;
+  }
+  .bookitem__line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  .bookitem__title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+  .bookitem__st {
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    background: rgba(28, 27, 21, 0.06);
+  }
+  .bookitem__st[data-st='连载中'] {
+    color: #4c7a57;
+    background: rgba(76, 122, 87, 0.12);
+  }
+  .bookitem__st[data-st='已完结'] {
+    color: #6b6255;
+    background: rgba(28, 27, 21, 0.07);
+  }
+  .bookitem__words {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-4);
+  }
+  .bookitem__tags {
+    margin: 5px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-4);
+  }
+
+  @media (max-width: 900px) {
+    .rail {
+      top: auto;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      width: auto;
+      height: 56px;
+      flex-direction: row;
+      padding: 0 14px;
+      border-radius: 20px;
+    }
+    .rail__mark {
+      width: 34px;
+      height: 34px;
+    }
+    .rail__nav {
+      flex-direction: row;
+      justify-content: space-around;
+      gap: 0;
+      flex: 1;
+    }
+    .rail__item {
+      height: 56px;
+      width: auto;
+      flex: 1;
+    }
+    .rail__label,
+    .rail__foot {
+      display: none;
+    }
+    .rail__item::before {
+      top: 0;
+      height: 2px;
+    }
+    .rail__item.is-active::before {
+      width: 18px;
+    }
+    .drawer__panel {
+      top: 12px;
+      bottom: auto;
+      max-height: calc(100dvh - 96px);
+      left: 12px;
+      right: 12px;
+      width: auto;
+    }
+    .drawer__head {
+      padding: 20px 18px 14px;
+    }
+    .plank {
+      padding: 38px 26px 16px;
+    }
+    .booklist {
+      padding: 4px 18px 8px;
+    }
+  }
+</style>
+
+<script>
+  /* ---------- 书架抽屉 ---------- */
+  const drawer = document.getElementById('shelfDrawer');
+  const openers = document.querySelectorAll<HTMLElement>('[data-open]');
+  const closers = document.querySelectorAll<HTMLElement>('[data-close]');
+  let lastFocus: HTMLElement | null = null;
+
+  const openDrawer = (el: HTMLElement) => {
+    lastFocus = el;
+    drawer?.classList.add('is-open');
+    drawer?.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    drawer?.querySelector<HTMLElement>('.drawer__close')?.focus();
+    swingBooks();
+  };
+
+  /* 抽屉滑入时让书跟着晃几下 */
+  const swingBooks = () => {
+    const books = drawer?.querySelectorAll<HTMLElement>('.plank .bk');
+    if (!books?.length) return;
+    books.forEach((bk, i) => {
+      bk.classList.remove('is-in');
+      // 强制重排，否则连续打开不会重播
+      void bk.offsetWidth;
+      bk.style.animationDelay = `${80 + i * 70}ms`;
+      bk.classList.add('is-in');
+      // 动画放完就摘掉，否则 fill 会一直按住 transform，盖掉"抽出立正"
+      bk.addEventListener('animationend', () => bk.classList.remove('is-in'), { once: true });
+      // 兜底：标签页切走等情况下 animationend 可能不触发
+      window.setTimeout(() => bk.classList.remove('is-in'), 1600 + i * 80);
+    });
+  };
+
+  /* ---------- 书架状态复位 ---------- */
+  const plank = document.querySelector<HTMLElement>('.plank');
+
+  /** 把所有书收回架上（关抽屉、点空白、刷新状态都用它） */
+  const clearOut = () => {
+    plank?.querySelectorAll<HTMLElement>('.bk').forEach((el) => {
+      el.classList.remove('is-out');
+      el.classList.remove('is-dim');
+      el.classList.remove('is-rotating');
+      el.classList.remove('is-drag');
+      el.style.removeProperty('--ry-out');
+      el.style.removeProperty('--out-x');
+    });
+  };
+
+  const closeDrawer = () => {
+    drawer?.classList.remove('is-open');
+    drawer?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    clearOut(); // 下次打开要回到初始状态
+    lastFocus?.focus();
+  };
+
+  openers.forEach((b) => b.addEventListener('click', () => openDrawer(b)));
+  closers.forEach((b) => b.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer?.classList.contains('is-open')) closeDrawer();
+  });
+
+  /* ---------- 书架交互 ----------
+     单击：抽出展示，再点进阅读器
+     按住或横向拖动：把书拿起来，左右拖可以转着看封面和书脊
+  */
+  if (plank) {
+    const REST_RY = -28; // 抽出后的默认朝向
+    const RY_MIN = -55; // 转到封面（再多就翻过去了）
+    const RY_MAX = 62; // 转回书脊
+    const PER_PX = 0.6; // 每像素转多少度
+
+    let timer = 0;
+    let holding = false;
+    let startX = 0;
+    let startY = 0;
+    let baseRy = REST_RY;
+    let active: HTMLElement | null = null;
+
+    const setOut = (bk: HTMLElement) => {
+      // 抽出后让书停在架子正中，而不是原地往左顶到边框
+      const pr = plank.getBoundingClientRect();
+      const br = bk.getBoundingClientRect();
+      const dx = pr.left + pr.width / 2 - (br.left + br.width / 2);
+      bk.style.setProperty('--out-x', `${Math.round(dx)}px`);
+
+      plank.querySelectorAll('.bk').forEach((el) => {
+        if (el === bk) return;
+        el.classList.remove('is-out');
+        el.classList.add('is-dim');
+      });
+      bk.classList.remove('is-dim');
+      bk.classList.add('is-out');
+    };
+
+    const currentRy = (bk: HTMLElement) => parseFloat(bk.style.getPropertyValue('--ry-out') || String(REST_RY));
+
+    /** 进入"拿在手上"状态，从这个角度开始转 */
+    const beginHold = (bk: HTMLElement) => {
+      holding = true;
+      // 已经展示着的书从当前角度接着转，否则从书脊位置开始
+      const start = bk.classList.contains('is-out') ? currentRy(bk) : Number.parseFloat(getComputedStyle(bk).getPropertyValue('--ry')) || 90;
+      baseRy = start;
+      bk.style.setProperty('--ry-out', `${start}deg`);
+      if (!bk.classList.contains('is-out')) setOut(bk);
+      bk.classList.add('is-drag');
+    };
+
+    plank.addEventListener('pointerdown', (e) => {
+      const bk = (e.target as HTMLElement).closest<HTMLElement>('.bk');
+      if (!bk) {
+        // 点架子空白处 = 收书
+        clearOut();
+        return;
+      }
+      if (!drawer?.classList.contains('is-open')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      active = bk;
+      holding = false;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      // 按住不动 260ms 也算拿起
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!active || holding) return;
+        beginHold(active);
+      }, 260);
+    });
+
+    plank.addEventListener('pointermove', (e) => {
+      if (!active) return;
+      const dx = e.clientX - startX;
+
+      if (!holding) {
+        // 横向拖超过 8px 直接拿起，不用等计时器（手一抖就取消是最坑的）
+        if (Math.abs(dx) > 8) {
+          window.clearTimeout(timer);
+          beginHold(active);
+        } else if (Math.abs(e.clientY - startY) > 10) {
+          // 明显是上下滑动，放手
+          window.clearTimeout(timer);
+          active = null;
+          return;
+        } else {
+          return;
+        }
+      }
+
+      if (!active) return;
+      // 左右拖动 = 转动书本
+      if (!active.classList.contains('is-rotating')) active.classList.add('is-rotating');
+      const ry = Math.max(RY_MIN, Math.min(RY_MAX, baseRy + dx * PER_PX));
+      active.style.setProperty('--ry-out', `${ry}deg`);
+    });
+
+    const end = (e: PointerEvent) => {
+      window.clearTimeout(timer);
+      if (!active) return;
+
+      const bk = active;
+      const wasHolding = holding;
+      active = null;
+      holding = false;
+      bk.classList.remove('is-drag');
+      bk.classList.remove('is-rotating');
+
+      if (wasHolding) {
+        // 松手吸附：还朝封面就停在封面，转回书脊就放回架上
+        if (currentRy(bk) > 8) {
+          bk.style.removeProperty('--ry-out');
+          clearOut();
+        } else {
+          bk.style.setProperty('--ry-out', `${REST_RY}deg`);
+        }
+        return;
+      }
+
+      if (bk.classList.contains('is-out')) {
+        // 已经展示着的书，再点一次进阅读器
+        const id = bk.dataset.id;
+        if (id) window.location.href = `/read/${id}`;
+      } else {
+        setOut(bk);
+      }
+    };
+
+    plank.addEventListener('pointerup', end);
+    plank.addEventListener('pointercancel', end);
+  }
+
+  // 滚动高亮
+  const sections = [...document.querySelectorAll<HTMLElement>('section[id]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.rail__item[data-spy]')];
+  if (sections.length) {
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const id = e.target.id;
+          items.forEach((i) => i.classList.toggle('is-active', i.dataset.spy === id));
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

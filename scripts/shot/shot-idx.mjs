@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 820 }, deviceScaleFactor: 1 });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+p.on('console', (m) => m.type() === 'error' && errs.push('CONSOLE: ' + m.text().slice(0, 120)));
+await p.goto('http://localhost:4321/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2200);
+await p.screenshot({ path: 'shots/idx-1.png' });
+await p.setViewportSize({ width: 390, height: 844 });
+await p.waitForTimeout(800);
+await p.screenshot({ path: 'shots/idx-m.png' });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

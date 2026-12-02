@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 820 } });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+await p.goto('http://localhost:4321/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1800);
+await p.screenshot({ path: 'shots/status-idle.png', clip: { x: 700, y: 0, width: 740, height: 90 } });
+await p.hover('#status');
+await p.waitForTimeout(700);
+await p.screenshot({ path: 'shots/status-open.png', clip: { x: 620, y: 0, width: 820, height: 420 } });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();

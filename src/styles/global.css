@@ -1,0 +1,223 @@
+/* ============================================================
+   INUKASA STUDIO — 宣纸 × 液态玻璃
+   底层宣纸，中层水彩晕，上层玻璃。墨色只出现在内容里。
+   ============================================================ */
+
+:root {
+  /* 纸 */
+  --paper: #f5f0e4;
+  --paper-2: #ebe4d4;
+  --paper-3: #ded8c9;
+
+  /* 墨 */
+  --ink: #1c1b15;
+  --ink-2: #3d3a30;
+  --ink-3: #6d6858;
+  --ink-4: #9c9585;
+
+  /* 朱砂 */
+  --accent: #a8392a;
+  --accent-soft: rgba(168, 57, 42, 0.14);
+
+  /* 水彩（取自封面） */
+  --wash-1: #6f83ad;
+  --wash-2: #97a6c6;
+  --wash-3: #c9d0e0;
+  --wash-4: #8e7fa8;
+
+  /* 线 */
+  --line: rgba(28, 27, 21, 0.12);
+  --line-2: rgba(28, 27, 21, 0.24);
+
+  /* 玻璃 */
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-hi: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 24px 56px -32px rgba(28, 27, 21, 0.45);
+
+  /* 字 */
+  --font-calligraphy: "KazukiReiwa", "Songti SC", "SimSun", serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --font-latin: "Instrument Serif", Georgia, serif;
+
+  /* 尺度 */
+  --rail-w: 92px;
+  --pad: clamp(24px, 5vw, 96px);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 620ms;
+  --dur-slow: 1100ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* 宣纸：噪点 + 极淡的纵向纤维 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.14' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* ---------- 液态玻璃 ---------- */
+.glass {
+  position: relative;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.26) 46%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    var(--glass-shadow);
+}
+
+/* 玻璃顶部的液态反光 */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 60% at 20% -10%,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(255, 255, 255, 0) 62%
+  );
+}
+
+/* ---------- 排版 ---------- */
+.display {
+  font-family: var(--font-latin);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  margin: 0;
+}
+
+.cn-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  margin: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lede {
+  font-size: clamp(14px, 1.1vw, 16.5px);
+  line-height: 1.95;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ---------- 结构 ---------- */
+.shell {
+  position: relative;
+  z-index: 2;
+  padding-left: var(--rail-w);
+}
+
+/* ---------- 入场 ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise var(--dur-slow) var(--ease) both;
+}
+.d1 { animation-delay: 90ms; }
+.d2 { animation-delay: 200ms; }
+.d3 { animation-delay: 330ms; }
+.d4 { animation-delay: 470ms; }
+.d5 { animation-delay: 620ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    padding-left: 0;
+    padding-bottom: 68px;
+  }
+}

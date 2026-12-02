@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 860 } });
+await p.goto('http://localhost:4321/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1800);
+await p.click('.top__auth[data-auth="register"]');
+await p.waitForTimeout(140);
+await p.screenshot({ path: 'shots/anim-mid.png' });
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/anim-end.png' });
+await b.close(); console.log('ok');

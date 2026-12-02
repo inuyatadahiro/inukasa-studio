@@ -1,0 +1,428 @@
+---
+// 全局顶栏：液态玻璃条。
+// 展开态：双 logo 居中、功能栏在下；
+// 收起态：logo 飞至左上角缩小，功能栏横排靠右。
+// 公告页 / 首页 / 以后所有页面共用。
+
+interface Props {
+  /** 当前页面对应的功能项，用于高亮 */
+  active?: string;
+  /** 传入后右侧出现账户入口（头像 + 昵称），收起态自动给功能栏让位 */
+  user?: { name: string; avatar?: string } | null;
+  /** 头像下方的小字，比如「元历 529 年」 */
+  timeline?: string;
+}
+
+const { active = '', user = null, timeline = '' } = Astro.props;
+
+// 图标直接内联。之前从 lucide-astro 根导入，barrel 会把 1700+ 图标全部解析，
+// 导致本页在 dev 下 TTFB 从 10ms 涨到 2.3s。六个图标不值得。
+const icons: Record<string, string> = {
+  library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  codex:
+    '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  event:
+    '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  game: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  about: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+};
+
+const items = [
+  { key: 'library', label: '书架', href: '/#shelf' },
+  { key: 'codex', label: '设定集', href: '/codex' },
+  { key: 'event', label: '活动', href: '/#event' },
+  { key: 'music', label: '音乐', href: '/#music' },
+  { key: 'game', label: '游戏', href: '/#game' },
+  { key: 'about', label: '关于', href: '/#about' },
+];
+---
+
+<header class:list={['topbar', user && 'has-user']} id="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="/" aria-label="返回首页">
+      <img class="topbar__logo topbar__logo--studio" src="/img/logo-studio-wide.png" alt="犬笠工作室" />
+      <span class="topbar__cross" aria-hidden="true">×</span>
+      <img class="topbar__logo topbar__logo--title" src="/img/logo-title.png" alt="大願陟遐" />
+    </a>
+
+    <nav class="topbar__nav" aria-label="主导航">
+      {
+        items.map((it) => (
+          <a class="navitem" class:list={{ 'is-active': it.key === active }} href={it.href}>
+            <span class="navitem__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={icons[it.key]} />
+            </span>
+            <span class="navitem__txt">{it.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      user && (
+        <a class="topbar__user" href="/account" aria-label={`${user.name} 的账户`}>
+          <img class="topbar__user-avatar" src={user.avatar || '/img/avatar-placeholder.png'} alt="" />
+          <span class="topbar__user-body">
+            <span class="topbar__user-name">{user.name}</span>
+            {timeline && <span class="topbar__user-time">{timeline}</span>}
+          </span>
+        </a>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 70;
+    padding: 12px clamp(14px, 2.4vw, 34px) 0;
+    pointer-events: none;
+  }
+
+  .topbar__inner {
+    position: relative;
+    pointer-events: auto;
+    height: 138px;
+    border-radius: 20px;
+    /* 液态玻璃 */
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(252, 249, 242, 0.24) 48%,
+      rgba(255, 255, 255, 0.42) 100%
+    );
+    -webkit-backdrop-filter: blur(30px) saturate(1.75) brightness(1.05);
+    backdrop-filter: blur(30px) saturate(1.75) brightness(1.05);
+    border: 1px solid rgba(255, 255, 255, 0.66);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+      0 18px 44px -30px rgba(20, 30, 20, 0.4);
+    transition:
+      height 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-radius 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      background 620ms var(--ease);
+  }
+  /* 顶部液态高光 */
+  .topbar__inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 54% at 16% -14%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0) 60%
+    );
+  }
+
+  /* ---------- 品牌 ---------- */
+  .topbar__brand {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(-50%);
+    transform-origin: left center;
+    transition:
+      left 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      top 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+  }
+  .topbar__logo {
+    display: block;
+    width: auto;
+    transition: height 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .topbar__logo--studio {
+    height: 42px;
+  }
+  .topbar__logo--title {
+    height: 46px;
+  }
+  .topbar__cross {
+    font-size: 10px;
+    color: var(--ink-4);
+    transition: opacity 400ms var(--ease);
+  }
+
+  /* ---------- 功能栏 ---------- */
+  .topbar__nav {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 2.6vw, 42px);
+    transition:
+      left 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      bottom 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+  }
+  .navitem {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    padding: 6px 0;
+    white-space: nowrap;
+    transition: color 260ms var(--ease);
+  }
+  .navitem__ico {
+    display: inline-flex;
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .navitem:hover .navitem__ico {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  .navitem__ico :global(svg) {
+    display: block;
+  }
+  .navitem::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    right: 0.2em;
+    bottom: 2px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 380ms var(--ease);
+  }
+  .navitem:hover {
+    color: var(--accent);
+  }
+  .navitem:hover::after,
+  .navitem.is-active::after {
+    transform: scaleX(1);
+  }
+  .navitem.is-active {
+    color: var(--ink);
+  }
+
+  /* ---------- 账户入口 ---------- */
+  .topbar__user {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 14px 4px 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 10px 24px -18px rgba(20, 30, 20, 0.5);
+    transition:
+      background 320ms var(--ease),
+      border-color 320ms var(--ease),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      right 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      padding 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 3;
+  }
+  .topbar__user:hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+  .topbar__user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: transparent;
+    /* 透明底占位图在小尺寸下需要一道极细的边，否则圆圈没有轮廓 */
+    box-shadow: inset 0 0 0 1px rgba(28, 27, 21, 0.14);
+    flex: none;
+  }
+  .topbar__user-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .topbar__user-name {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    max-width: 10em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+  .topbar__user-time {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-4);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* ---------- 收起态 ---------- */
+  .topbar.is-compact .topbar__inner {
+    height: 62px;
+    border-radius: 16px;
+  }
+  .topbar.is-compact .topbar__brand {
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.56);
+  }
+  .topbar.is-compact .topbar__cross {
+    opacity: 0;
+  }
+  .topbar.is-compact .topbar__nav {
+    left: auto;
+    right: 24px;
+    bottom: 50%;
+    transform: translateY(50%);
+  }
+  /* 有账户入口时，功能栏整体左移让位 */
+  .topbar.has-user.is-compact .topbar__nav {
+    right: 148px;
+  }
+  .topbar.is-compact .topbar__user {
+    right: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .topbar__inner {
+      height: 104px;
+    }
+    .topbar__logo--studio {
+      height: 32px;
+    }
+    .topbar__logo--title {
+      height: 35px;
+    }
+    .topbar__brand {
+      top: 16px;
+    }
+    .topbar__nav {
+      bottom: 16px;
+      gap: 14px;
+      width: 100%;
+      justify-content: center;
+      padding: 0 10px;
+    }
+    .navitem {
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+    }
+    .topbar.is-compact .topbar__inner {
+      height: 54px;
+    }
+    .topbar.is-compact .topbar__brand {
+      transform: translateY(-50%) scale(0.44);
+    }
+    .topbar.is-compact .topbar__nav {
+      right: 12px;
+      gap: 12px;
+      width: auto;
+    }
+    .topbar.is-compact .navitem {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+
+    /* 窄屏 + 账户入口：收起态只留图标，把宽度让出来 */
+    .topbar__user {
+      right: 12px;
+      padding: 3px;
+      gap: 0;
+    }
+    .topbar__user-name {
+      display: none;
+    }
+    .topbar.has-user.is-compact .topbar__nav {
+      right: 58px;
+      gap: 13px;
+    }
+    .topbar.has-user.is-compact .navitem__txt {
+      display: none;
+    }
+
+    /* 展开态：功能栏得给右上角的账户入口腾位置，稍微收一点字距 */
+    .topbar.has-user .topbar__nav {
+      gap: 8px;
+      padding-right: 48px;
+    }
+    .topbar.has-user .navitem {
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      gap: 5px;
+    }
+    .topbar.has-user .navitem__ico svg {
+      width: 13px;
+      height: 13px;
+    }
+    .topbar.has-user.is-compact .topbar__nav {
+      padding-right: 0;
+    }
+    .topbar.has-user.is-compact .navitem__ico svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .topbar.has-user .topbar__nav {
+      gap: 5px;
+      padding-right: 46px;
+    }
+    .topbar.has-user .navitem {
+      font-size: 9.5px;
+      letter-spacing: 0;
+      gap: 4px;
+    }
+    .topbar.has-user .navitem__ico svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.getElementById('topbar');
+  if (bar) {
+    let ticking = false;
+    const update = () => {
+      const compact = window.scrollY > 48;
+      bar.classList.toggle('is-compact', compact);
+      ticking = false;
+    };
+    update();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+  }
+</script>

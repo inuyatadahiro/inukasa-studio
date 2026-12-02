@@ -1,0 +1,245 @@
+---
+// 氛围层：樱花飘落 + 山谷雾 + 鼠标视差。
+// 花瓣在模板里静态生成（Astro scoped 样式只认模板元素），
+// JS 只负责注入随机变量与鼠标位移，动画全在 CSS。
+
+const PETALS = 30;
+const petals = Array.from({ length: PETALS }, (_, i) => i);
+---
+
+<div class="atmo" aria-hidden="true">
+  <!-- 视差容器：跟随鼠标整体平移 -->
+  <div class="mist-wrap" id="mistWrap">
+    <div class="mist mist--1"></div>
+    <div class="mist mist--2"></div>
+    <div class="mist mist--3"></div>
+  </div>
+
+  <div class="petals" id="petals">
+    {petals.map(() => <span class="petal" />)}
+  </div>
+</div>
+
+<style>
+  .atmo {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .mist-wrap {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  /* ---------- 雾 ---------- */
+  .mist {
+    position: absolute;
+    inset: 0;
+    background-size: 170% 110%;
+    background-position: 50% 50%;
+    background-repeat: no-repeat;
+    filter: blur(62px);
+    will-change: background-position;
+    transform: none;
+    /* 每层各自一个挖洞，半径与柔软度不同 → 推开的层次 */
+    --mx: 50%;
+    --my: 50%;
+    --c: 0;
+  }
+  .mist--1 {
+    opacity: 0.8;
+    inset: 0;
+    -webkit-mask-image: radial-gradient(circle calc(var(--c) * 240px) at var(--mx) var(--my),
+      transparent 0%, transparent 34%, rgba(0, 0, 0, 0.32) 62%, rgba(0, 0, 0, 0.72) 84%, #000 100%);
+    mask-image: radial-gradient(circle calc(var(--c) * 240px) at var(--mx) var(--my),
+      transparent 0%, transparent 34%, rgba(0, 0, 0, 0.32) 62%, rgba(0, 0, 0, 0.72) 84%, #000 100%);
+  }
+  .mist--2 {
+    opacity: 0.62;
+    inset: 0;
+    -webkit-mask-image: radial-gradient(circle calc(var(--c) * 430px) at var(--mx) var(--my),
+      transparent 0%, transparent 26%, rgba(0, 0, 0, 0.4) 58%, rgba(0, 0, 0, 0.8) 86%, #000 100%);
+    mask-image: radial-gradient(circle calc(var(--c) * 430px) at var(--mx) var(--my),
+      transparent 0%, transparent 26%, rgba(0, 0, 0, 0.4) 58%, rgba(0, 0, 0, 0.8) 86%, #000 100%);
+  }
+  .mist--3 {
+    opacity: 0.44;
+    inset: 0;
+    -webkit-mask-image: radial-gradient(circle calc(var(--c) * 660px) at var(--mx) var(--my),
+      transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 52%, #000 92%);
+    mask-image: radial-gradient(circle calc(var(--c) * 660px) at var(--mx) var(--my),
+      transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 52%, #000 92%);
+  }
+  .mist--1 {
+    background-image: radial-gradient(
+      46% 40% at 50% 50%,
+      rgba(248, 252, 248, 0.92) 0%,
+      rgba(240, 246, 240, 0.46) 46%,
+      transparent 74%
+    );
+    background-position: 50% 86%;
+    animation: mist-a 78s ease-in-out infinite alternate;
+  }
+  .mist--2 {
+    opacity: 0.62;
+    background-image: radial-gradient(40% 36% at 50% 50%, rgba(238, 246, 242, 0.88) 0%, transparent 72%);
+    background-position: 38% 70%;
+    animation: mist-b 104s ease-in-out infinite alternate;
+  }
+  .mist--3 {
+    opacity: 0.36;
+    background-image: radial-gradient(36% 32% at 50% 50%, rgba(252, 253, 248, 0.84) 0%, transparent 70%);
+    background-position: 64% 26%;
+    animation: mist-c 132s ease-in-out infinite alternate;
+  }
+
+  @keyframes mist-a {
+    from { background-position: 42% 82%; }
+    to { background-position: 58% 92%; }
+  }
+  @keyframes mist-b {
+    from { background-position: 30% 66%; }
+    to { background-position: 46% 76%; }
+  }
+  @keyframes mist-c {
+    from { background-position: 56% 22%; }
+    to { background-position: 72% 32%; }
+  }
+
+  /* ---------- 樱花瓣 ---------- */
+  .petals {
+    position: absolute;
+    inset: 0;
+  }
+  .petal {
+    position: absolute;
+    top: -10vh;
+    width: var(--w, 12px);
+    height: var(--h, 14px);
+    border-radius: 100% 0 100% 0;
+    background: linear-gradient(140deg, #ffe4ee 0%, #f9b0cb 55%, #ef93b6 100%);
+    box-shadow: 0 1px 5px rgba(248, 176, 202, 0.55);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation:
+      petal-fall var(--dur, 24s) linear var(--delay, 0s) infinite,
+      petal-sway calc(var(--dur, 24s) / 3) ease-in-out var(--delay, 0s) infinite alternate;
+  }
+
+  @keyframes petal-fall {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 0;
+    }
+    6% { opacity: var(--peak, 0.85); }
+    88% { opacity: var(--peak, 0.85); }
+    100% {
+      transform: translate3d(var(--drift, 6vw), 118vh, 0) rotate(var(--spin, 320deg)) scale(0.9);
+      opacity: 0;
+    }
+  }
+  @keyframes petal-sway {
+    from { margin-left: 0; }
+    to { margin-left: var(--sway, 4vw); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mist,
+    .petal { animation: none !important; }
+    .petal { display: none; }
+    .mist { opacity: 0.2; }
+  }
+</style>
+
+<script>
+  const host = document.getElementById('petals');
+  const wrap = document.getElementById('mistWrap');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 随机参数 */
+  if (host) {
+    const petals = [...host.querySelectorAll<HTMLElement>('.petal')];
+    const isMobile = window.innerWidth < 900;
+    petals.forEach((p, i) => {
+      if (isMobile && i % 2) {
+        p.style.display = 'none';
+        return;
+      }
+      const w = 9 + Math.random() * 9;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.setProperty('--w', `${w.toFixed(1)}px`);
+      p.style.setProperty('--h', `${(w * 1.2).toFixed(1)}px`);
+      p.style.setProperty('--dur', `${(15 + Math.random() * 15).toFixed(1)}s`);
+      p.style.setProperty('--delay', `${(-Math.random() * 30).toFixed(1)}s`);
+      p.style.setProperty('--drift', `${(Math.random() * 24 - 6).toFixed(1)}vw`);
+      p.style.setProperty('--sway', `${(2 + Math.random() * 5).toFixed(1)}vw`);
+      p.style.setProperty('--spin', `${Math.round(Math.random() * 760 - 380)}deg`);
+      p.style.setProperty('--peak', (0.55 + Math.random() * 0.42).toFixed(2));
+      if (Math.random() > 0.7) p.style.filter = 'blur(0.7px)';
+    });
+  }
+
+  /* 雾：鼠标处散开。
+     三层各自独立的中心点与强度，近层跟得紧、远层滞后，
+     中央先透、边缘仍厚，形成"一层层被推开"的层次。 */
+  if (wrap && !reduced) {
+    const layers = [...wrap.querySelectorAll<HTMLElement>('.mist')].map((el, i) => ({
+      el,
+      lag: [0.2, 0.12, 0.07][i] ?? 0.1,
+      follow: [1, 0.78, 0.58][i] ?? 1,
+      x: innerWidth / 2,
+      y: innerHeight / 2,
+      c: 0,
+    }));
+
+    let targetX = innerWidth / 2;
+    let targetY = innerHeight / 2;
+    let targetC = 0;
+    let raf = 0;
+
+    const loop = () => {
+      let busy = false;
+      for (const L of layers) {
+        const tx = innerWidth / 2 + (targetX - innerWidth / 2) * L.follow;
+        const ty = innerHeight / 2 + (targetY - innerHeight / 2) * L.follow;
+
+        L.x += (tx - L.x) * L.lag;
+        L.y += (ty - L.y) * L.lag;
+        L.c += (targetC - L.c) * L.lag;
+
+        L.el.style.setProperty('--mx', `${L.x.toFixed(1)}px`);
+        L.el.style.setProperty('--my', `${L.y.toFixed(1)}px`);
+        L.el.style.setProperty('--c', L.c.toFixed(3));
+
+        if (Math.abs(tx - L.x) > 0.4 || Math.abs(ty - L.y) > 0.4 || Math.abs(targetC - L.c) > 0.004) {
+          busy = true;
+        }
+      }
+      raf = busy ? requestAnimationFrame(loop) : 0;
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        targetC = 1;
+        kick();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mouseleave', () => {
+      targetC = 0;
+      kick();
+    });
+  }
+</script>

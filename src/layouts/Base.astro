@@ -1,0 +1,152 @@
+---
+import '../styles/fonts.css';
+import '../styles/fonts-cjk.css';
+import '../styles/global.css';
+import Rail from '../components/Rail.astro';
+import { site } from '../data/site.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 公告等长文页不需要侧栏 */
+  bare?: boolean;
+}
+const {
+  title = `${site.name} — ${site.nameCn}`,
+  description = site.tagline,
+  bare = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f1e9" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="preload" href="/fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+
+  <body>
+    <!-- 页面切换加载层 -->
+    <div class="page-loader" id="pageLoader" aria-hidden="true">
+      <img src="/img/loader.gif" alt="加载中" />
+    </div>
+
+    {!bare && <Rail />}
+    <main class={bare ? 'shell shell--bare' : 'shell'}>
+      <slot />
+    </main>
+
+    <script>
+      /* 站内链接：跳转前先亮出加载动画，避免点完一片空白 */
+      const loader = document.getElementById('pageLoader');
+      if (loader) {
+        document.addEventListener('click', (e) => {
+          const a = (e.target as HTMLElement)?.closest?.('a');
+          if (!a) return;
+          const href = a.getAttribute('href') || '';
+          if (!href || href.startsWith('#') || href.startsWith('http') || a.target === '_blank') return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          loader.classList.add('is-on');
+          window.setTimeout(() => {
+            location.href = href;
+          }, 180);
+        });
+
+        // 返回时（bfcache）把加载层关掉
+        window.addEventListener('pageshow', () => loader.classList.remove('is-on'));
+      }
+
+      /* 液态玻璃引擎：只作用于显式标注 data-glass 的元素 */
+      import { attach } from '@surdeddd/liquidglass';
+
+      document.querySelectorAll('[data-glass]').forEach((el) => {
+        try {
+          attach(el, {
+            preset: 'frosted',
+            material: {
+              frost: 0.14,
+              bevelWidth: 0.24,
+              bevelDepth: 0.8,
+              dispersion: 0.45,
+              tint: 'rgba(252,248,238,0.4)',
+              tintOpacity: 0.2,
+            },
+          });
+        } catch {
+          el.classList.add('glass-fallback');
+        }
+      });
+    </script>
+
+    <style>
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+
+      .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: grid;
+        place-items: center;
+        background: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 220ms var(--ease);
+      }
+      .page-loader.is-on {
+        opacity: 1;
+      }
+      .page-loader img {
+        width: min(360px, 68vw);
+        height: auto;
+        image-rendering: pixelated;
+      }
+
+      .shell--bare {
+        padding-left: 0;
+      }
+      @media (max-width: 900px) {
+  
+      .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: grid;
+        place-items: center;
+        background: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 220ms var(--ease);
+      }
+      .page-loader.is-on {
+        opacity: 1;
+      }
+      .page-loader img {
+        width: min(360px, 68vw);
+        height: auto;
+        image-rendering: pixelated;
+      }
+
+      .shell--bare {
+          padding-bottom: 0;
+        }
+      }
+      .glass-fallback {
+        background: rgba(255, 255, 255, 0.44);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        backdrop-filter: blur(22px) saturate(1.5);
+        border: 1px solid rgba(255, 255, 255, 0.66);
+      }
+    </style>
+  </body>
+</html>

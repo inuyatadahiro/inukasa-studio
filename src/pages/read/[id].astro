@@ -1,0 +1,190 @@
+---
+import Base from '../../layouts/Base.astro';
+import { shelfBooks } from '../../data/books.ts';
+
+export function getStaticPaths() {
+  return shelfBooks.map((b) => ({ params: { id: b.id }, props: { book: b } }));
+}
+
+const { book } = Astro.props;
+---
+
+<Base title={`${book.title} — 犬笠工作室`} description={`${book.title} · 在线阅读`} bare>
+  <div class="page" id="page">
+    <div class="atmo" aria-hidden="true"></div>
+
+    <header class="bar">
+      <a class="bar__back" href="/">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M14 6l-6 6 6 6" />
+        </svg>
+        <span>书架</span>
+      </a>
+      <span class="bar__title">{book.title}</span>
+      <span class="bar__meta">{book.words}</span>
+    </header>
+
+    <article class="paper">
+      <p class="paper__eyebrow">{book.vol}</p>
+      <h1 class="paper__title">{book.title}</h1>
+      <p class="paper__by">犬弥 著</p>
+
+      <p class="paper__meta">
+        <span>{book.status}</span>
+        {book.words && <><span class="paper__dot">·</span><span>{book.words}</span></>}
+        <span class="paper__dot">·</span>
+        <span>{book.tags.join(' / ')}</span>
+      </p>
+
+      <div class="paper__body">
+        {book.cover && <img class="paper__cover" src={book.cover} alt={book.title} />}
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page {
+    min-height: 100svh;
+    position: relative;
+  }
+  .atmo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 50% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
+      radial-gradient(60% 40% at 50% 100%, rgba(28, 27, 21, 0.05), transparent 70%);
+  }
+
+  .bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px clamp(16px, 3vw, 34px);
+    background: linear-gradient(180deg, rgba(245, 240, 228, 0.92), rgba(245, 240, 228, 0));
+    backdrop-filter: blur(6px);
+  }
+  .bar__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    transition: color 220ms;
+  }
+  .bar__back:hover {
+    color: var(--accent);
+  }
+  .bar__title {
+    margin-left: auto;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+  }
+  .bar__meta {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-4);
+  }
+
+  .paper {
+    position: relative;
+    z-index: 2;
+    width: min(680px, calc(100vw - 40px));
+    margin: 0 auto;
+    padding: 132px 0 120px;
+  }
+  .paper__eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .paper__title {
+    margin: 14px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+  }
+  .paper__by {
+    margin: 12px 0 0;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--ink-4);
+  }
+  .paper__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink-4);
+  }
+  .paper__dot {
+    opacity: 0.5;
+  }
+  .paper__body {
+    margin-top: 40px;
+    padding-top: 34px;
+    border-top: 1px solid var(--line);
+  }
+  .paper__cover {
+    display: block;
+    width: min(300px, 60%);
+    height: auto;
+    border-radius: 3px;
+    box-shadow: 0 26px 50px -34px rgba(28, 27, 21, 0.7);
+  }
+
+  .paper[data-paper='night'] .paper__title,
+  .paper[data-paper='night'] .paper__body p {
+    color: #e6e1d4;
+  }
+  .page[data-paper='night'] {
+    background: #17150f;
+  }
+  .page[data-paper='night'] .bar {
+    background: linear-gradient(180deg, rgba(23, 21, 15, 0.92), rgba(23, 21, 15, 0));
+  }
+  .page[data-paper='night'] .bar__title,
+  .page[data-paper='night'] .bar__back {
+    color: rgba(230, 225, 212, 0.7);
+  }
+  .page[data-paper='night'] .paper__body {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+</style>
+
+<script>
+  // 读账户页存下的阅读偏好
+  try {
+    const raw = localStorage.getItem('inukasa.prefs');
+    if (raw) {
+      const p = JSON.parse(raw);
+      const page = document.getElementById('page');
+      if (page && p.paper === 'night') page.dataset.paper = 'night';
+      if (p.size) document.documentElement.style.setProperty('--rd-size', `${p.size}px`);
+      if (p.lineHeight) document.documentElement.style.setProperty('--rd-lh', String(p.lineHeight));
+    }
+  } catch {
+    /* 没偏好就用默认 */
+  }
+</script>

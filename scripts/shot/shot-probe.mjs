@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 2 });
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message));
+p.on('console', (m) => m.type() === 'error' && errs.push('CONSOLE: ' + m.text()));
+await p.goto('http://localhost:4321/probe', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1800);
+await p.screenshot({ path: 'shots/probe2.png' });
+console.log(errs.length ? errs.join('\n') : 'no errors');
+await b.close();
