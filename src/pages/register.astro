@@ -397,6 +397,11 @@ const isRegister = mode === 'register';
   // 后端契约（部署在哪都行，只要这三个路径）：
   //   POST /api/send-code  { email }          → { ok, retryAfter }
   //   POST /api/register   { email, password, code } → { ok, token?, error? }
+  // 接口地址可与站点分离：站点在 GitHub Pages，接口在别处。
+  // 构建时用 PUBLIC_API_BASE 指定，例如 https://api.inukasastudio.com
+  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
+  const api = (path: string) => `${API_BASE}${path}`;
+
   const form = document.querySelector<HTMLFormElement>('.form');
   const msg = document.querySelector<HTMLElement>('[data-form-msg]');
   const hint = document.querySelector<HTMLElement>('[data-code-hint]');
@@ -432,7 +437,7 @@ const isRegister = mode === 'register';
       codeBtn.disabled = true;
       codeBtn.textContent = '发送中…';
       try {
-        const r = await fetch('/api/send-code', {
+        const r = await fetch(api('/api/send-code'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ email }),
@@ -471,7 +476,7 @@ const isRegister = mode === 'register';
     const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
     if (btn) btn.disabled = true;
     try {
-      const r = await fetch('/api/register', {
+      const r = await fetch(api('/api/register'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email, password, code }),
