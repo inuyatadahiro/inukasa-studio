@@ -457,6 +457,9 @@ const isRegister = mode === 'register';
         tick();
         timer = window.setInterval(tick, 1000);
         show('验证码已发出，看看收件箱（也翻一下垃圾箱）', 'ok', hint);
+        const codeInput = form?.elements.namedItem('code') as HTMLInputElement | null;
+        codeInput?.focus();
+        codeInput?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } catch {
         show('网络不通，稍后再试');
         codeBtn.disabled = false;
@@ -475,6 +478,7 @@ const isRegister = mode === 'register';
 
     if (!email || !password) return show('邮箱和密码都要填');
     if (confirm && password !== confirm) return show('两次密码不一致');
+    if (code.length === 0) return show('先点「发送验证码」，收到后再填进来');
     if (code.length !== 6) return show('验证码是 6 位数字');
     if (!data.get('remember')) return show('需要先同意服务条款与隐私政策');
 
