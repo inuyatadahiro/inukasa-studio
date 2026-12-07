@@ -55,6 +55,19 @@ const isRegister = mode === 'register';
               )
             }
 
+            {
+              isRegister && (
+                <div class="field field--code">
+                  <span class="field__label">邮箱验证码</span>
+                  <div class="field__code">
+                    <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
+                    <button class="btn btn--ghost" type="button" data-send-code>发送验证码</button>
+                  </div>
+                  <p class="field__hint" data-code-hint hidden></p>
+                </div>
+              )
+            }
+
             <div class="form__row">
               <label class="check">
                 <input type="checkbox" name="remember" />
@@ -62,6 +75,8 @@ const isRegister = mode === 'register';
               </label>
               {!isRegister && <a class="link-quiet" href="#reset">忘记密码</a>}
             </div>
+
+            <p class="form__msg" data-form-msg hidden></p>
 
             <button class="btn" type="submit">
               {isRegister ? '创建账号' : '登录'}
@@ -234,6 +249,39 @@ const isRegister = mode === 'register';
     box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.1);
   }
 
+  .field--code .field__code {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .field--code .field__code input {
+    flex: 1 1 auto;
+  }
+  .btn--ghost {
+    flex: 0 0 auto;
+    background: none;
+    border: 1px solid currentColor;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+  .btn--ghost[disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .field__hint,
+  .form__msg {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .form__msg[data-tone='error'] {
+    color: #a4433a;
+  }
+  .form__msg[data-tone='ok'] {
+    color: #3f6b46;
+  }
+
   .form__row {
     display: flex;
     align-items: center;
@@ -343,6 +391,106 @@ const isRegister = mode === 'register';
     }
   }
 </style>
+
+<script>
+  // 注册流程：发验证码 → 校验 → 提交。
+  // 后端契约（部署在哪都行，只要这三个路径）：
+  //   POST /api/send-code  { email }          → { ok, retryAfter }
+  //   POST /api/register   { email, password, code } → { ok, token?, error? }
+  const form = document.querySelector<HTMLFormElement>('.form');
+  const msg = document.querySelector<HTMLElement>('[data-form-msg]');
+  const hint = document.querySelector<HTMLElement>('[data-code-hint]');
+  const codeBtn = document.querySelector<HTMLButtonElement>('[data-send-code]');
+
+  const show = (text: string, tone: 'ok' | 'error' = 'error', el = msg) => {
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = text;
+    el.dataset.tone = tone;
+  };
+
+  if (codeBtn) {
+    let left = 0;
+    let timer = 0;
+    const tick = () => {
+      if (left <= 0) {
+        codeBtn.disabled = false;
+        codeBtn.textContent = '发送验证码';
+        clearInterval(timer);
+        return;
+      }
+      codeBtn.disabled = true;
+      codeBtn.textContent = `${left}s 后重发`;
+      left -= 1;
+    };
+    codeBtn.addEventListener('click', async () => {
+      const email = (form?.elements.namedItem('email') as HTMLInputElement | null)?.value?.trim() ?? '';
+      if (!email) {
+        show('先填邮箱');
+        return;
+      }
+      codeBtn.disabled = true;
+      codeBtn.textContent = '发送中…';
+      try {
+        const r = await fetch('/api/send-code', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) {
+          show(d.error ?? '发送失败，稍后再试');
+          codeBtn.disabled = false;
+          codeBtn.textContent = '发送验证码';
+          return;
+        }
+        left = Number(d.retryAfter ?? 60);
+        tick();
+        timer = window.setInterval(tick, 1000);
+        show('验证码已发出，看看收件箱（也翻一下垃圾箱）', 'ok', hint);
+      } catch {
+        show('网络不通，稍后再试');
+        codeBtn.disabled = false;
+        codeBtn.textContent = '发送验证码';
+      }
+    });
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const email = String(data.get('email') ?? '').trim();
+    const password = String(data.get('password') ?? '');
+    const confirm = String(data.get('confirm') ?? '');
+    const code = String(data.get('code') ?? '').trim();
+
+    if (!email || !password) return show('邮箱和密码都要填');
+    if (confirm && password !== confirm) return show('两次密码不一致');
+    if (code.length !== 6) return show('验证码是 6 位数字');
+
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password, code }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        show(d.error ?? '注册失败');
+        return;
+      }
+      if (d.token) localStorage.setItem('xolotl:token', d.token);
+      show('注册成功，正在进入…', 'ok');
+      location.href = '/account';
+    } catch {
+      show('网络不通，稍后再试');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+</script>
 
 <script>
   const yr = document.getElementById('yr');
