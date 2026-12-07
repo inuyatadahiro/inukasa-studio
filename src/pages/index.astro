@@ -1185,6 +1185,27 @@ const boards: Board[] = source;
     .main {
       padding: 16px 16px 26px;
     }
+    /* 手机上顶栏会换行：状态简述挤不进一行，直接不显示； */
+    .status__brief {
+      display: none;
+    }
+    /* 展开态面板改成整屏宽的浮层，不再相对按钮定位，避免盖住展示框。 */
+    .status__panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: 72px;
+      width: auto;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .top__brand {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .top__right {
+      gap: 10px;
+    }
     .top {
       padding: 14px 16px 10px;
       flex-wrap: wrap;
