@@ -346,6 +346,13 @@ const items = [
       font-size: 10.5px;
       letter-spacing: 0.08em;
     }
+    /* 上滑收起态：只留图标，避免文字与其它元素挤在一起 */
+    .topbar.is-compact .navitem__txt {
+      display: none;
+    }
+    .topbar.is-compact .navitem {
+      gap: 0;
+    }
 
     /* 窄屏 + 账户入口：收起态只留图标，把宽度让出来 */
     .topbar__user {
