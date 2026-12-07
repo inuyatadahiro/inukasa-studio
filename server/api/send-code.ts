@@ -2,6 +2,7 @@
 // 生成 6 位验证码 → 存 10 分钟 → 发信
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
+import { codeMailHtml } from '../mail-template';
 
 export const config = { runtime: 'nodejs' };
 
@@ -78,6 +79,7 @@ export default async function handler(req: Request): Promise<Response> {
       to,
       subject: '注册验证码 · 犬笠工作室',
       text: `你的验证码是 ${code}，10 分钟内有效。\n\n如果不是你本人操作，忽略这封邮件即可。`,
+      html: codeMailHtml(code),
     });
   } catch (e) {
     return bad('发信失败：' + String(e).slice(0, 120), 500);
