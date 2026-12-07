@@ -226,11 +226,24 @@ const boards: Board[] = source;
           <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
         </label>
 
+        <div class="afield acode" data-only="register" hidden>
+          <span>邮箱验证码</span>
+          <div class="acode__row">
+            <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
+            <button class="acode__send" type="button" id="authSendCode">发送验证码</button>
+          </div>
+        </div>
+
         <div class="auth__row">
           <label class="acheck">
             <input type="checkbox" name="remember" />
             <span data-only="login">在这台设备上保持登录</span>
-            <span data-only="register" hidden>我已阅读并同意服务条款</span>
+            <span data-only="register" hidden>
+              我已阅读并同意
+              <a class="alink alink--doc" href="/terms" target="_blank" rel="noopener">服务条款</a>
+              与
+              <a class="alink alink--doc" href="/privacy" target="_blank" rel="noopener">隐私政策</a>
+            </span>
           </label>
           <a class="alink" href="#reset" data-only="login">忘记密码</a>
         </div>
@@ -240,7 +253,7 @@ const boards: Board[] = source;
         <button class="abtn" type="submit" id="authSubmit">登录</button>
       </form>
 
-      <p class="auth__hint">内测中 · 账号系统尚未对外开放</p>
+      <p class="auth__hint">注册需要邮箱验证码 · 遇到问题致信 info@inukasastudio.com</p>
     </div>
 
     <div class="auth__slogan">
@@ -1098,6 +1111,42 @@ const boards: Board[] = source;
     box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.1);
   }
 
+  /* 验证码行 */
+  .auth__err[data-tone='ok'] {
+    color: #3f6b46;
+  }
+
+  .acode__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .acode__row input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .acode__send {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 27, 21, 0.18);
+    background: rgba(255, 255, 255, 0.6);
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .acode__send[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .alink--doc {
+    color: #a8392a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   .auth__row {
     display: flex;
     align-items: center;
@@ -1512,38 +1561,112 @@ const boards: Board[] = source;
     closeAuth();
   });
 
-  /* 表单提交 */
-  authEl?.querySelector('form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const form = e.currentTarget as HTMLFormElement;
-    const id = (form.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
-    const pwd = form.querySelector<HTMLInputElement>('input[name="password"]')?.value || '';
+  /* 表单提交：走真实接口 */
+  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
 
-    const err = form.querySelector<HTMLElement>('.auth__err');
-    const fail = (msg: string) => {
-      if (err) {
-        err.textContent = msg;
-        err.hidden = false;
+  // 发验证码
+  const sendBtn = document.getElementById('authSendCode') as HTMLButtonElement | null;
+  const authForm = authEl?.querySelector('form') as HTMLFormElement | null;
+  const authErr = authForm?.querySelector<HTMLElement>('.auth__err') ?? null;
+  const showMsg = (msg: string, ok = false) => {
+    if (!authErr) return;
+    authErr.textContent = msg;
+    authErr.hidden = false;
+    authErr.dataset.tone = ok ? 'ok' : 'error';
+  };
+
+  if (sendBtn) {
+    let left = 0;
+    let timer = 0;
+    const tick = () => {
+      if (left <= 0) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送验证码';
+        clearInterval(timer);
+        return;
       }
+      sendBtn.disabled = true;
+      sendBtn.textContent = `${left}s 后重发`;
+      left -= 1;
     };
-    if (err) err.hidden = true;
+    sendBtn.addEventListener('click', async () => {
+      const email = (authForm?.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
+      if (!email) return showMsg('先填邮箱');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '发送中…';
+      try {
+        const r = await fetch(`${API_BASE}/api/send-code`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) {
+          showMsg(d.error ?? '发送失败，稍后再试');
+          sendBtn.disabled = false;
+          sendBtn.textContent = '发送验证码';
+          return;
+        }
+        left = Number(d.retryAfter ?? 60);
+        tick();
+        timer = window.setInterval(tick, 1000);
+        showMsg('验证码已发出，看看收件箱（也翻一下垃圾箱）', true);
+        const codeInput = authForm?.querySelector<HTMLInputElement>('input[name="code"]');
+        codeInput?.focus();
+      } catch {
+        showMsg('网络不通，稍后再试');
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送验证码';
+      }
+    });
+  }
 
-    if (!id || !pwd) return fail('请填写账号和密码');
+  authForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = authForm!;
+    const isReg = authMode === 'register';
+    const email = (form.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
+    const pwd = form.querySelector<HTMLInputElement>('input[name="password"]')?.value || '';
+    const confirm = form.querySelector<HTMLInputElement>('input[name="confirm"]')?.value || '';
+    const code = (form.querySelector<HTMLInputElement>('input[name="code"]')?.value || '').trim();
+    const agree = form.querySelector<HTMLInputElement>('input[name="remember"]')?.checked;
 
-    const hit = TEST_USERS.find((u) => u.id === id && u.password === pwd);
-    if (!hit) return fail('账号或密码不正确');
+    if (authErr) authErr.hidden = true;
+    if (!email || !pwd) return showMsg('请填写账号和密码');
 
-    localStorage.setItem(
-      STORE_KEY,
-      JSON.stringify({ id: hit.id, name: hit.name, initial: hit.initial })
-    );
+    if (isReg) {
+      if (pwd.length < 8) return showMsg('密码至少 8 位');
+      if (pwd !== confirm) return showMsg('两次密码不一致');
+      if (!code) return showMsg('先点「发送验证码」，收到后再填进来');
+      if (code.length !== 6) return showMsg('验证码是 6 位数字');
+      if (!agree) return showMsg('需要先同意服务条款与隐私政策');
+    }
 
-    if (authSubmit) authSubmit.textContent = '登录成功';
-    window.setTimeout(() => {
-      closeAuth();
-      paintUser();
-      if (authSubmit) authSubmit.textContent = '登录';
-      form.reset();
-    }, 720);
+    if (authSubmit) authSubmit.disabled = true;
+    try {
+      const r = await fetch(`${API_BASE}/api/${isReg ? 'register' : 'login'}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(isReg ? { email, password: pwd, code } : { email, password: pwd }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) return showMsg(d.error ?? '出错了，稍后再试');
+
+      localStorage.setItem(STORE_KEY, JSON.stringify({ id: email, name: email.split('@')[0], token: d.token }));
+      if (authSubmit) authSubmit.textContent = isReg ? '注册成功' : '登录成功';
+      window.setTimeout(() => {
+        closeAuth();
+        paintUser();
+        if (authSubmit) {
+          authSubmit.textContent = '登录';
+          authSubmit.disabled = false;
+        }
+        form.reset();
+      }, 720);
+    } catch {
+      showMsg('网络不通，稍后再试');
+    } finally {
+      if (authSubmit && !authSubmit.textContent?.includes('成功')) authSubmit.disabled = false;
+    }
   });
 </script>
