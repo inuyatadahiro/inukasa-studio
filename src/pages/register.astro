@@ -71,7 +71,11 @@ const isRegister = mode === 'register';
             <div class="form__row">
               <label class="check">
                 <input type="checkbox" name="remember" />
-                <span>{isRegister ? '我已阅读并同意服务条款' : '在这台设备上保持登录'}</span>
+                <span>
+                  {isRegister ? (
+                    <>我已阅读并同意<a class="link-quiet" href="/terms" target="_blank" rel="noopener">服务条款</a>与<a class="link-quiet" href="/privacy" target="_blank" rel="noopener">隐私政策</a></>
+                  ) : '在这台设备上保持登录'}
+                </span>
               </label>
               {!isRegister && <a class="link-quiet" href="#reset">忘记密码</a>}
             </div>
@@ -472,6 +476,7 @@ const isRegister = mode === 'register';
     if (!email || !password) return show('邮箱和密码都要填');
     if (confirm && password !== confirm) return show('两次密码不一致');
     if (code.length !== 6) return show('验证码是 6 位数字');
+    if (!data.get('remember')) return show('需要先同意服务条款与隐私政策');
 
     const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
     if (btn) btn.disabled = true;
