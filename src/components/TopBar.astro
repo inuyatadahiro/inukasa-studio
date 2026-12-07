@@ -413,14 +413,20 @@ const items = [
     .topbar.has-era:not(.is-compact) .topbar__nav {
       bottom: 36px;
     }
-    /* 收起态：题跋收成纯文字，落在单行正中（左 logo / 右图标之间） */
-    .topbar.is-compact .topbar__era {
-      bottom: 50%;
-      transform: translate(-50%, 50%);
-      width: auto;
+    /* 收起态：单行塞不下，时间线独占第二行（双行栏）；品牌与功能栏锚在上行 */
+    .topbar.has-era.is-compact .topbar__inner {
+      height: 78px;
     }
-    .topbar.is-compact .topbar__era-line {
-      display: none;
+    .topbar.has-era.is-compact .topbar__brand {
+      top: 27px;
+    }
+    .topbar.has-era.is-compact .topbar__nav {
+      bottom: auto;
+      top: 27px;
+      transform: translateY(-50%);
+    }
+    .topbar.has-era.is-compact .topbar__era {
+      bottom: 8px;
     }
 
     /* 窄屏 + 账户入口：收起态只留图标，把宽度让出来 */
@@ -461,21 +467,43 @@ const items = [
       width: 15px;
       height: 15px;
     }
+
+    /* 窄屏去掉账户胶囊：只剩一个头像的胶囊没有信息量，还挤占整行。
+       胶囊一去，为它预留的让位规则一并回滚（只保留防溢出的小幅收紧） */
+    .topbar__user {
+      display: none;
+    }
+    .topbar.has-user .topbar__nav {
+      gap: 10px;
+      padding-right: 0;
+    }
+    .topbar.has-user .navitem {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      gap: 6px;
+    }
+    .topbar.has-user .navitem__ico svg {
+      width: 14px;
+      height: 14px;
+    }
+    .topbar.has-user.is-compact .topbar__nav {
+      right: 12px;
+    }
   }
 
   @media (max-width: 400px) {
     .topbar.has-user .topbar__nav {
-      gap: 5px;
-      padding-right: 46px;
+      gap: 8px;
+      padding-right: 0;
     }
     .topbar.has-user .navitem {
-      font-size: 9.5px;
-      letter-spacing: 0;
-      gap: 4px;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      gap: 5px;
     }
     .topbar.has-user .navitem__ico svg {
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
     }
   }
 </style>
