@@ -89,8 +89,8 @@ const boards: Board[] = source;
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
           <span class="top__bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
-        <!-- BGM 文件暂放站内 /bgm.mp3（public 根目录，方便网页端直传）；迁 R2 时只改这一行 src -->
-        <audio id="bgmAudio" loop preload="none" src="/bgm.mp3"></audio>
+        <!-- BGM：public/audio/mukae-kaguyahime.mp3（3.1MB，128kbps）；以后迁外部存储只改这行 src -->
+        <audio id="bgmAudio" loop preload="none" src="/audio/mukae-kaguyahime.mp3"></audio>
       </div>
 
       <div class="top__right">
@@ -276,16 +276,6 @@ const boards: Board[] = source;
     </div>
   </div>
 
-  <!-- 背景音乐：首次交互后开始，按钮可静音 -->
-  <button class="bgm" id="bgmBtn" type="button" aria-label="背景音乐" aria-pressed="false">
-    <svg class="bgm__ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M9 18V6l10-2v10" />
-      <circle cx="6.5" cy="18" r="2.5" />
-      <circle cx="16.5" cy="16" r="2.5" />
-    </svg>
-    <span class="bgm__txt">音乐</span>
-  </button>
-  <audio id="bgm" src="/audio/mukae-kaguyahime.mp3" loop preload="none"></audio>
 </Base>
 
 <style>
@@ -1580,7 +1570,8 @@ const boards: Board[] = source;
   const bgmAudio = document.getElementById('bgmAudio') as HTMLAudioElement | null;
   if (bgmBtn && bgmAudio) {
     bgmAudio.volume = 0.45;
-    let bgmWant = localStorage.getItem('inukasa:bgm') === 'on';
+    // 默认开：第一次触碰页面就起播；用户点按钮关掉后记住 off
+    let bgmWant = localStorage.getItem('inukasa:bgm') !== 'off';
     const syncBgm = () => {
       bgmBtn.setAttribute('aria-pressed', String(bgmWant));
       bgmBtn.classList.toggle('is-playing', bgmWant && !bgmAudio.paused);
