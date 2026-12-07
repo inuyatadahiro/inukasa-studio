@@ -1347,6 +1347,18 @@ const boards: Board[] = source;
       margin-top: 6px;
     }
   }
+  /* 性能：移动端玻璃减负 — deck 大托盘与状态面板的实时模糊半径下调，
+     这两块是首页滚动时最常驻的 backdrop-filter。桌面端保持原样。 */
+  @media (max-width: 900px) {
+    .deck__glass {
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+    .status__panel {
+      -webkit-backdrop-filter: blur(18px) saturate(1.6) brightness(1.05);
+      backdrop-filter: blur(18px) saturate(1.6) brightness(1.05);
+    }
+  }
 </style>
 
 <script>

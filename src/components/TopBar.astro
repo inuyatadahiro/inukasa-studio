@@ -506,6 +506,14 @@ const items = [
       height: 13px;
     }
   }
+  /* 性能：移动端顶栏减负 — 30px 全宽模糊在手机上每帧都很贵，降到 16px，
+     观感差异极小（顶栏底下多是浅色纸面）。桌面端保持原样。 */
+  @media (max-width: 860px) {
+    .topbar {
+      -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.04);
+      backdrop-filter: blur(16px) saturate(1.5) brightness(1.04);
+    }
+  }
 </style>
 
 <script>
