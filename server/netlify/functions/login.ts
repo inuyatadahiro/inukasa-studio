@@ -77,7 +77,7 @@ export default async function handler(req: Request): Promise<Response> {
 
     const raw = await kv('GET', `user:${to}`);
     if (!raw) return bad('邮箱或密码不对');
-    const user = JSON.parse(String(raw)) as { pw?: string };
+    const user = JSON.parse(String(raw)) as { pw?: string; uid?: number };
     if (!user.pw) return bad('邮箱或密码不对');
 
     const ok = await verifyPassword(password, user.pw);
@@ -90,7 +90,7 @@ export default async function handler(req: Request): Promise<Response> {
     await kv('DEL', `fail:${to}`);
     const token = randomUUID();
     await kv('SET', `token:${token}`, to, 'EX', '2592000');
-    return json({ ok: true, token });
+    return json({ ok: true, token, uid: user.uid ?? null });
   } catch (e) {
     return bad('服务器开小差了：' + String(e).slice(0, 120), 500);
   }

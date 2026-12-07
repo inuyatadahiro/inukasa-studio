@@ -84,19 +84,28 @@ export default async function handler(req: Request): Promise<Response> {
 
     if (await kv('GET', `user:${to}`)) return bad('这个邮箱已经注册过了');
 
+    // 随机 7 位 UID：不连续发号（连续号会暴露注册量）；与 uid: 索引查重，撞号重摇
+    let uid = 0;
+    for (let i = 0; i < 10 && !uid; i++) {
+      const cand = 1000000 + Math.floor(Math.random() * 9000000);
+      if (!(await kv('GET', `uid:${cand}`))) uid = cand;
+    }
+    if (!uid) return bad('服务器开小差了，稍后再试', 500);
+
     const pw = await hashPassword(password);
     const token = randomUUID();
 
     await kv(
       'SET',
       `user:${to}`,
-      JSON.stringify({ email: to, pw, createdAt: Date.now() }),
+      JSON.stringify({ email: to, pw, uid, createdAt: Date.now() }),
     );
+    await kv('SET', `uid:${uid}`, to);
     await kv('SET', `token:${token}`, to, 'EX', '2592000'); // 30 天
     await kv('DEL', `code:${to}`);
     await kv('DEL', `tries:${to}`);
 
-    return json({ ok: true, token });
+    return json({ ok: true, token, uid });
   } catch (e) {
     return bad('服务器开小差了：' + String(e).slice(0, 120), 500);
   }
