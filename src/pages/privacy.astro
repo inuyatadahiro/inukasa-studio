@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
 const title = '隐私政策 · 犬笠工作室';
 ---
 <Base bare title={title} description="犬笠工作室账号与数据说明">
-  <main class="doc">
+  <div class="page">
+    <TopBar active="" />
+    <main class="doc">
     <h1>隐私政策</h1>
     <p class="doc__meta">最近更新：2026 年 12 月</p>
 
@@ -38,17 +41,19 @@ const title = '隐私政策 · 犬笠工作室';
     <p>数据相关问题请致信 <a href="mailto:info@inukasastudio.com">info@inukasastudio.com</a>。</p>
 
     <p class="doc__back"><a href="/register">← 返回注册</a></p>
-  </main>
+    </main>
+  </div>
 </Base>
 
 <style>
+  /* 与公告页同一套留白：给固定顶栏让出空间 */
+  .page {
+    padding: clamp(206px, 24vh, 258px) clamp(20px, 5vw, 60px) clamp(60px, 9vh, 120px);
+  }
   .doc {
     max-width: 720px;
     margin: 0 auto;
-    padding: 72px 20px 120px;
-    color: #3d3a30;
-    background: #f5f0e4;
-    min-height: 100vh;
+    color: var(--ink-2);
     line-height: 2;
     font-size: 15px;
   }
