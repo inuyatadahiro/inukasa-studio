@@ -38,7 +38,7 @@ const items = [
 ];
 ---
 
-<header class:list={['topbar', user && 'has-user']} id="topbar">
+<header class:list={['topbar', user && 'has-user', timeline && 'has-era']} id="topbar">
   <div class="topbar__inner">
     <a class="topbar__brand" href="/" aria-label="返回首页">
       <img class="topbar__logo topbar__logo--studio" src="/img/logo-studio-wide.png" alt="犬笠工作室" />
@@ -68,6 +68,18 @@ const items = [
             {timeline && <span class="topbar__user-time">{timeline}</span>}
           </span>
         </a>
+      )
+    }
+
+    {/* 当前时间线：桌面端住在账户胶囊里（user-time）；窄屏胶囊没地方，
+        改由这行「题跋」承载——展开态居中第三行，收起态只留文字居中于两组元素之间 */}
+    {
+      timeline && (
+        <div class="topbar__era">
+          <span class="topbar__era-line" aria-hidden="true" />
+          <span class="topbar__era-txt">{timeline}</span>
+          <span class="topbar__era-line" aria-hidden="true" />
+        </div>
       )
     }
   </div>
@@ -280,6 +292,39 @@ const items = [
     white-space: nowrap;
   }
 
+  /* ---------- 当前时间线（题跋行，仅窄屏启用） ---------- */
+  .topbar__era {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 10px;
+    width: min(250px, 62vw);
+    pointer-events: none;
+    z-index: 2;
+    transition:
+      bottom 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .topbar__era-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(28, 27, 21, 0.3));
+  }
+  .topbar__era-line:last-child {
+    transform: scaleX(-1);
+  }
+  .topbar__era-txt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    line-height: 1;
+  }
+
   /* ---------- 收起态 ---------- */
   .topbar.is-compact .topbar__inner {
     height: 62px;
@@ -352,6 +397,30 @@ const items = [
     }
     .topbar.is-compact .navitem {
       gap: 0;
+    }
+
+    /* 时间线离开账户胶囊（胶囊窄屏只留头像），改走题跋行 */
+    .topbar__user-time {
+      display: none;
+    }
+    .topbar__era {
+      display: flex;
+    }
+    /* 展开态：顶栏多出一行给题跋，功能栏上移让位 */
+    .topbar.has-era:not(.is-compact) .topbar__inner {
+      height: 128px;
+    }
+    .topbar.has-era:not(.is-compact) .topbar__nav {
+      bottom: 36px;
+    }
+    /* 收起态：题跋收成纯文字，落在单行正中（左 logo / 右图标之间） */
+    .topbar.is-compact .topbar__era {
+      bottom: 50%;
+      transform: translate(-50%, 50%);
+      width: auto;
+    }
+    .topbar.is-compact .topbar__era-line {
+      display: none;
     }
 
     /* 窄屏 + 账户入口：收起态只留图标，把宽度让出来 */
