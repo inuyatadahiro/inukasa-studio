@@ -63,6 +63,8 @@ const isRegister = mode === 'register';
               {!isRegister && <a class="link-quiet" href="#reset">忘记密码</a>}
             </div>
 
+            <p class="form__msg" data-form-msg hidden></p>
+
             <button class="btn" type="submit">
               {isRegister ? '创建账号' : '登录'}
             </button>
@@ -234,6 +236,15 @@ const isRegister = mode === 'register';
     box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.1);
   }
 
+  .form__msg {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .form__msg[data-tone='error'] { color: #a4433a; }
+  .form__msg[data-tone='ok'] { color: #3f6b46; }
+
   .form__row {
     display: flex;
     align-items: center;
@@ -347,4 +358,43 @@ const isRegister = mode === 'register';
 <script>
   const yr = document.getElementById('yr');
   if (yr) yr.textContent = String(new Date().getFullYear());
+
+  // 登录：POST /api/login，成功后存 token 进账户页
+  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
+  const form = document.querySelector<HTMLFormElement>('.form');
+  const msg = document.querySelector<HTMLElement>('[data-form-msg]');
+
+  const show = (text: string, tone: 'ok' | 'error' = 'error') => {
+    if (!msg) return;
+    msg.hidden = false;
+    msg.textContent = text;
+    msg.dataset.tone = tone;
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const email = String(data.get('email') ?? '').trim();
+    const password = String(data.get('password') ?? '');
+    if (!email || !password) return show('邮箱和密码都要填');
+
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch(`${API_BASE}/api/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) { show(d.error ?? '登录失败'); return; }
+      localStorage.setItem('xolotl:token', d.token);
+      show('登录成功，正在进入…', 'ok');
+      location.href = '/account';
+    } catch {
+      show('网络不通，稍后再试');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
 </script>
