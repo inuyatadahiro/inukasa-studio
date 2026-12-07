@@ -42,14 +42,23 @@ export function codeMailHtml(code: string): string {
                   您的邮箱验证码
                 </div>
 
-                <div
-                  style="margin:18px 0 0;font-size:40px;letter-spacing:12px;color:#1c1b15;font-family:'Courier New',monospace;font-weight:700;line-height:1.2;"
-                >
-                  ${code}
-                </div>
+                <!-- 验证码：玻璃遮罩托底（与站点 mail.html 同一张图） -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+                  <tr>
+                    <td
+                      align="center"
+                      bgcolor="#efece5"
+                      style="background-color:#efece5;background-image:url('https://inukasastudio.com/img/mail-glass-plate.png');background-size:cover;background-position:center;background-repeat:no-repeat;padding:34px 10px;border-radius:12px;border:1px solid #ffffff;box-shadow:inset 0 1px 0 #ffffff,inset 0 -1px 0 rgba(28,27,21,0.05);"
+                    >
+                      <span
+                        style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Helvetica,Arial,sans-serif;font-size:34px;font-weight:600;letter-spacing:0.42em;color:#1f1e1c;line-height:1;padding-left:0.42em;user-select:all;-webkit-user-select:all;"
+                      >${code}</span>
+                    </td>
+                  </tr>
+                </table>
 
                 <div style="margin-top:14px;font-size:12.5px;letter-spacing:0.08em;color:#6d6858;">
-                  请在 <span style="color:#a8392a;">10 分钟</span> 内完成验证
+                  请在 <span style="color:#a8392a;">10 分钟</span> 内验证
                 </div>
               </td>
             </tr>
