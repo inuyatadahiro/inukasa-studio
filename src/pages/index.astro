@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Atmosphere from '../components/Atmosphere.astro';
 import { site } from '../data/site.ts';
-import { currentUser } from '../data/user.ts';
 
 /**
  * 展示框内容：现在只有一条公告。
@@ -127,7 +126,7 @@ const boards: Board[] = source;
         <div class="user" id="userBox" hidden>
           <button class="user__btn" type="button" id="userBtn" aria-haspopup="true" aria-expanded="false">
             <img class="user__avatar" id="userAvatar" src="/img/guest-avatar.png" alt="" />
-            <span class="user__name" id="userName">{currentUser.id}</span>
+            <span class="user__name" id="userName">用户</span>
             <svg class="user__caret" viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4">
               <path d="M2.5 4.5L6 8l3.5-3.5" />
             </svg>
@@ -1351,8 +1350,7 @@ const boards: Board[] = source;
 </style>
 
 <script>
-  import { currentUser } from '../data/user.ts';
-
+  
   // 语言切换：先记住偏好（真正的翻译落地后再读它）
   const langBox = document.getElementById('topLang');
   if (langBox) {
@@ -1499,45 +1497,43 @@ const boards: Board[] = source;
     if (e.key === 'Escape' && authEl?.classList.contains('is-open')) closeAuth();
   });
 
-  /* ---------- 登录态（前端模拟，仅供联调） ---------- */
-  // 账号数据统一来自 src/data/user.ts。密码在源码里可见，绝不可用于正式环境。
-  const TEST_USERS = [
-    {
-      id: currentUser.id,
-      password: currentUser.password ?? '',
-      name: currentUser.id,
-      initial: currentUser.id.slice(0, 1).toUpperCase(),
-    },
-  ];
-  const STORE_KEY = 'inukasa.session';
+  /* ---------- 登录态（真实接口） ---------- */
+  // 登录态只认 xolotl:token（与登录页、账户页同一把钥匙）。
+  // 顶栏只显示昵称（未设置时为「用户+UID」），绝不显示邮箱——邮箱是隐私。
+  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
+  const TOKEN_KEY = 'xolotl:token';
 
   const authLinks = document.getElementById('authLinks');
   const userBox = document.getElementById('userBox');
   const userName = document.getElementById('userName');
   const userAvatar = document.getElementById('userAvatar');
 
-  const readSession = () => {
-    try {
-      return JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    } catch {
-      return null;
+  const paintUser = async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      if (authLinks) authLinks.hidden = false;
+      if (userBox) userBox.hidden = true;
+      return;
     }
-  };
-
-  const paintUser = () => {
-    const s = readSession();
-    const logged = !!s;
-    if (authLinks) authLinks.hidden = logged;
-    if (userBox) userBox.hidden = !logged;
-    if (logged) {
-      if (userName) userName.textContent = s.id;
+    try {
+      const r = await fetch(`${API_BASE}/api/me`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error('me failed');
+      if (authLinks) authLinks.hidden = true;
+      if (userBox) userBox.hidden = false;
+      if (userName) userName.textContent = d.profile.displayName;
       // 占位头像：用户未上传头像前，始终用游客占位图
       if (userAvatar) userAvatar.src = '/img/guest-avatar.png';
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+      if (authLinks) authLinks.hidden = false;
+      if (userBox) userBox.hidden = true;
     }
   };
 
   paintUser();
-
   /* 下拉菜单 */
   const userBtn = document.getElementById('userBtn');
   const userMenu = document.getElementById('userMenu');
@@ -1555,14 +1551,14 @@ const boards: Board[] = source;
   });
 
   document.getElementById('logoutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('inukasa.session');
     userBox?.classList.remove('is-open');
     paintUser();
     closeAuth();
   });
 
-  /* 表单提交：走真实接口 */
-  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
+  /* 表单提交：走真实接口（API_BASE 已在登录态一节声明） */
 
   // 发验证码
   const sendBtn = document.getElementById('authSendCode') as HTMLButtonElement | null;
@@ -1652,7 +1648,8 @@ const boards: Board[] = source;
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) return showMsg(d.error ?? '出错了，稍后再试');
 
-      localStorage.setItem(STORE_KEY, JSON.stringify({ id: email, name: email.split('@')[0], token: d.token }));
+      localStorage.setItem(TOKEN_KEY, d.token);
+      localStorage.removeItem('inukasa.session');
       if (authSubmit) authSubmit.textContent = isReg ? '注册成功' : '登录成功';
       window.setTimeout(() => {
         closeAuth();
