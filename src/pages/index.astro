@@ -72,10 +72,25 @@ const boards: Board[] = source;
         <span class="top__name">犬笠工作室 × 《大願陟遐》</span>
       </a>
 
-      <div class="top__lang" id="topLang" aria-label="语言">
-        <button type="button" data-lang="zh" aria-pressed="true">中</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <div class="top__cluster">
+        <div class="top__lang" id="topLang">
+          <button class="top__lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="选择语言">
+            <span id="langCurrent">中</span>
+            <svg class="top__caret" viewBox="0 0 12 12" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg>
+          </button>
+          <div class="top__lang-menu" id="langMenu" hidden>
+            <button type="button" data-lang="zh" aria-pressed="true">简体中文</button>
+            <button type="button" data-lang="en" aria-pressed="false">English</button>
+            <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+          </div>
+        </div>
+
+        <button class="top__bgm" id="bgmBtn" type="button" aria-pressed="false" aria-label="背景音乐" title="背景音乐">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
+          <span class="top__bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <!-- BGM 文件暂放站内 /audio/bgm.mp3；迁 R2 时只改这一行 src -->
+        <audio id="bgmAudio" loop preload="none" src="/audio/bgm.mp3"></audio>
       </div>
 
       <div class="top__right">
@@ -312,26 +327,132 @@ const boards: Board[] = source;
     color: var(--ink-3);
   }
 
-  /* 语言切换：中 / EN */
-  .top__lang {
+  /* 语言切换：点击展开三语菜单（译文未实装，选中先记偏好） */
+  .top__cluster {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 12px;
+  }
+  .top__lang {
+    position: relative;
     font-size: 11.5px;
     letter-spacing: 0.06em;
     color: var(--ink-3);
   }
-  .top__lang button {
+  .top__lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     background: none;
     border: 0;
     padding: 2px 3px;
     cursor: pointer;
     font: inherit;
-    color: var(--ink-3);
-  }
-  .top__lang button[aria-pressed='true'] {
     color: var(--ink);
     font-weight: 600;
+  }
+  .top__caret {
+    transition: transform 0.25s var(--ease);
+  }
+  .top__lang.is-open .top__caret {
+    transform: rotate(180deg);
+  }
+  .top__lang-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 112px;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 14px 34px rgba(30, 35, 25, 0.16);
+    z-index: 60;
+  }
+  .top__lang-menu[hidden] {
+    display: none;
+  }
+  .top__lang-menu button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .top__lang-menu button:hover {
+    background: rgba(60, 70, 50, 0.07);
+  }
+  .top__lang-menu button[aria-pressed='true'] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .top__lang-menu button[aria-pressed='true']::after {
+    content: '✓';
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+
+  /* 背景音乐开关：三根小竖条是均衡器，真的在播才跳 */
+  .top__bgm {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--ink-3);
+    transition: color 0.25s var(--ease);
+  }
+  .top__bgm:hover {
+    color: var(--ink);
+  }
+  .top__bgm[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  .top__bgm.is-missing {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .top__bgm-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+  }
+  .top__bgm-bars i {
+    width: 2px;
+    height: 4px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+  .top__bgm.is-playing .top__bgm-bars i {
+    opacity: 1;
+    animation: bgm-eq 0.85s ease-in-out infinite alternate;
+  }
+  .top__bgm.is-playing .top__bgm-bars i:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+  .top__bgm.is-playing .top__bgm-bars i:nth-child(3) {
+    animation-delay: 0.44s;
+  }
+  @keyframes bgm-eq {
+    from { height: 3px; }
+    to { height: 10px; }
   }
   /* ---------- 连载状态 ---------- */
   .status {
@@ -1303,7 +1424,7 @@ const boards: Board[] = source;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .top__lang {
+    .top__cluster {
       grid-area: lang;
       justify-self: start;
     }
@@ -1363,22 +1484,80 @@ const boards: Board[] = source;
 
 <script>
   
-  // 语言切换：先记住偏好（真正的翻译落地后再读它）
+  // 语言切换：点击展开三语菜单。译文尚未实装，先记偏好（xolotl:lang），落地后直接读。
   const langBox = document.getElementById('topLang');
-  if (langBox) {
-    const saved = localStorage.getItem('xolotl:lang') ?? 'zh';
-    document.documentElement.lang = saved === 'en' ? 'en' : 'zh-Hans';
-    langBox.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.lang === saved));
+  const langBtn = document.getElementById('langBtn');
+  const langMenu = document.getElementById('langMenu');
+  const langCurrent = document.getElementById('langCurrent');
+  const LANG_LABEL: Record<string, string> = { zh: '中', en: 'EN', ja: '日' };
+  const LANG_ATTR: Record<string, string> = { zh: 'zh-Hans', en: 'en', ja: 'ja' };
+  if (langBox && langBtn && langMenu) {
+    const paintLang = (lang: string) => {
+      if (langCurrent) langCurrent.textContent = LANG_LABEL[lang] ?? '中';
+      document.documentElement.lang = LANG_ATTR[lang] ?? 'zh-Hans';
+      langMenu.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((x) => {
+        x.setAttribute('aria-pressed', String(x.dataset.lang === lang));
+      });
+    };
+    paintLang(localStorage.getItem('xolotl:lang') ?? 'zh');
+
+    const setLangOpen = (open: boolean) => {
+      langMenu.hidden = !open;
+      langBox.classList.toggle('is-open', open);
+      langBtn.setAttribute('aria-expanded', String(open));
+    };
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLangOpen(langMenu.hidden);
+    });
+    langMenu.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((b) => {
       b.addEventListener('click', () => {
         const lang = b.dataset.lang ?? 'zh';
         localStorage.setItem('xolotl:lang', lang);
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hans';
-        langBox.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((x) => {
-          x.setAttribute('aria-pressed', String(x.dataset.lang === lang));
-        });
+        paintLang(lang);
+        setLangOpen(false);
       });
     });
+    document.addEventListener('click', (e) => {
+      if (!langMenu.hidden && !langBox.contains(e.target as Node)) setLangOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !langMenu.hidden) setLangOpen(false);
+    });
+  }
+
+  /* 背景音乐：文件暂放站内 /audio/bgm.mp3（迁 R2 时只改 audio 标签的 src）。
+     浏览器禁止自动播放：偏好为开时，等用户第一次触碰页面再起播。 */
+  const bgmBtn = document.getElementById('bgmBtn');
+  const bgmAudio = document.getElementById('bgmAudio') as HTMLAudioElement | null;
+  if (bgmBtn && bgmAudio) {
+    bgmAudio.volume = 0.45;
+    let bgmWant = localStorage.getItem('inukasa:bgm') === 'on';
+    const syncBgm = () => {
+      bgmBtn.setAttribute('aria-pressed', String(bgmWant));
+      bgmBtn.classList.toggle('is-playing', bgmWant && !bgmAudio.paused);
+    };
+    const startBgm = () => {
+      bgmAudio.play().then(syncBgm).catch(syncBgm);
+    };
+    bgmAudio.addEventListener('play', syncBgm);
+    bgmAudio.addEventListener('pause', syncBgm);
+    bgmAudio.addEventListener('error', () => {
+      bgmBtn.classList.add('is-missing');
+      bgmBtn.title = '背景音乐文件还没放好';
+    });
+    bgmBtn.addEventListener('click', () => {
+      bgmWant = !bgmWant;
+      localStorage.setItem('inukasa:bgm', bgmWant ? 'on' : 'off');
+      if (bgmWant) startBgm();
+      else bgmAudio.pause();
+      syncBgm();
+    });
+    if (bgmWant) {
+      const arm = () => startBgm();
+      window.addEventListener('pointerdown', arm, { once: true });
+      syncBgm();
+    }
   }
 
   const stack = document.getElementById('stack');
