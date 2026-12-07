@@ -1180,6 +1180,11 @@ const boards: Board[] = source;
       padding-left: 0;
       padding-bottom: 70px;
     }
+    /* 桌面上右侧留了侧栏等宽的内边距做视觉居中；手机上侧栏隐藏，
+       这条内边距会把内容整体推到左边，必须归零并改成左右对称。 */
+    .main {
+      padding: 16px 16px 26px;
+    }
     .top {
       padding: 14px 16px 10px;
       flex-wrap: wrap;
