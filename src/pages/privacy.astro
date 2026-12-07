@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 const title = '隐私政策 · 犬笠工作室';
 ---
-<Base title={title} description="犬笠工作室账号与数据说明">
+<Base bare title={title} description="犬笠工作室账号与数据说明">
   <main class="doc">
     <h1>隐私政策</h1>
     <p class="doc__meta">最近更新：2026 年 12 月</p>
@@ -45,8 +45,10 @@ const title = '隐私政策 · 犬笠工作室';
   .doc {
     max-width: 720px;
     margin: 0 auto;
-    padding: 96px 20px 120px;
-    color: var(--ink-2);
+    padding: 72px 20px 120px;
+    color: #3d3a30;
+    background: #f5f0e4;
+    min-height: 100vh;
     line-height: 2;
     font-size: 15px;
   }
