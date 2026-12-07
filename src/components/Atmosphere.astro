@@ -42,8 +42,8 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
     background-size: 170% 110%;
     background-position: 50% 50%;
     background-repeat: no-repeat;
-    filter: blur(62px);
-    will-change: background-position;
+    /* 不再用 filter: blur(62px) 实时模糊：全屏大半径模糊是移动端头号开销。
+       柔软度改烘进各层渐变的衰减带里（见下方停靠点），观感等价、不烧 GPU。 */
     transform: none;
     /* 每层各自一个挖洞，半径与柔软度不同 → 推开的层次 */
     --mx: 50%;
@@ -78,21 +78,22 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
     background-image: radial-gradient(
       46% 40% at 50% 50%,
       rgba(248, 252, 248, 0.92) 0%,
-      rgba(240, 246, 240, 0.46) 46%,
-      transparent 74%
+      rgba(240, 246, 240, 0.5) 38%,
+      rgba(240, 246, 240, 0.22) 62%,
+      transparent 92%
     );
     background-position: 50% 86%;
     animation: mist-a 78s ease-in-out infinite alternate;
   }
   .mist--2 {
     opacity: 0.62;
-    background-image: radial-gradient(40% 36% at 50% 50%, rgba(238, 246, 242, 0.88) 0%, transparent 72%);
+    background-image: radial-gradient(40% 36% at 50% 50%, rgba(238, 246, 242, 0.88) 0%, rgba(238, 246, 242, 0.34) 52%, transparent 90%);
     background-position: 38% 70%;
     animation: mist-b 104s ease-in-out infinite alternate;
   }
   .mist--3 {
     opacity: 0.36;
-    background-image: radial-gradient(36% 32% at 50% 50%, rgba(252, 253, 248, 0.84) 0%, transparent 70%);
+    background-image: radial-gradient(36% 32% at 50% 50%, rgba(252, 253, 248, 0.84) 0%, rgba(252, 253, 248, 0.3) 50%, transparent 88%);
     background-position: 64% 26%;
     animation: mist-c 132s ease-in-out infinite alternate;
   }
@@ -143,8 +144,10 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
     }
   }
   @keyframes petal-sway {
-    from { margin-left: 0; }
-    to { margin-left: var(--sway, 4vw); }
+    /* 原先动 margin-left：每片花瓣每帧触发布局。改走独立 translate 属性，
+       与 transform 叠加生效、只走合成器，不再触发布局。 */
+    from { translate: 0 0; }
+    to { translate: var(--sway, 4vw) 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -165,7 +168,8 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
     const petals = [...host.querySelectorAll<HTMLElement>('.petal')];
     const isMobile = window.innerWidth < 900;
     petals.forEach((p, i) => {
-      if (isMobile && i % 2) {
+      if (isMobile && i % 5 > 1) {
+        // 移动端只留 12 片（i%5 取 0、1），桌面端仍是完整 30 片
         p.style.display = 'none';
         return;
       }

@@ -64,26 +64,10 @@ const {
         window.addEventListener('pageshow', () => loader.classList.remove('is-on'));
       }
 
-      /* 液态玻璃引擎：只作用于显式标注 data-glass 的元素 */
-      import { attach } from '@surdeddd/liquidglass';
-
-      document.querySelectorAll('[data-glass]').forEach((el) => {
-        try {
-          attach(el, {
-            preset: 'frosted',
-            material: {
-              frost: 0.14,
-              bevelWidth: 0.24,
-              bevelDepth: 0.8,
-              dispersion: 0.45,
-              tint: 'rgba(252,248,238,0.4)',
-              tintOpacity: 0.2,
-            },
-          });
-        } catch {
-          el.classList.add('glass-fallback');
-        }
-      });
+      /* 液态玻璃引擎（@surdeddd/liquidglass）已下线：全站没有任何元素带
+         data-glass，attach 从未命中过目标，却给每个页面塞了 78KB 死 JS。
+         将来真要用，只给具体元素加 data-glass 并按需在那一页恢复 attach，
+         不要再全站预载。 */
     </script>
 
     <style>
