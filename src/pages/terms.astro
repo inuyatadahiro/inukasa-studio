@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+const title = '服务条款 · 犬笠工作室';
+---
+<Base title={title} description="犬笠工作室账号服务条款">
+  <main class="doc">
+    <h1>服务条款</h1>
+    <p class="doc__meta">最近更新：2026 年 12 月</p>
+
+    <h2>一、关于本服务</h2>
+    <p>犬笠工作室（以下简称「本站」）提供作品阅读、账号与书架功能。注册账号即表示你同意本条款。</p>
+
+    <h2>二、账号</h2>
+    <ul>
+      <li>注册需要可用的邮箱地址，验证码验证通过即建立账号。</li>
+      <li>账号仅限本人使用，请勿转让、出租或共享。</li>
+      <li>你对账号下的所有行为负责，包括发布内容与购买行为。</li>
+    </ul>
+
+    <h2>三、内容与版权</h2>
+    <p>本站刊载的作品、图像与文字，版权归作者或本工作室所有。未经许可，不得复制、转载、改编或用于商业用途。</p>
+
+    <h2>四、禁止行为</h2>
+    <ul>
+      <li>攻击、扫描或试图绕过本站的技术防护。</li>
+      <li>批量抓取内容、恶意注册或干扰服务运行。</li>
+      <li>发布违法、侵权或侵犯他人隐私的内容。</li>
+    </ul>
+
+    <h2>五、服务变更与终止</h2>
+    <p>本站可能调整、暂停或终止部分功能。若你违反本条款，我们有权限制或终止账号。</p>
+
+    <h2>六、免责</h2>
+    <p>本站按现状提供服务。因网络、设备或不可抗力导致的中断，我们会尽力修复，但不承担超出法律规定的责任。</p>
+
+    <h2>七、联系方式</h2>
+    <p>有关本条款的问题，请致信 <a href="mailto:info@inukasastudio.com">info@inukasastudio.com</a>。</p>
+
+    <p class="doc__back"><a href="/register">← 返回注册</a></p>
+  </main>
+</Base>
+
+<style>
+  .doc {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 96px 20px 120px;
+    color: var(--ink-2);
+    line-height: 2;
+    font-size: 15px;
+  }
+  .doc h1 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+  .doc__meta { font-size: 12.5px; color: var(--ink-3); margin: 0 0 34px; }
+  .doc h2 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    margin: 34px 0 10px;
+  }
+  .doc ul { padding-left: 1.2em; }
+  .doc li { margin: 6px 0; }
+  .doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .doc__back { margin-top: 46px; font-size: 13px; }
+</style>
