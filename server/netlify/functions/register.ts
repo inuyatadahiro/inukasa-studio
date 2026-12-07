@@ -1,0 +1,103 @@
+// POST /api/register { email, password, code }
+// 校验验证码 → 建账号 → 返回 token
+import { randomBytes, randomUUID, scrypt } from 'node:crypto';
+import { promisify } from 'node:util';
+
+export const config = { path: '/api/register' };
+
+const scryptAsync = promisify(scrypt);
+
+// 前端在 GitHub Pages（自定义域名），接口在 Vercel，跨域必须放行来源
+const ORIGINS = new Set([
+  'https://inukasastudio.com',
+  'https://www.inukasastudio.com',
+  'https://inuyatadahiro.github.io',
+]);
+
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'access-control-allow-origin': ORIGINS.has(origin) ? origin : 'https://inukasastudio.com',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    vary: 'origin',
+  };
+}
+
+// Upstash REST：命令以 JSON 数组 POST 到根地址，如 ["GET", key]
+async function kv(...cmd: string[]): Promise<string | number | null> {
+  const r = await fetch(process.env.KV_REST_API_URL ?? '', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.KV_REST_API_TOKEN ?? ''}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(cmd),
+  });
+  const d = (await r.json()) as { result?: string | number | null; error?: string };
+  if (d.error) throw new Error('KV error: ' + d.error);
+  return d.result ?? null;
+}
+
+// 密码只存 scrypt 哈希（慢哈希 + 每人独立盐），永不存明文
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  const dk = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `scrypt:${salt.toString('hex')}:${dk.toString('hex')}`;
+}
+
+export default async function handler(req: Request): Promise<Response> {
+  const cors = corsHeaders(req);
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json', ...cors },
+    });
+  const bad = (msg: string, code = 400) => json({ ok: false, error: msg }, code);
+
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return bad('method', 405);
+
+  const { email, password, code } = (await req.json().catch(() => ({}))) as {
+    email?: string;
+    password?: string;
+    code?: string;
+  };
+  const to = String(email ?? '').trim().toLowerCase();
+  if (!to || !password || !code) return bad('缺字段');
+  if (password.length < 8) return bad('密码至少 8 位');
+
+  try {
+    const stored = await kv('GET', `code:${to}`);
+    if (!stored) return bad('验证码过期了，重新发一次');
+
+    if (String(stored) !== code.trim()) {
+      // 同一个码最多试 5 次，超了作废，防爆破
+      const tries = Number((await kv('INCR', `tries:${to}`)) ?? 0);
+      if (tries === 1) await kv('EXPIRE', `tries:${to}`, '600');
+      if (tries >= 5) {
+        await kv('DEL', `code:${to}`);
+        return bad('验证码错误次数太多，重新发一次');
+      }
+      return bad('验证码不对');
+    }
+
+    if (await kv('GET', `user:${to}`)) return bad('这个邮箱已经注册过了');
+
+    const pw = await hashPassword(password);
+    const token = randomUUID();
+
+    await kv(
+      'SET',
+      `user:${to}`,
+      JSON.stringify({ email: to, pw, createdAt: Date.now() }),
+    );
+    await kv('SET', `token:${token}`, to, 'EX', '2592000'); // 30 天
+    await kv('DEL', `code:${to}`);
+    await kv('DEL', `tries:${to}`);
+
+    return json({ ok: true, token });
+  } catch (e) {
+    return bad('服务器开小差了：' + String(e).slice(0, 120), 500);
+  }
+}
