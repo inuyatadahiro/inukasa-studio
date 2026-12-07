@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3
+        env:
+          PUBLIC_API_BASE: ${{ vars.API_BASE }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
