@@ -1206,10 +1206,21 @@ const boards: Board[] = source;
     .top__right {
       gap: 10px;
     }
+    /* 不换行：品牌靠左、状态与登录靠右，保持同一行对齐。 */
     .top {
       padding: 14px 16px 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 10px;
+    }
+    .top__brand {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .top__right {
+      flex: 0 0 auto;
+      margin-left: auto;
     }
     .top__hint,
     .top__split {
