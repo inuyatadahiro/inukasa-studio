@@ -90,10 +90,10 @@ export function codeMailHtml(code: string): string {
                 <div style="font-size:12px;line-height:1.9;color:#8b8371;">
                   商务合作与反馈请联系邮箱
                   <a
-                    href="mailto:inukasa_studio@outlook.jp"
+                    href="mailto:info@inukasastudio.com"
                     style="color:#a8392a;text-decoration:none;border-bottom:1px solid rgba(168,57,42,0.35);"
                   >
-                    inukasa_studio@outlook.jp
+                    info@inukasastudio.com
                   </a>
                 </div>
 
