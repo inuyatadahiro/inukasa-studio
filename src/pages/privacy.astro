@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+const title = '隐私政策 · 犬笠工作室';
+---
+<Base title={title} description="犬笠工作室账号与数据说明">
+  <main class="doc">
+    <h1>隐私政策</h1>
+    <p class="doc__meta">最近更新：2026 年 12 月</p>
+
+    <h2>一、我们收集什么</h2>
+    <ul>
+      <li><strong>邮箱地址</strong>：用于注册、登录与验证码发送。</li>
+      <li><strong>密码</strong>：仅保存加盐哈希（scrypt），不保存明文。</li>
+      <li><strong>阅读记录</strong>：你读到哪里、书架里放了什么，用于同步进度。</li>
+      <li><strong>必要日志</strong>：访问时间与错误信息，用于排查故障。</li>
+    </ul>
+
+    <h2>二、我们不做什么</h2>
+    <ul>
+      <li>不出售、不出租你的个人信息。</li>
+      <li>不向你投放第三方广告追踪。</li>
+      <li>不在未经同意的情况下读取你设备上的其他数据。</li>
+    </ul>
+
+    <h2>三、数据存放在哪</h2>
+    <p>账号数据保存在第三方基础设施（Netlify / Upstash）上，位置为境外机房。邮件通过腾讯企业邮发送。</p>
+
+    <h2>四、保留多久</h2>
+    <p>账号存在期间保留；你注销后 30 天内删除账号记录，日志最多保留 90 天。</p>
+
+    <h2>五、你的权利</h2>
+    <p>你可以随时要求查看、更正或删除你的账号数据，来信即可办理。</p>
+
+    <h2>六、Cookie</h2>
+    <p>本站不使用第三方广告 Cookie。登录状态保存在你的浏览器本地存储中。</p>
+
+    <h2>七、联系方式</h2>
+    <p>数据相关问题请致信 <a href="mailto:info@inukasastudio.com">info@inukasastudio.com</a>。</p>
+
+    <p class="doc__back"><a href="/register">← 返回注册</a></p>
+  </main>
+</Base>
+
+<style>
+  .doc {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 96px 20px 120px;
+    color: var(--ink-2);
+    line-height: 2;
+    font-size: 15px;
+  }
+  .doc h1 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+  .doc__meta { font-size: 12.5px; color: var(--ink-3); margin: 0 0 34px; }
+  .doc h2 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    margin: 34px 0 10px;
+  }
+  .doc ul { padding-left: 1.2em; }
+  .doc li { margin: 6px 0; }
+  .doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .doc__back { margin-top: 46px; font-size: 13px; }
+</style>
