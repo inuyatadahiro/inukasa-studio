@@ -1,0 +1,20 @@
+# 只部署接口：这个 Netlify 站点的 Base directory 设成 server/
+[build]
+  publish = "public"
+  functions = "functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# 前端调 /api/send-code，转到 Netlify Functions
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Headers = "content-type"
+    Access-Control-Allow-Methods = "POST, OPTIONS"
