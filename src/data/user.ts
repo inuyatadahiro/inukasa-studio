@@ -1,7 +1,10 @@
 /**
- * 当前用户的唯一数据源。
- * 首页顶栏、账户页都从这里取，别在页面里另写一份。
- * 接真登录后把这里换成接口返回即可。
+ * 当前用户的唯一数据源（构建期占位）。
+ *
+ * 这里只放中性空值：真实身份由登录态决定，账户页加载后
+ * 通过 GET /api/me 拉取并覆盖显示（显示名默认为「用户+UID」，
+ * 签名等自定义字段未填一律为空）。
+ * 不要再往这里写任何具体个人的信息。
  */
 export type CurrentUser = {
   id: string;
@@ -10,20 +13,17 @@ export type CurrentUser = {
   joined: string;
   bio: string;
   stats: { label: string; value: string }[];
-  /** 联调用密码，正式环境必须删掉 */
-  password?: string;
 };
 
 export const currentUser: CurrentUser = {
-  id: 'inuyatadahiro',
+  id: '用户',
   avatar: '/img/guest-avatar.png',
-  email: 'inuyatadahiro@outlook.jp',
-  joined: '2026 年 3 月',
-  bio: '写长篇的人，顺便画一点画。雨天读《犬笠之下》，晴天修网页。',
+  email: '',
+  joined: '',
+  bio: '',
   stats: [
-    { label: '藏书', value: '12' },
-    { label: '已读', value: '7' },
-    { label: '书签', value: '23' },
+    { label: '藏书', value: '0' },
+    { label: '已读', value: '0' },
+    { label: '书签', value: '0' },
   ],
-  password: '123',
 };

@@ -62,10 +62,7 @@ collection.forEach((s) => {
   (s as any).total = s.groups.reduce((a, g) => a + g.total, 0);
 });
 
-const devices = [
-  { name: 'Windows · Chrome', place: '本机 · 当前会话', time: '正在使用', now: true },
-  { name: 'iPhone · Safari', place: '上次登录 · 上海', time: '3 天前', now: false },
-];
+const devices = [{ name: '当前设备', place: '当前会话', time: '正在使用', now: true }];
 ---
 
 <Base title="账户 — 犬笠工作室" description="犬笠工作室账户中心" bare>
@@ -84,16 +81,10 @@ const devices = [
         <div class="me__card">
           <div class="avatar">
             <img class="avatar__img" id="avatarImg" src={me.avatar} alt="头像" />
-            <label class="avatar__edit" title="更换头像">
-              <input type="file" id="avatarFile" accept="image/*" hidden />
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-              </svg>
-            </label>
           </div>
 
           <h1 class="me__name" id="meName">{me.id}</h1>
+          <p class="me__uid" id="meUid"></p>
           <p class="me__bio" id="meBio">{me.bio}</p>
 
           <ul class="me__stats">
@@ -107,7 +98,7 @@ const devices = [
             }
           </ul>
 
-          <p class="me__since">加入于 {me.joined}</p>
+          <p class="me__since" id="meSince"></p>
         </div>
       </aside>
 
@@ -143,7 +134,7 @@ const devices = [
               <div class="grid2">
                 <label class="field">
                   <span class="field__label">昵称</span>
-                  <input name="name" value={me.id} maxlength="24" autocomplete="username" />
+                  <input name="name" value="" maxlength="24" autocomplete="username" />
                 </label>
 
                 <label class="field">
@@ -151,17 +142,17 @@ const devices = [
                     邮箱
                     <i class="tag">已验证</i>
                   </span>
-                  <input class="is-ro" name="email" value={me.email} readonly />
+                  <input class="is-ro" name="email" value="" readonly />
                 </label>
 
                 <div class="field">
                   <span class="field__label">生日</span>
 
-                  <div class="dp" id="dp" data-default="2001-09-12">
-                    <input type="hidden" name="birthday" id="birthdayInput" value="2001-09-12" />
+                  <div class="dp" id="dp" data-default="">
+                    <input type="hidden" name="birthday" id="birthdayInput" value="" />
 
                     <button class="dp__trigger" type="button" id="dpTrigger" aria-haspopup="dialog" aria-expanded="false">
-                      <span class="dp__value" id="dpValue">2001 年 9 月 12 日</span>
+                      <span class="dp__value" id="dpValue">未填写</span>
                       <svg class="dp__ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                         <rect x="3" y="5" width="18" height="16" rx="2.5" />
                         <path d="M3 10h18M8 3v4M16 3v4" />
@@ -200,13 +191,13 @@ const devices = [
 
                 <label class="field">
                   <span class="field__label">所在地</span>
-                  <input name="city" value="上海" placeholder="未填写" />
+                  <input name="city" value="" placeholder="未填写" />
                 </label>
               </div>
 
               <label class="field">
                 <span class="field__label">签名</span>
-                <textarea name="bio" rows="3" maxlength="80">{me.bio}</textarea>
+                <textarea name="bio" rows="3" maxlength="80"></textarea>
                 <span class="field__count" id="bioCount">0 / 80</span>
               </label>
 
@@ -399,7 +390,7 @@ const devices = [
               <li class="row">
                 <div class="row__main">
                   <p class="row__title">登录邮箱</p>
-                  <p class="row__sub">{me.email}</p>
+                  <p class="row__sub" id="secEmail"></p>
                 </div>
                 <button class="btn btn--ghost btn--sm" type="button" data-stub="换绑邮箱">更换</button>
               </li>
@@ -407,7 +398,7 @@ const devices = [
               <li class="row">
                 <div class="row__main">
                   <p class="row__title">登录密码</p>
-                  <p class="row__sub">上次修改：2026 年 3 月 4 日</p>
+                  <p class="row__sub">暂无修改记录</p>
                 </div>
                 <button class="btn btn--ghost btn--sm" type="button" data-stub="修改密码">修改</button>
               </li>
@@ -643,6 +634,13 @@ const devices = [
     letter-spacing: 0.1em;
     color: var(--ink);
     word-break: break-all;
+  }
+  .me__uid {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    color: var(--ink-4);
   }
   .me__bio {
     margin: 16px 0 0;
@@ -1891,8 +1889,12 @@ const devices = [
   const initial = location.hash.replace('#', '');
   if (initial && tabs.some((t) => t.dataset.tab === initial)) showTab(initial, false);
 
-  /* ---------- 本地存档 ---------- */
-  const PROFILE_KEY = 'inukasa.profile';
+  /* ---------- 接口与登录态 ---------- */
+  const API_BASE = ((import.meta.env.PUBLIC_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
+  const TOKEN_KEY = 'xolotl:token';
+  const authToken = () => localStorage.getItem(TOKEN_KEY);
+
+  /* ---------- 本地存档（仅阅读偏好用；资料一律走接口） ---------- */
   const PREFS_KEY = 'inukasa.prefs';
 
   const readStore = (key: string) => {
@@ -1911,8 +1913,23 @@ const devices = [
     }
   };
 
-  /* ---------- 资料表单 ---------- */
+  /* ---------- 资料（接口） ---------- */
+  type Profile = {
+    email: string;
+    uid: number;
+    name: string | null;
+    displayName: string;
+    signature: string;
+    birthday: string;
+    city: string;
+    createdAt: number;
+  };
+  let meData: Profile | null = null;
+
   const form = $<HTMLFormElement>('#profileForm');
+  const nameInput = form?.querySelector<HTMLInputElement>('input[name="name"]');
+  const emailInput = form?.querySelector<HTMLInputElement>('input[name="email"]');
+  const cityInput = form?.querySelector<HTMLInputElement>('input[name="city"]');
   const bioInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="bio"]');
   const bioCount = $('#bioCount');
   const formHint = $('#formHint');
@@ -1922,71 +1939,111 @@ const devices = [
   };
   bioInput?.addEventListener('input', paintCount);
 
-  // 回填本机存档
-  const savedProfile = readStore(PROFILE_KEY);
-  if (savedProfile && form) {
-    Object.entries(savedProfile as Record<string, string>).forEach(([k, v]) => {
-      const el = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`);
-      if (el && !el.readOnly && v != null) el.value = v;
-    });
-    if (savedProfile.name) {
-      const nameEl = $('#meName');
-      if (nameEl) nameEl.textContent = savedProfile.name;
-    }
-    if (savedProfile.bio) {
-      const bioEl = $('#meBio');
-      if (bioEl) bioEl.textContent = savedProfile.bio;
-    }
-    if (savedProfile.avatar) {
-      const img = $<HTMLImageElement>('#avatarImg');
-      if (img) img.src = savedProfile.avatar;
-    }
-  }
-  paintCount();
-
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const data: Record<string, string> = {};
-    new FormData(form).forEach((v, k) => {
-      data[k] = String(v);
-    });
-
-    const avatar = $<HTMLImageElement>('#avatarImg');
-    if (avatar && avatar.src.startsWith('data:')) data.avatar = avatar.src;
-
-    if (!data.name?.trim()) {
-      toast('昵称不能为空');
-      return;
-    }
-
-    if (!writeStore(PROFILE_KEY, data)) {
-      toast('保存失败，请换一张更小的图');
-      return;
-    }
-
+  const paintProfile = (p: Profile) => {
     const nameEl = $('#meName');
-    if (nameEl) nameEl.textContent = data.name;
+    if (nameEl) nameEl.textContent = p.displayName;
+    const uidEl = $('#meUid');
+    if (uidEl) uidEl.textContent = p.uid ? `UID · ${p.uid}` : '';
     const bioEl = $('#meBio');
-    if (bioEl) bioEl.textContent = data.bio || '这个人很懒，什么都没写。';
-
-    if (formHint) {
-      formHint.hidden = false;
-      window.setTimeout(() => {
-        if (formHint) formHint.hidden = true;
-      }, 2200);
+    if (bioEl) {
+      bioEl.textContent = p.signature;
+      bioEl.style.display = p.signature ? '' : 'none';
     }
-    toast('资料已保存');
+    const sinceEl = $('#meSince');
+    if (sinceEl && p.createdAt) {
+      const d = new Date(p.createdAt);
+      sinceEl.textContent = `加入于 ${d.getFullYear()} 年 ${d.getMonth() + 1} 月`;
+    }
+    if (nameInput) {
+      nameInput.value = p.name ?? '';
+      nameInput.placeholder = p.displayName;
+    }
+    if (emailInput) emailInput.value = p.email;
+    const secEmail = $('#secEmail');
+    if (secEmail) secEmail.textContent = p.email;
+    if (cityInput) cityInput.value = p.city;
+    if (bioInput) bioInput.value = p.signature;
+    const bInput = $<HTMLInputElement>('#birthdayInput');
+    if (bInput) {
+      bInput.value = p.birthday;
+      syncPickerFromInput();
+    }
+    const pillName = document.querySelector('.topbar__user-name');
+    if (pillName) pillName.textContent = p.displayName;
+    paintCount();
+  };
+
+  const loadProfile = async () => {
+    const t = authToken();
+    if (!t) {
+      location.href = '/login';
+      return;
+    }
+    try {
+      const r = await fetch(`${API_BASE}/api/me`, {
+        headers: { authorization: `Bearer ${t}` },
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        localStorage.removeItem(TOKEN_KEY);
+        location.href = '/login';
+        return;
+      }
+      meData = d.profile as Profile;
+      paintProfile(meData);
+    } catch {
+      toast('网络不通，资料没加载出来');
+    }
+  };
+  loadProfile();
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const t = authToken();
+    if (!t) {
+      location.href = '/login';
+      return;
+    }
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get('name') ?? ''),
+      signature: String(data.get('bio') ?? ''),
+      birthday: String(data.get('birthday') ?? ''),
+      city: String(data.get('city') ?? ''),
+    };
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch(`${API_BASE}/api/profile`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        toast(d.error ?? '保存失败');
+        return;
+      }
+      meData = d.profile as Profile;
+      paintProfile(meData);
+      if (formHint) {
+        formHint.hidden = false;
+        window.setTimeout(() => {
+          if (formHint) formHint.hidden = true;
+        }, 2200);
+      }
+      toast('资料已保存');
+    } catch {
+      toast('网络不通，稍后再试');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   form?.addEventListener('reset', () => {
     window.setTimeout(() => {
-      localStorage.removeItem(PROFILE_KEY);
-      paintCount();
-      // 日期是自绘控件，重置要自己把值推回去。
-      // 不能用 defaultValue —— 浏览器刷新时会连它一起改写，这里用 data-default 兜底。
-      if (birthdayInput) birthdayInput.value = dpEl?.dataset.default || '';
-      syncPickerFromInput();
-      toast('已恢复默认');
+      if (meData) paintProfile(meData);
+      toast('已恢复');
     }, 0);
   });
 
@@ -2185,41 +2242,6 @@ const devices = [
   window.addEventListener('scroll', hideTip, { passive: true });
   window.addEventListener('resize', hideTip);
 
-  /* ---------- 头像上传（缩到 256 再存） ---------- */
-  const avatarFile = $<HTMLInputElement>('#avatarFile');
-  avatarFile?.addEventListener('change', () => {
-    const file = avatarFile.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast('请选择图片文件');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const raw = String(reader.result || '');
-      const img = new Image();
-      img.onload = () => {
-        const size = 256;
-        const cv = document.createElement('canvas');
-        cv.width = size;
-        cv.height = size;
-        const ctx = cv.getContext('2d');
-        if (!ctx) return;
-        const side = Math.min(img.width, img.height);
-        const sx = (img.width - side) / 2;
-        const sy = (img.height - side) / 2;
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-        const url = cv.toDataURL('image/jpeg', 0.86);
-        const el = $<HTMLImageElement>('#avatarImg');
-        if (el) el.src = url;
-        toast('头像已更新，记得点保存');
-      };
-      img.src = raw;
-    };
-    reader.readAsDataURL(file);
-  });
-
   /* ---------- 阅读偏好 ---------- */
   const fontSize = $<HTMLInputElement>('#fontSize');
   const lineHeight = $<HTMLInputElement>('#lineHeight');
@@ -2298,8 +2320,7 @@ const devices = [
   });
 
   $('#logoutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem('inukasa.session');
-    localStorage.removeItem(PROFILE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
     toast('已退出登录');
     window.setTimeout(() => (location.href = '/'), 700);
   });
