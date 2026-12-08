@@ -169,8 +169,7 @@ const boards: Board[] = source;
                   <img class="stack-card__img" src={b.image} alt={b.kicker ?? '公告'} />
                   {b.mode === 'board' && (
                     <figcaption class="stack-card__text">
-                      <p class="stack-card__kicker">{b.kicker}</p>
-                      <p class="stack-card__year">{b.year}</p>
+                      <p class="stack-card__line">{b.kicker} · {b.year}</p>
                       <p class="stack-card__title">{b.title}</p>
                     </figcaption>
                   )}
@@ -758,48 +757,42 @@ const boards: Board[] = source;
     transform: translateX(10%) scale(1.1);
   }
 
-  /* 木牌叠字 */
-  /* 木牌叠字：整组文字以木板面中心为锚（上下左右都居中），
-     像真实木牌刻字那样落在板面正中，不贴边 */
+  /* 木牌叠字：两行制（连载公告 · 年份 / 标题），整组以「木板面」的
+     几何中心为锚——不是卡片中心：插图下半是桌面场景，木板中心约在
+     卡片高 63%、宽 46% 处（按原图像素量出木板占比再换算渲染坐标）。
+     锚点对了，字才像刻在牌面正中，且第一行避开猫下巴 */
   .stack-card__text {
     position: absolute;
-    left: 15.5%;
-    top: 51.5%;
+    left: 21%;
+    top: 63%;
     width: 50%;
     transform: translateY(-50%);
     text-align: center;
   }
-  .stack-card__kicker {
+  .stack-card__line {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(9px, 0.75vw, 11px);
-    letter-spacing: 0.44em;
-    color: #6b4a26;
+    font-size: clamp(10px, 0.95vw, 13.5px);
+    letter-spacing: 0.3em;
+    white-space: nowrap;
+    color: #6d4c2f;
+    text-shadow: 0 1px 0 rgba(255, 244, 220, 0.5);
   }
-  .stack-card__kicker::before {
+  .stack-card__line::before {
     content: '';
     display: inline-block;
-    width: 5px;
-    height: 5px;
-    margin-right: 9px;
-    vertical-align: 0.28em;
-    background: var(--accent);
-  }
-  .stack-card__year {
-    margin: 6px 0 0;
-    font-family: var(--font-serif);
-    font-size: clamp(12px, 1.2vw, 16px);
-    letter-spacing: 0.36em;
-    white-space: nowrap;
-    color: #4d361c;
-    text-shadow: 0 1px 0 rgba(255, 244, 220, 0.5);
+    width: 0.52em;
+    height: 0.52em;
+    margin-right: 0.9em;
+    vertical-align: 0.08em;
+    background: #b54434;
   }
   .stack-card__title {
     margin: 2px 0 0;
     font-family: var(--font-serif);
     font-size: clamp(14px, 1.8vw, 27px);
     letter-spacing: 0.1em;
-    line-height: 1.35;
+    line-height: 1.25;
     white-space: nowrap;
     color: #2e1f0c;
     text-shadow:
