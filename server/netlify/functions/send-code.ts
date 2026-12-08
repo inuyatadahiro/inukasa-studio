@@ -116,11 +116,15 @@ export default async function handler(req: Request): Promise<Response> {
       String(captchaId ?? ''),
       String(captchaAnswer ?? ''),
     );
-    if (!cap.ok)
-      return json(
-        { ok: false, error: '人机验证没通过，看清两组数字再试一次', captchaRetry: true },
-        400,
-      );
+    if (!cap.ok) {
+      // 重发豁免：该邮箱 10 分钟内已通过过人机验证（cappass 还在），允许直接重发，
+      // 不必把用户打回第一步重解——重发仍受上面的 60 秒锁与 IP 限流约束
+      if (!(await kv('GET', `cappass:${to}`)))
+        return json(
+          { ok: false, error: '人机验证没通过，看清两组数字再试一次', captchaRetry: true },
+          400,
+        );
+    }
 
     const code = String(randomInt(100000, 1000000));
     await kv('SET', `code:${to}`, code, 'EX', '600');
