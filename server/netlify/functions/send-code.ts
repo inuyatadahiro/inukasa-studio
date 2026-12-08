@@ -88,7 +88,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') return bad('method', 405);
 
   // 同 IP 每小时最多 10 次发码，挡批量刷码
-  if (await ipRateLimited(req, 'send-code', 3, 3600))
+  if (await ipRateLimited(req, 'send-code', 10, 3600))
     return bad('请求太频繁了，稍后再试', 429);
 
   const { email, hp } = (await req.json().catch(() => ({}))) as {
