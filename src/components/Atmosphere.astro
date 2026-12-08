@@ -38,11 +38,10 @@ const snows = Array.from({ length: SNOWS }, (_, i) => i);
 
   /* 打开弹窗 / 抽屉 / 播放层时暂停全部氛围动画：
      花瓣与雪是 56 个常驻 CSS 动画，叠着毛玻璃会明显吃 GPU。 */
-  .atmo.is-paused .petal,
-  .atmo.is-paused .snowflake,
-  .atmo.is-paused .mist,
-  .atmo.is-paused .mist-wrap {
-    animation-play-state: paused !important;
+  /* 暂停时整层不渲染：40 多个元素还留在合成层里、
+     叠在毛玻璃下面，仍然要吃 GPU。直接 display:none 才是真的省。 */
+  .atmo.is-paused {
+    display: none !important;
   }
 
   .mist-wrap {
