@@ -5,9 +5,14 @@
 <div class="vdrawer" id="vdrawer" aria-hidden="true">
   <div class="vdrawer__scrim" data-vd-close></div>
   <section class="vdrawer__panel" role="dialog" aria-modal="true" aria-label="音乐">
+  <header class="vdrawer__head">
+    <div>
+      <p class="vdrawer__eyebrow">Vinyl / 音乐</p>
+      <h2 class="vdrawer__title">音乐</h2>
+    </div>
     <button class="vdrawer__x" type="button" data-vd-close aria-label="关闭">×</button>
+  </header>
 <div class="wrap">
-  <h1>音乐</h1>
 
   <div class="shelf">
     <div class="shelf__row" id="row"></div>
@@ -98,7 +103,7 @@
       radial-gradient(48% 38% at 84% 88%, rgba(226,214,190,.6), transparent 72%),
       var(--paper);
   }
-  .wrap { position: relative; z-index: 1; padding: clamp(56px, 10vh, 96px) 18px 200px; max-width: 1000px; margin: 0 auto; }
+  .wrap { position: relative; z-index: 1; padding: 28px 18px 200px; max-width: 1000px; margin: 0 auto; }
   .eyebrow { font-size: 11px; letter-spacing: .42em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
   h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px); letter-spacing: .05em; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
   .lede { margin: 0 0 40px; font-size: 13.5px; color: var(--ink-3); }
@@ -117,7 +122,7 @@
   }
   .rec:hover { transform: translateY(-10px) !important; }
   .rec__disc {
-    position: absolute; left: -24px; top: -12px; width: 130px; height: 130px; border-radius: 50%;
+    position: absolute; left: -36px; top: -14px; width: 134px; height: 134px; border-radius: 50%; z-index: 0;
     background:
       repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 .6px, rgba(0,0,0,0) .6px 2.4px),
       radial-gradient(circle at 50% 50%, #0e0d12 0 30%, #1a1920 30.5%, #101015 62%, #191820 63%, #0c0b10 100%);
@@ -130,7 +135,7 @@
   }
   .rec:hover .rec__disc { transform: translate(-10px, -4px); }
   .rec__sleeve {
-    position: absolute; inset: 0; border-radius: 2px; overflow: hidden;
+    position: absolute; inset: 0; z-index: 1; border-radius: 2px; overflow: hidden;
     background: linear-gradient(160deg, #f7f1e2, #ece2cc 58%, #e0d3b8);
     box-shadow: 0 12px 22px -16px rgba(30,25,15,.8), inset 0 0 0 1px rgba(255,255,255,.6);
     display: flex; flex-direction: column; padding: 9px;
@@ -384,7 +389,7 @@
 
   @media (max-width: 620px) {
     .rec { width: 132px; height: 132px; margin: 0 -10px; }
-    .rec__disc { width: 124px; height: 124px; }
+    .rec__disc { width: 128px; height: 128px; }
     .rec__title { font-size: 13px; }
   }
 
@@ -399,27 +404,42 @@
   .vdrawer__scrim { position: absolute; inset: 0; background: rgba(24,28,22,.3); }
 
   .vdrawer__panel {
-    position: absolute; inset: 0;
+    position: absolute; inset: 12px;
+    border-radius: 22px;
     background: linear-gradient(158deg, rgba(255,255,255,.86) 0%, rgba(252,249,242,.7) 52%, rgba(255,255,255,.82) 100%);
     -webkit-backdrop-filter: blur(30px) saturate(1.7);
     backdrop-filter: blur(30px) saturate(1.7);
     border: 1px solid rgba(255,255,255,.82);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 40px 80px -50px rgba(28,27,21,.6);
-    transform: translateY(100%);
+    transform: translateY(calc(100% + 24px));
     transition: transform .42s cubic-bezier(.22,1,.36,1);
     overflow-y: auto;
     overflow-x: hidden;      /* 注意：架子里的黑胶靠左探出，行内已留出内边距 */
   }
   .vdrawer.is-open .vdrawer__panel { transform: none; }
 
-  .vdrawer__x {
-    position: fixed; top: 16px; left: 16px; z-index: 20;
-    width: 38px; height: 38px; border-radius: 50%;
-    border: 1px solid rgba(40,38,30,.16);
-    background: rgba(255,255,255,.78);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer;
+  .vdrawer__head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; padding: 26px 26px 18px;
+    border-bottom: 1px solid rgba(40,38,30,.14);
   }
+  .vdrawer__eyebrow {
+    margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 9px; letter-spacing: .28em; text-transform: uppercase; color: var(--accent);
+  }
+  .vdrawer__title {
+    margin: 8px 0 0; font-family: Georgia, "Songti SC", serif;
+    font-size: 22px; font-weight: 400; letter-spacing: .3em; color: var(--ink);
+  }
+  .vdrawer__x {
+    width: 30px; height: 30px; flex: 0 0 auto;
+    display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid rgba(40,38,30,.14);
+    background: rgba(255,255,255,.5);
+    font-size: 15px; line-height: 1; color: var(--ink-3); cursor: pointer;
+    transition: color 220ms, background 220ms, transform 220ms;
+  }
+  .vdrawer__x:hover { color: var(--ink); background: rgba(255,255,255,.9); transform: rotate(90deg); }
 
   @media (min-width: 900px) {
     .vdrawer__panel {
@@ -427,7 +447,7 @@
       width: min(880px, calc(100vw - 60px));
       height: min(780px, calc(100vh - 60px));
       transform: translate(-50%, -46%);
-      border-radius: 24px;
+      border-radius: 22px;
       background: linear-gradient(158deg, rgba(255,255,255,.92) 0%, rgba(252,249,242,.8) 52%, rgba(255,255,255,.88) 100%);
       -webkit-backdrop-filter: blur(30px) saturate(1.7);
       backdrop-filter: blur(30px) saturate(1.7);
@@ -435,7 +455,6 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 40px 90px -60px rgba(28,27,21,.75);
     }
     .vdrawer.is-open .vdrawer__panel { transform: translate(-50%, -50%); }
-    .vdrawer__x { position: absolute; }
   }
 </style>
 
