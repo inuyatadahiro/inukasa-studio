@@ -93,7 +93,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') return bad('method', 405);
 
   // 同 IP 每小时最多 30 次登录尝试（账号级 10 次锁定之外，再挡同 IP 换号撞库）
-  if (await ipRateLimited(req, 'login', 30, 3600))
+  if (await ipRateLimited(req, 'login', 3, 3600))
     return bad('请求太频繁了，稍后再试', 429);
 
   const { email, password } = (await req.json().catch(() => ({}))) as {

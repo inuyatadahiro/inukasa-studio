@@ -98,7 +98,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (typeof hp === 'string' && hp.length > 0) return bad('注册失败，稍后再试');
   if (typeof ft !== 'number' || !(ft >= 1200)) return bad('提交异常，请刷新页面重试');
   // 同 IP 每小时最多 10 次注册尝试
-  if (await ipRateLimited(req, 'register', 10, 3600))
+  if (await ipRateLimited(req, 'register', 3, 3600))
     return bad('请求太频繁了，稍后再试', 429);
   const to = String(email ?? '').trim().toLowerCase();
   if (!to || !password || !code) return bad('缺字段');
