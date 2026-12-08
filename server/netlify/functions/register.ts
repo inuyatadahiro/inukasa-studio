@@ -46,6 +46,35 @@ async function hashPassword(password: string): Promise<string> {
   return `scrypt:${salt.toString('hex')}:${dk.toString('hex')}`;
 }
 
+
+// 客户端 IP：Netlify 注入 x-nf-client-connection-ip；其他环境退回 x-forwarded-for 首段
+function clientIp(req: Request): string {
+  return (
+    req.headers.get('x-nf-client-connection-ip') ??
+    (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ??
+    'unknown'
+  );
+}
+
+// 同 IP 固定窗口限流：窗口内超过 limit 次返回 true（拒绝）。
+// 计数走 Redis（键带窗口号，过期自动清理）；Redis 异常时放行，不能把正常用户挡在门外
+async function ipRateLimited(
+  req: Request,
+  scope: string,
+  limit: number,
+  windowSec: number,
+): Promise<boolean> {
+  try {
+    const bucket = Math.floor(Date.now() / 1000 / windowSec);
+    const key = `rl:${scope}:${clientIp(req)}:${bucket}`;
+    const n = Number((await kv('INCR', key)) ?? 0);
+    if (n === 1) await kv('EXPIRE', key, String(windowSec));
+    return n > limit;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req: Request): Promise<Response> {
   const cors = corsHeaders(req);
   const json = (body: unknown, status = 200) =>
@@ -58,11 +87,19 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return bad('method', 405);
 
-  const { email, password, code } = (await req.json().catch(() => ({}))) as {
+  const { email, password, code, hp, ft } = (await req.json().catch(() => ({}))) as {
     email?: string;
     password?: string;
     code?: string;
+    hp?: string;
+    ft?: number;
   };
+  // 蜜罐 + 提交耗时：蜜罐字段真人看不见，填了即机器人；表单 1.2 秒内提交完的也不是人手
+  if (typeof hp === 'string' && hp.length > 0) return bad('注册失败，稍后再试');
+  if (typeof ft !== 'number' || !(ft >= 1200)) return bad('提交异常，请刷新页面重试');
+  // 同 IP 每小时最多 10 次注册尝试
+  if (await ipRateLimited(req, 'register', 10, 3600))
+    return bad('请求太频繁了，稍后再试', 429);
   const to = String(email ?? '').trim().toLowerCase();
   if (!to || !password || !code) return bad('缺字段');
   if (password.length < 8) return bad('密码至少 8 位');

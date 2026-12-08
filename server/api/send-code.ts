@@ -46,6 +46,35 @@ const mailer = () =>
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
 
+
+// 客户端 IP：Netlify 注入 x-nf-client-connection-ip；其他环境退回 x-forwarded-for 首段
+function clientIp(req: Request): string {
+  return (
+    req.headers.get('x-nf-client-connection-ip') ??
+    (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ??
+    'unknown'
+  );
+}
+
+// 同 IP 固定窗口限流：窗口内超过 limit 次返回 true（拒绝）。
+// 计数走 Redis（键带窗口号，过期自动清理）；Redis 异常时放行，不能把正常用户挡在门外
+async function ipRateLimited(
+  req: Request,
+  scope: string,
+  limit: number,
+  windowSec: number,
+): Promise<boolean> {
+  try {
+    const bucket = Math.floor(Date.now() / 1000 / windowSec);
+    const key = `rl:${scope}:${clientIp(req)}:${bucket}`;
+    const n = Number((await kv('INCR', key)) ?? 0);
+    if (n === 1) await kv('EXPIRE', key, String(windowSec));
+    return n > limit;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req: Request): Promise<Response> {
   const cors = corsHeaders(req);
   const json = (body: unknown, status = 200) =>
@@ -58,7 +87,16 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return bad('method', 405);
 
-  const { email } = (await req.json().catch(() => ({}))) as { email?: string };
+  // 同 IP 每小时最多 10 次发码，挡批量刷码
+  if (await ipRateLimited(req, 'send-code', 10, 3600))
+    return bad('请求太频繁了，稍后再试', 429);
+
+  const { email, hp } = (await req.json().catch(() => ({}))) as {
+    email?: string;
+    hp?: string;
+  };
+  // 蜜罐：真人看不见这个字段，填了就是机器人（不点破，装作普通失败）
+  if (typeof hp === 'string' && hp.length > 0) return bad('发送失败，稍后再试');
   const to = String(email ?? '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return bad('邮箱格式不对');
 

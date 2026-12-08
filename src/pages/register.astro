@@ -68,6 +68,17 @@ const isRegister = mode === 'register';
               )
             }
 
+            {
+              isRegister && (
+                <div class="hp" aria-hidden="true">
+                  <label>
+                    网站
+                    <input type="text" name="website" tabindex={-1} autocomplete="off" />
+                  </label>
+                </div>
+              )
+            }
+
             <div class="form__row">
               <label class="check">
                 <input type="checkbox" name="remember" />
@@ -105,6 +116,16 @@ const isRegister = mode === 'register';
 </Base>
 
 <style>
+  /* 蜜罐：真人看不见、读屏也跳过，只有填表机器人会往里写 */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
   .auth {
     position: relative;
     min-height: 100svh;
@@ -407,6 +428,9 @@ const isRegister = mode === 'register';
   const api = (path: string) => `${API_BASE}${path}`;
 
   const form = document.querySelector<HTMLFormElement>('.form');
+  const formLoadedAt = Date.now();
+  const hpValue = () =>
+    (form?.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '';
   const msg = document.querySelector<HTMLElement>('[data-form-msg]');
   const hint = document.querySelector<HTMLElement>('[data-code-hint]');
   const codeBtn = document.querySelector<HTMLButtonElement>('[data-send-code]');
@@ -444,7 +468,7 @@ const isRegister = mode === 'register';
         const r = await fetch(api('/api/send-code'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, hp: hpValue() }),
         });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) {
@@ -488,7 +512,13 @@ const isRegister = mode === 'register';
       const r = await fetch(api('/api/register'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, password, code }),
+        body: JSON.stringify({
+          email,
+          password,
+          code,
+          hp: hpValue(),
+          ft: Date.now() - formLoadedAt,
+        }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) {
