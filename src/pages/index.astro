@@ -761,9 +761,9 @@ const boards: Board[] = source;
   /* 木牌叠字 */
   .stack-card__text {
     position: absolute;
-    left: 25%;
-    top: 47%;
-    width: 40%;
+    left: 23%;
+    top: 45%;
+    width: 46%;
   }
   .stack-card__kicker {
     margin: 0;
@@ -786,15 +786,17 @@ const boards: Board[] = source;
     font-family: var(--font-serif);
     font-size: clamp(12px, 1.2vw, 16px);
     letter-spacing: 0.36em;
+    white-space: nowrap;
     color: #4d361c;
     text-shadow: 0 1px 0 rgba(255, 244, 220, 0.5);
   }
   .stack-card__title {
     margin: 3px 0 0;
     font-family: var(--font-serif);
-    font-size: clamp(17px, 2vw, 29px);
-    letter-spacing: 0.14em;
+    font-size: clamp(15px, 1.9vw, 29px);
+    letter-spacing: 0.1em;
     line-height: 1.35;
+    white-space: nowrap;
     color: #2e1f0c;
     text-shadow:
       0 1px 0 rgba(255, 246, 226, 0.62),
@@ -1540,7 +1542,9 @@ const boards: Board[] = source;
   const bgmAudio = document.getElementById('bgmAudio') as HTMLAudioElement | null;
   if (bgmBtn && bgmAudio) {
     bgmAudio.volume = 0.45;
-    let bgmWant = localStorage.getItem('inukasa:bgm') === 'on';
+    // 默认开：除非用户明确关过。进站先尝试自动播放，被浏览器拦下时
+    // 退到「第一次触碰页面就起播」——这是网页能做到的最接近自动播放的形态。
+    let bgmWant = localStorage.getItem('inukasa:bgm') !== 'off';
     const syncBgm = () => {
       bgmBtn.setAttribute('aria-pressed', String(bgmWant));
       bgmBtn.classList.toggle('is-playing', bgmWant && !bgmAudio.paused);
@@ -1548,6 +1552,18 @@ const boards: Board[] = source;
     const startBgm = () => {
       bgmAudio.play().then(syncBgm).catch(syncBgm);
     };
+    /* 季节信标：曲子播过一半 → 派发下雪；回到前半（循环重播/拖回去）→ 派发回樱花。
+       Atmosphere 组件监听 inukasa:season 做粒子层的交叉淡换。 */
+    let snowing = false;
+    const sendSeason = () => {
+      const d = bgmAudio.duration;
+      const next = bgmWant && !!d && Number.isFinite(d) && bgmAudio.currentTime >= d / 2;
+      if (next !== snowing) {
+        snowing = next;
+        window.dispatchEvent(new CustomEvent('inukasa:season', { detail: { snowing } }));
+      }
+    };
+    bgmAudio.addEventListener('timeupdate', sendSeason);
     bgmAudio.addEventListener('play', syncBgm);
     bgmAudio.addEventListener('pause', syncBgm);
     bgmAudio.addEventListener('error', () => {
@@ -1559,11 +1575,14 @@ const boards: Board[] = source;
       localStorage.setItem('inukasa:bgm', bgmWant ? 'on' : 'off');
       if (bgmWant) startBgm();
       else bgmAudio.pause();
+      sendSeason();
       syncBgm();
     });
     if (bgmWant) {
+      startBgm();
       const arm = () => startBgm();
       window.addEventListener('pointerdown', arm, { once: true });
+      window.addEventListener('keydown', arm, { once: true });
       syncBgm();
     }
   }

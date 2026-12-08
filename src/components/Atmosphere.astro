@@ -5,6 +5,8 @@
 
 const PETALS = 30;
 const petals = Array.from({ length: PETALS }, (_, i) => i);
+const SNOWS = 26;
+const snows = Array.from({ length: SNOWS }, (_, i) => i);
 ---
 
 <div class="atmo" aria-hidden="true">
@@ -17,6 +19,11 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
 
   <div class="petals" id="petals">
     {petals.map(() => <span class="petal" />)}
+  </div>
+
+  <!-- 雪层：默认透明，BGM 过半后由季节信标点亮，与樱花交叉淡换 -->
+  <div class="snow" id="snow">
+    {snows.map(() => <span class="snowflake" />)}
   </div>
 </div>
 
@@ -115,6 +122,51 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
   .petals {
     position: absolute;
     inset: 0;
+    transition: opacity 3.5s ease;
+  }
+  .atmo.is-snowing .petals {
+    opacity: 0;
+  }
+
+  /* ---------- 雪 ---------- */
+  .snow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 3.5s ease;
+  }
+  .atmo.is-snowing .snow {
+    opacity: 1;
+  }
+  .snowflake {
+    position: absolute;
+    top: -6vh;
+    width: var(--w, 9px);
+    height: var(--w, 9px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 42%, rgba(255, 255, 255, 0) 72%);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation:
+      snow-fall var(--dur, 30s) linear var(--delay, 0s) infinite,
+      snow-sway calc(var(--dur, 30s) / 4) ease-in-out var(--delay, 0s) infinite alternate;
+  }
+
+  @keyframes snow-fall {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    7% { opacity: var(--peak, 0.9); }
+    92% { opacity: var(--peak, 0.9); }
+    100% {
+      transform: translate3d(var(--drift, -4vw), 114vh, 0);
+      opacity: 0;
+    }
+  }
+  @keyframes snow-sway {
+    from { translate: 0 0; }
+    to { translate: var(--sway, 3vw) 0; }
   }
   .petal {
     position: absolute;
@@ -152,8 +204,10 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
 
   @media (prefers-reduced-motion: reduce) {
     .mist,
-    .petal { animation: none !important; }
-    .petal { display: none; }
+    .petal,
+    .snowflake { animation: none !important; }
+    .petal,
+    .snowflake { display: none; }
     .mist { opacity: 0.2; }
   }
 </style>
@@ -186,6 +240,33 @@ const petals = Array.from({ length: PETALS }, (_, i) => i);
       if (Math.random() > 0.7) p.style.filter = 'blur(0.7px)';
     });
   }
+
+  /* 雪花随机参数（与花瓣同一套路：模板生成、JS 只注入变量） */
+  const snowHost = document.getElementById('snow');
+  if (snowHost) {
+    const flakes = [...snowHost.querySelectorAll<HTMLElement>('.snowflake')];
+    const isMobileSnow = window.innerWidth < 900;
+    flakes.forEach((f, i) => {
+      if (isMobileSnow && i % 2) {
+        f.style.display = 'none';
+        return;
+      }
+      const w = 5 + Math.random() * 8;
+      f.style.left = `${Math.random() * 100}%`;
+      f.style.setProperty('--w', `${w.toFixed(1)}px`);
+      f.style.setProperty('--dur', `${(22 + Math.random() * 18).toFixed(1)}s`);
+      f.style.setProperty('--delay', `${(-Math.random() * 40).toFixed(1)}s`);
+      f.style.setProperty('--drift', `${(Math.random() * 10 - 7).toFixed(1)}vw`);
+      f.style.setProperty('--sway', `${(1.5 + Math.random() * 3).toFixed(1)}vw`);
+      f.style.setProperty('--peak', (0.5 + Math.random() * 0.45).toFixed(2));
+    });
+  }
+
+  /* 季节信标：主页 BGM 播过一半时派发，樱花 ⇄ 雪交叉淡换（3.5s） */
+  const atmoEl = document.querySelector('.atmo');
+  window.addEventListener('inukasa:season', (e) => {
+    atmoEl?.classList.toggle('is-snowing', !!(e as CustomEvent).detail?.snowing);
+  });
 
   /* 雾：鼠标处散开。
      三层各自独立的中心点与强度，近层跟得紧、远层滞后，
