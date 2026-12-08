@@ -759,16 +759,20 @@ const boards: Board[] = source;
   }
 
   /* 木牌叠字 */
+  /* 木牌叠字：整组文字以木板面中心为锚（上下左右都居中），
+     像真实木牌刻字那样落在板面正中，不贴边 */
   .stack-card__text {
     position: absolute;
-    left: 24%;
-    top: 40.5%;
-    width: 46%;
+    left: 15.5%;
+    top: 51.5%;
+    width: 50%;
+    transform: translateY(-50%);
+    text-align: center;
   }
   .stack-card__kicker {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(9px, 0.8vw, 11.5px);
+    font-size: clamp(9px, 0.75vw, 11px);
     letter-spacing: 0.44em;
     color: #6b4a26;
   }
@@ -782,7 +786,7 @@ const boards: Board[] = source;
     background: var(--accent);
   }
   .stack-card__year {
-    margin: 10px 0 0;
+    margin: 6px 0 0;
     font-family: var(--font-serif);
     font-size: clamp(12px, 1.2vw, 16px);
     letter-spacing: 0.36em;
@@ -791,9 +795,9 @@ const boards: Board[] = source;
     text-shadow: 0 1px 0 rgba(255, 244, 220, 0.5);
   }
   .stack-card__title {
-    margin: 3px 0 0;
+    margin: 2px 0 0;
     font-family: var(--font-serif);
-    font-size: clamp(15px, 1.9vw, 29px);
+    font-size: clamp(14px, 1.8vw, 27px);
     letter-spacing: 0.1em;
     line-height: 1.35;
     white-space: nowrap;
