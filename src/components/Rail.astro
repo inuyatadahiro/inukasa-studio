@@ -539,7 +539,7 @@ import { shelfBooks } from '../data/books.ts';
 <script>
   /* ---------- 书架抽屉 ---------- */
   const drawer = document.getElementById('shelfDrawer');
-  const openers = document.querySelectorAll<HTMLElement>('[data-open]');
+  const openers = document.querySelectorAll<HTMLElement>('[data-open="drawer"]');
   const closers = document.querySelectorAll<HTMLElement>('[data-close]');
   let lastFocus: HTMLElement | null = null;
 
