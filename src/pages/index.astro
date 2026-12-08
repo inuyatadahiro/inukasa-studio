@@ -223,28 +223,54 @@ const boards: Board[] = source;
 
       <h2 class="auth__title" id="authTitle">欢迎回来</h2>
 
-      <form class="auth__form" novalidate>
-        <label class="afield">
+      <form class="auth__form" novalidate data-mode="login" data-step="1">
+        <label class="afield m-s1">
           <span>邮箱</span>
           <input type="email" name="email" placeholder="you@example.com" autocomplete="email" />
         </label>
 
-        <label class="afield">
+        <label class="afield m-s1">
           <span>密码</span>
           <input type="password" name="password" placeholder="至少 8 位" autocomplete="current-password" />
         </label>
 
-        <label class="afield" data-only="register" hidden>
+        <label class="afield m-s1" data-only="register" hidden>
           <span>确认密码</span>
           <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
         </label>
 
-        <div class="afield acode" data-only="register" hidden>
-          <span>邮箱验证码</span>
-          <div class="acode__row">
-            <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
-            <button class="acode__send" type="button" id="authSendCode">发送验证码</button>
+        <div class="afield acap m-s1" data-only="register" hidden>
+          <span>人机验证 · 雨幕</span>
+          <canvas class="acap__canvas" id="authCapCanvas" width="300" height="110"></canvas>
+          <div class="acap__row">
+            <input type="text" id="authCapInput" inputmode="numeric" placeholder="两组数字之和" autocomplete="off" />
+            <button class="acode__send" type="button" id="authCapReroll">换一题</button>
           </div>
+          <p class="acap__state" id="authCapState">正在出题…</p>
+        </div>
+
+        <div class="astep2 m-s2" data-only="register" hidden>
+          <p class="astep2__sent">验证码已发送至 <span id="authCodeEmail"></span>，10 分钟内有效。</p>
+          <p class="astep2__notice">
+            没在收件箱看到？先看看<strong>垃圾箱</strong>。如果验证码邮件被放进了垃圾箱，请把发件人
+            <span class="astep2__addr">info@inukasastudio.com</span>
+            标记为信任或加入白名单，之后的信息邮件就能及时送达。
+          </p>
+          <label class="afield">
+            <span>邮箱验证码</span>
+            <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
+          </label>
+          <div class="astep2__row">
+            <button class="alink" type="button" id="authResend">重新发送</button>
+            <button class="alink" type="button" id="authBack">返回修改邮箱</button>
+          </div>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label>
+            网站
+            <input type="text" name="website" tabindex={-1} autocomplete="off" />
+          </label>
         </div>
 
         <div class="auth__row">
@@ -262,6 +288,8 @@ const boards: Board[] = source;
         </div>
 
         <p class="auth__err" hidden></p>
+
+        <button class="abtn m-s1" type="button" id="authSendPrimary" data-only="register" hidden>发送验证码</button>
 
         <button class="abtn" type="submit" id="authSubmit">登录</button>
       </form>
@@ -1268,6 +1296,120 @@ const boards: Board[] = source;
     opacity: 0.5;
     cursor: default;
   }
+
+  /* 注册两步（弹层内）：data-mode=register 时按 data-step 切换 */
+  .auth__form[data-mode='register'][data-step='1'] .m-s2,
+  .auth__form[data-mode='register'][data-step='1'] #authSubmit {
+    display: none;
+  }
+  .auth__form[data-mode='register'][data-step='2'] .m-s1,
+  .auth__form[data-mode='register'][data-step='2'] .auth__row {
+    display: none;
+  }
+  .auth__form .hp {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .acap__canvas {
+    display: block;
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(28, 27, 21, 0.14);
+  }
+  .acap__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .acap__row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(28, 27, 21, 0.12);
+    border-radius: 10px;
+    outline: none;
+  }
+  .acap__state {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .astep2 {
+    animation: auth-step-in 450ms var(--ease);
+  }
+  @keyframes auth-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astep2 {
+      animation: none;
+    }
+  }
+  .astep2__sent {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+  }
+  .astep2__notice {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: var(--ink-3);
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(28, 27, 21, 0.08);
+    border-left: 3px solid rgba(168, 57, 42, 0.55);
+    border-radius: 10px;
+  }
+  .astep2__addr {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .astep2__row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .astep2__row .alink {
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+  .astep2__row .alink[disabled] {
+    opacity: 0.45;
+    cursor: default;
+    border-color: transparent;
+  }
+  .astep2 .afield input {
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-size: 15px;
+  }
   .alink--doc {
     color: #a8392a;
     text-decoration: underline;
@@ -1660,6 +1802,7 @@ const boards: Board[] = source;
   const authFields = [...document.querySelectorAll<HTMLElement>('[data-only]')];
 
   let authMode: 'login' | 'register' = 'login';
+  let lastAuthMode: 'login' | 'register' | null = null;
 
   const renderAuth = () => {
     const isReg = authMode === 'register';
@@ -1675,6 +1818,14 @@ const boards: Board[] = source;
 
     const pwd = authEl?.querySelector<HTMLInputElement>('input[name="password"]');
     if (pwd) pwd.autocomplete = isReg ? 'new-password' : 'current-password';
+
+    const formEl = authEl?.querySelector('form');
+    if (formEl) {
+      formEl.dataset.mode = authMode;
+      if (lastAuthMode !== authMode) formEl.dataset.step = '1';
+    }
+    lastAuthMode = authMode;
+    if (isReg) ensureCaptcha();
   };
 
   const openAuth = (mode: 'login' | 'register') => {
@@ -1775,8 +1926,7 @@ const boards: Board[] = source;
 
   /* 表单提交：走真实接口（API_BASE 已在登录态一节声明） */
 
-  // 发验证码
-  const sendBtn = document.getElementById('authSendCode') as HTMLButtonElement | null;
+  /* 雨幕验证码 + 两步发送（与注册页同一套逻辑与接口） */
   const authForm = authEl?.querySelector('form') as HTMLFormElement | null;
   const authErr = authForm?.querySelector<HTMLElement>('.auth__err') ?? null;
   const showMsg = (msg: string, ok = false) => {
@@ -1785,57 +1935,178 @@ const boards: Board[] = source;
     authErr.hidden = false;
     authErr.dataset.tone = ok ? 'ok' : 'error';
   };
+  const authLoadedAt = Date.now();
 
-  if (sendBtn) {
-    let left = 0;
-    let timer = 0;
-    const tick = () => {
-      if (left <= 0) {
-        sendBtn.disabled = false;
-        sendBtn.textContent = '发送验证码';
-        clearInterval(timer);
-        return;
-      }
-      sendBtn.disabled = true;
-      sendBtn.textContent = `${left}s 后重发`;
-      left -= 1;
-    };
-    sendBtn.addEventListener('click', async () => {
-      const email = (authForm?.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
-      if (!email) return showMsg('先填邮箱');
-      sendBtn.disabled = true;
-      sendBtn.textContent = '发送中…';
+  const capCanvas = document.getElementById('authCapCanvas') as HTMLCanvasElement | null;
+  const capInput = document.getElementById('authCapInput') as HTMLInputElement | null;
+  const capReroll = document.getElementById('authCapReroll') as HTMLButtonElement | null;
+  const capState = document.getElementById('authCapState');
+  let capId = '';
+  let capCtl: { destroy: () => void } | null = null;
+  let capPassed = false;
+  let capEmail = '';
+  let capReady: Promise<void> = Promise.resolve();
+  let capStarted = false;
+
+  const loadCapLib = () =>
+    new Promise<void>((resolve, reject) => {
+      if ((window as any).mountRainCaptcha) return resolve();
+      const s = document.createElement('script');
+      s.src = '/captcha-client.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('captcha lib failed'));
+      document.head.appendChild(s);
+    });
+
+  const newCapChallenge = async () => {
+    if (!capCanvas) return;
+    if (capState) capState.textContent = '正在出题…';
+    const r = await fetch(`${API_BASE}/api/captcha`);
+    const p = await r.json();
+    if (!p || !p.id) throw new Error('captcha payload');
+    if (capCtl) capCtl.destroy();
+    capCtl = (window as any).mountRainCaptcha(capCanvas, p);
+    capId = String(p.id);
+    if (capInput) capInput.value = '';
+    if (capState) capState.textContent = '看动画：先出现的数与后出现的数，相加填进来';
+  };
+
+  const ensureCaptcha = () => {
+    if (capStarted || !capCanvas) return;
+    capStarted = true;
+    capReady = (async () => {
       try {
-        const r = await fetch(`${API_BASE}/api/send-code`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.ok) {
-          showMsg(d.error ?? '发送失败，稍后再试');
-          sendBtn.disabled = false;
-          sendBtn.textContent = '发送验证码';
-          return;
-        }
-        left = Number(d.retryAfter ?? 60);
-        tick();
-        timer = window.setInterval(tick, 1000);
-        showMsg('验证码已发出，看看收件箱（也翻一下垃圾箱）', true);
-        const codeInput = authForm?.querySelector<HTMLInputElement>('input[name="code"]');
-        codeInput?.focus();
+        await loadCapLib();
+        await newCapChallenge();
       } catch {
-        showMsg('网络不通，稍后再试');
-        sendBtn.disabled = false;
-        sendBtn.textContent = '发送验证码';
+        if (capState) capState.textContent = '出题失败，点「换一题」重试';
       }
+    })();
+  };
+  capReroll?.addEventListener('click', () => {
+    newCapChallenge().catch(() => {
+      if (capState) capState.textContent = '出题失败，再点一次';
+    });
+  });
+
+  const sendPrimary = document.getElementById('authSendPrimary') as HTMLButtonElement | null;
+  const resendBtn = document.getElementById('authResend') as HTMLButtonElement | null;
+  const backBtn = document.getElementById('authBack') as HTMLButtonElement | null;
+  const codeEmailEl = document.getElementById('authCodeEmail');
+  let cdLeft = 0;
+  let cdTimer = 0;
+  const paintCd = () => {
+    if (!resendBtn) return;
+    resendBtn.disabled = cdLeft > 0;
+    resendBtn.textContent = cdLeft > 0 ? `重新发送（${cdLeft}s）` : '重新发送';
+  };
+  const startCd = (sec: number) => {
+    cdLeft = sec;
+    paintCd();
+    window.clearInterval(cdTimer);
+    cdTimer = window.setInterval(() => {
+      cdLeft -= 1;
+      if (cdLeft <= 0) window.clearInterval(cdTimer);
+      paintCd();
+    }, 1000);
+  };
+
+  const goAuthStep = (n: number, email = '') => {
+    if (authForm) authForm.dataset.step = String(n);
+    if (authTitle)
+      authTitle.textContent =
+        n === 2 ? '查收邮件' : authMode === 'register' ? '加入旅途' : '欢迎回来';
+    if (n === 2 && codeEmailEl) codeEmailEl.textContent = email;
+  };
+
+  const doAuthSend = async (isResend: boolean): Promise<boolean> => {
+    const email = (
+      authForm?.querySelector<HTMLInputElement>('input[name="email"]')?.value || ''
+    ).trim();
+    if (!email) {
+      showMsg('先填邮箱');
+      return false;
+    }
+    const passedHere = capPassed && capEmail === email;
+    if (!isResend && !passedHere && capCanvas) {
+      await capReady;
+      if (!capId || !(capInput?.value.trim())) {
+        showMsg('先完成人机验证：看动画，填两组数字之和');
+        capInput?.focus();
+        return false;
+      }
+    }
+    try {
+      const r = await fetch(`${API_BASE}/api/send-code`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          hp: authForm?.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? '',
+          captchaId: isResend || passedHere ? '' : capId,
+          captchaAnswer: isResend || passedHere ? '' : (capInput?.value.trim() ?? ''),
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        showMsg(d.error ?? '发送失败，稍后再试');
+        if (d.captchaRetry) {
+          capPassed = false;
+          capEmail = '';
+          if (capInput) capInput.disabled = false;
+          if (capReroll) capReroll.disabled = false;
+          if (isResend) goAuthStep(1);
+          newCapChallenge().catch(() => {});
+        }
+        return false;
+      }
+      if (!capPassed) {
+        capPassed = true;
+        capEmail = email;
+        if (capState) capState.textContent = '人机验证已通过';
+        if (capInput) capInput.disabled = true;
+        if (capReroll) capReroll.disabled = true;
+      }
+      startCd(Number(d.retryAfter ?? 60));
+      if (isResend) {
+        showMsg('新的验证码已发出', true);
+      } else {
+        goAuthStep(2, email);
+        authForm?.querySelector<HTMLInputElement>('input[name="code"]')?.focus();
+      }
+      return true;
+    } catch {
+      showMsg('网络不通，稍后再试');
+      return false;
+    }
+  };
+
+  if (sendPrimary) {
+    sendPrimary.addEventListener('click', async () => {
+      sendPrimary.disabled = true;
+      const old = sendPrimary.textContent;
+      sendPrimary.textContent = '发送中…';
+      await doAuthSend(false);
+      sendPrimary.disabled = false;
+      sendPrimary.textContent = old;
     });
   }
+  resendBtn?.addEventListener('click', () => {
+    doAuthSend(true);
+  });
+  backBtn?.addEventListener('click', () => {
+    goAuthStep(1);
+  });
 
   authForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = authForm!;
     const isReg = authMode === 'register';
+    // 注册还在第一步时提交 = 先发验证码，别直接冲注册
+    if (isReg && form.dataset.step === '1') {
+      sendPrimary?.click();
+      return;
+    }
     const email = (form.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
     const pwd = form.querySelector<HTMLInputElement>('input[name="password"]')?.value || '';
     const confirm = form.querySelector<HTMLInputElement>('input[name="confirm"]')?.value || '';
@@ -1858,7 +2129,17 @@ const boards: Board[] = source;
       const r = await fetch(`${API_BASE}/api/${isReg ? 'register' : 'login'}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(isReg ? { email, password: pwd, code } : { email, password: pwd }),
+        body: JSON.stringify(
+          isReg
+            ? {
+                email,
+                password: pwd,
+                code,
+                hp: form.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? '',
+                ft: Date.now() - authLoadedAt,
+              }
+            : { email, password: pwd },
+        ),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) return showMsg(d.error ?? '出错了，稍后再试');
