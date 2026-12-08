@@ -1,0 +1,906 @@
+---
+// 唱片抽屉。手机优先：整屏从底部升起；桌面端才收成居中面板。
+---
+
+<div class="vdrawer" id="vdrawer" aria-hidden="true">
+  <div class="vdrawer__scrim" data-vd-close></div>
+  <section class="vdrawer__panel" role="dialog" aria-modal="true" aria-label="音乐">
+    <button class="vdrawer__x" type="button" data-vd-close aria-label="关闭">×</button>
+<div class="wrap">
+  <h1>音乐</h1>
+
+  <div class="shelf">
+    <div class="shelf__row" id="row"></div>
+    <div class="shelf__board"></div>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="stage__scrim" id="scrim"></div>
+
+  <div class="now-playing">
+    <p class="now-playing__album">《第一季 · 启航篇》　专辑：春与雪的交融</p>
+    <p class="now-playing__track">插曲 IN：木花開耶姫</p>
+  </div>
+
+  <button class="stage__close" id="close" aria-label="收起">×</button>
+  <button class="notes-toggle" id="notesBtn" aria-label="创作手记">手记</button>
+
+  <div class="deck" id="deck">
+    <p class="hint" id="hint">拖动唱针 · 落在盘面上开始播放</p>
+    <div class="platter" id="platter">
+      <div class="disc" id="disc">
+        <div class="disc__spin">
+          <div class="disc__grooves"></div>
+          <div class="disc__art" id="discArt"><img src="./cover-disc.jpg" alt=""></div>
+          <div class="disc__label"></div>
+        </div>
+        <div class="disc__hole"></div>
+      </div>
+    </div>
+
+    <div class="arm" id="arm">
+      <div class="arm__hit" id="armHit"></div>
+      <div class="arm__pivot"></div>
+      <div class="arm__lever" id="lever">
+        <div class="arm__bar"></div>
+        <div class="arm__head"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fog" id="fog"></div>
+  <div class="lyrics" id="lyrics"></div>
+
+  <aside class="notes" id="notes">
+    <h2 id="ntTitle">—</h2>
+    <p class="notes__sub" id="ntSub">—</p>
+    <div class="notes__meta" id="ntMeta"></div>
+    <div id="ntBody"></div>
+  </aside>
+</div>
+
+<div class="bar" id="bar">
+  <button class="bar__play" id="playBtn" aria-label="播放/暂停">▶</button>
+  <input class="bar__seek" id="seek" type="range" min="0" max="100" value="0" step="0.1">
+  <span class="bar__time" id="time">0:00 / 0:00</span>
+</div>
+
+<script src="./gsap.min.js"></script>
+<script src="./Flip.min.js"></script>
+
+
+<audio id="audio" preload="none"></audio>
+  </section>
+</div>
+
+<style>
+
+  :root {
+    --paper: #f5f0e4;
+    --ink: #1c1b15;
+    --ink-2: #3d3a30;
+    --ink-3: #8b8371;
+    --accent: #a8392a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --shelf-w: min(880px, 92vw);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; min-height: 100%; background: var(--paper); color: var(--ink-2);
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(60% 42% at 22% 8%, rgba(255,255,255,.9), transparent 70%),
+      radial-gradient(48% 38% at 84% 88%, rgba(226,214,190,.6), transparent 72%),
+      var(--paper);
+  }
+  .wrap { position: relative; z-index: 1; padding: clamp(56px, 10vh, 96px) 18px 200px; max-width: 1000px; margin: 0 auto; }
+  .eyebrow { font-size: 11px; letter-spacing: .42em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+  h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px); letter-spacing: .05em; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
+  .lede { margin: 0 0 40px; font-size: 13.5px; color: var(--ink-3); }
+
+  /* ── 架子 ── */
+  .shelf { width: var(--shelf-w); margin: 0 auto; }
+  .shelf__row { display: flex; align-items: flex-end; justify-content: center; padding: 30px 10px 0; min-height: 220px; }
+  .shelf__board {
+    height: 12px; border-radius: 3px;
+    background: linear-gradient(180deg, #d9cfb8, #c9bda2 60%, #b9ac90);
+    box-shadow: 0 10px 24px -14px rgba(30,30,20,.5), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .rec {
+    position: relative; width: 140px; height: 140px;
+    cursor: pointer; transition: transform .4s var(--ease); transform-origin: bottom center;
+  }
+  .rec:hover { transform: translateY(-10px) !important; }
+  .rec__disc {
+    position: absolute; left: -24px; top: -12px; width: 130px; height: 130px; border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 .6px, rgba(0,0,0,0) .6px 2.4px),
+      radial-gradient(circle at 50% 50%, #0e0d12 0 30%, #1a1920 30.5%, #101015 62%, #191820 63%, #0c0b10 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 4px 6px 14px -8px rgba(0,0,0,.7);
+    transition: transform .45s var(--ease);
+  }
+  .rec__disc::after {
+    content: ''; position: absolute; inset: 42%; border-radius: 50%;
+    background: radial-gradient(circle at 40% 36%, #f7f0de, #d9c9a8);
+  }
+  .rec:hover .rec__disc { transform: translate(-10px, -4px); }
+  .rec__sleeve {
+    position: absolute; inset: 0; border-radius: 2px; overflow: hidden;
+    background: linear-gradient(160deg, #f7f1e2, #ece2cc 58%, #e0d3b8);
+    box-shadow: 0 12px 22px -16px rgba(30,25,15,.8), inset 0 0 0 1px rgba(255,255,255,.6);
+    display: flex; flex-direction: column; padding: 9px;
+  }
+  .rec__cover { flex: 1 1 auto; border-radius: 1px; margin-bottom: 6px; background: var(--cover, #a8392a); position: relative; overflow: hidden; }
+  .rec__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rec__cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255,255,255,.35), rgba(255,255,255,0) 60%); }
+  .rec__meta { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; height: 14px; }
+  .rec__title { font-family: Georgia, "Songti SC", serif; font-size: 11px; color: #2b2820; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec__dur { font-size: 9px; color: rgba(40,38,30,.5); }
+  .rec--ghost { cursor: default; opacity: .5; }
+  .rec--ghost .rec__sleeve { background: none; border: 1px dashed rgba(60,58,46,.22); box-shadow: none; }
+  .rec--ghost .rec__disc { display: none; }
+
+  /* ── 舞台 ── */
+  .stage { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .45s var(--ease); }
+  .stage.is-open { opacity: 1; pointer-events: auto; }
+  .stage__scrim {
+    position: absolute; inset: 0;
+    background: rgba(245,240,228,.8);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+  }
+  .deck {
+    position: relative; width: min(560px, 84vw); aspect-ratio: 1 / .96;
+    margin-top: -7vh; border-radius: 18px;
+    background: linear-gradient(160deg, #ece3cd, #dbcfb2 60%, #cdc0a1);
+    box-shadow: 0 50px 80px -60px rgba(25,22,15,.9), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(90,80,60,.25);
+    transform: translateY(16px) scale(.97); transition: transform .6s var(--ease);
+  }
+  .stage.is-open .deck { transform: none; }
+
+  .platter {
+    position: absolute; left: 6%; bottom: 6%; width: 76%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #1a191f 0 60%, #2a2830 61%, #191820 100%);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.8);
+  }
+
+  /* 唱片 */
+  .disc {
+    position: absolute; inset: 4%; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #0d0c11 0 62%, #16151b 63%, #0a090d 100%);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.05), inset 0 0 40px rgba(0,0,0,.65);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .disc.is-on { opacity: 1; }
+  .disc__spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 12s linear infinite; animation-play-state: paused; will-change: transform; }
+  .disc.is-spinning .disc__spin { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .disc__grooves {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.055) 0 .6px, rgba(0,0,0,0) .6px 2.4px);
+  }
+  .disc__art {
+    position: absolute; inset: 5%; border-radius: 50%; overflow: hidden; opacity: .92;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 44%, rgba(0,0,0,.5) 58%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0 44%, rgba(0,0,0,.5) 58%, transparent 72%);
+  }
+  .disc__art img { width: 100%; height: 100%; object-fit: cover; }
+  .disc__label {
+    position: absolute; inset: 34%; border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, #faf3e2, #e7d9bd 62%, #d4c3a2);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 0 18px rgba(0,0,0,.35);
+  }
+  .disc__hole {
+    position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+    border-radius: 50%; background: #0b0a0e;
+  }
+
+  /* 唱臂 */
+  .arm { position: absolute; right: 10%; bottom: 11%; width: 0; height: 0; z-index: 6; }
+  .arm__hit {
+    position: absolute; right: -40px; bottom: -30px;
+    width: min(300px, 54vw); height: 110px;
+    touch-action: none; cursor: grab;
+  }
+  .arm.is-dragging .arm__hit { cursor: grabbing; }
+  .arm__pivot {
+    position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #f2ead9, #b9ac90 68%, #857a61);
+    box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.85);
+    pointer-events: none;
+  }
+  .arm__lever {
+    position: absolute; right: 0; bottom: 0; width: min(250px, 44vw); height: 8px;
+    transform-origin: right center; will-change: transform; pointer-events: none;
+  }
+  .arm__bar {
+    position: absolute; inset: 0; border-radius: 4px;
+    background: linear-gradient(180deg, #f8f1e0, #cdc0a0 55%, #9a8d70);
+    box-shadow: 0 3px 7px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .arm__head {
+    position: absolute; left: -26px; top: -5px; width: 28px; height: 18px; border-radius: 4px;
+    background: linear-gradient(180deg, #3a3942, #141319);
+    box-shadow: 0 3px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .hint {
+    position: absolute; left: 50%; top: -44px; transform: translateX(-50%);
+    font-size: 11.5px; letter-spacing: .16em; color: var(--ink-3); white-space: nowrap;
+    transition: opacity .3s ease;
+  }
+  .hint.is-off { opacity: 0; }
+
+  .fog {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 520px;
+    pointer-events: none; opacity: 0; transition: opacity .9s ease;
+    background:
+      radial-gradient(118% 92% at 50% 104%,
+        rgba(7, 7, 11, 0.97) 0%,
+        rgba(9, 9, 13, 0.88) 34%,
+        rgba(11, 11, 16, 0.5) 64%,
+        rgba(12, 12, 18, 0) 88%),
+      linear-gradient(to top,
+        rgba(7, 7, 11, 0.96) 0%,
+        rgba(9, 9, 13, 0.62) 42%,
+        rgba(10, 10, 16, 0) 82%);
+  }
+  .fog.is-on { opacity: 1; }
+
+  .lyrics {
+    position: absolute; left: 0; right: 0; bottom: 132px; text-align: center;
+    pointer-events: none; opacity: 0; transform: translateY(28px);
+    transition: opacity .55s var(--ease), transform .55s var(--ease);
+    z-index: 3;
+  }
+  .lyrics.is-on { opacity: 1; transform: none; }
+  .lyrics__line {
+    font-size: 17.5px; letter-spacing: .06em; line-height: 1.8;
+    color: rgba(255,250,240,.96);
+    text-shadow: 0 2px 20px rgba(0,0,0,.9), 0 1px 5px rgba(0,0,0,.65);
+    transition: opacity .35s ease, transform .35s var(--ease);
+  }
+  .lyrics__line .cn {
+    display: block; margin-top: 4px;
+    font-size: 13px; letter-spacing: .04em;
+    color: rgba(245,240,228,.7);
+    text-shadow: 0 1px 12px rgba(0,0,0,.85);
+  }
+  .lyrics__line.is-enter { opacity: 0; transform: translateY(10px); }
+
+  /* 顶部曲目信息 */
+  .now-playing {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    text-align: center; z-index: 6; pointer-events: none;
+    width: min(92vw, 560px);
+  }
+  .now-playing__album {
+    margin: 0 0 4px; font-size: 10.5px; letter-spacing: .06em;
+    color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .now-playing__track {
+    margin: 0; font-family: Georgia, "Songti SC", serif;
+    font-size: 15px; letter-spacing: .04em; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media (max-width: 620px) {
+    .now-playing { top: 74px; }
+    .now-playing__album { font-size: 10px; letter-spacing: .1em; }
+    .now-playing__track { font-size: 13.5px; }
+  }
+
+  .stage__close, .notes-toggle {
+    position: absolute; z-index: 7; border-radius: 999px;
+    border: 1px solid rgba(40,38,30,.16); background: rgba(255,255,255,.62);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    color: var(--ink-2); cursor: pointer;
+  }
+  .stage__close { top: 18px; left: 18px; width: 38px; height: 38px; font-size: 18px; line-height: 1; }
+  .notes-toggle { top: 18px; right: 18px; padding: 9px 16px; font-size: 12px; letter-spacing: .1em; }
+
+  .notes {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 86vw);
+    padding: 72px 26px 40px; overflow-y: auto;
+    background: rgba(250,246,236,.92);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+    border-left: 1px solid rgba(255,255,255,.7);
+    transform: translateX(102%); transition: transform .5s var(--ease); z-index: 6;
+  }
+  .notes.is-open { transform: none; }
+  .notes h2 { font-family: Georgia, serif; font-size: 19px; letter-spacing: .06em; margin: 0 0 4px; color: var(--ink); font-weight: 500; }
+  .notes__sub { font-size: 11.5px; color: var(--ink-3); letter-spacing: .1em; margin: 0 0 22px; }
+  .notes h3 { font-size: 12px; letter-spacing: .24em; color: var(--ink-3); text-transform: uppercase; margin: 22px 0 8px; }
+  .notes p { font-size: 13.5px; line-height: 2; margin: 0 0 12px; color: var(--ink-2); }
+  .notes__meta {
+    margin: 0 0 20px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 64px 1fr; gap: 7px 12px;
+  }
+  .notes__meta dt { font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); }
+  .notes__meta dd { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+
+  .bar {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    width: min(560px, calc(100vw - 32px));
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.66);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid rgba(255,255,255,.78);
+    box-shadow: 0 20px 44px -34px rgba(20,22,18,.8);
+    z-index: 60; opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  }
+  .bar.is-on { opacity: 1; pointer-events: auto; }
+  .bar__play { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 11px; cursor: pointer; }
+  .bar__seek { flex: 1 1 auto; accent-color: var(--accent); }
+  .bar__time { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  .tip { margin: 40px auto 0; max-width: var(--shelf-w); font-size: 12px; color: var(--ink-3); line-height: 1.9; }
+
+  /* 点开：用 GSAP Flip 做位移，这里只定义两端状态 */
+  .open-layer { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+  .open-layer__scrim { position: absolute; inset: 0; background: rgba(245,240,228,0); transition: background .45s ease; }
+  .open-layer.is-lit .open-layer__scrim { background: rgba(245,240,228,.82); }
+
+  .fly-sleeve {
+    position: fixed; z-index: 2; overflow: hidden; border-radius: 3px;
+    background: linear-gradient(160deg, #f7f1e2, #ece2cc 58%, #e0d3b8);
+    box-shadow: 0 40px 70px -50px rgba(30,25,15,.9), inset 0 0 0 1px rgba(255,255,255,.65);
+    display: flex; flex-direction: column; padding: 14px 14px 12px;
+  }
+  .fly-sleeve__cover { flex: 1 1 auto; border-radius: 2px; margin-bottom: 12px; background: var(--cover, #a8392a); position: relative; overflow: hidden; }
+  .fly-sleeve__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fly-sleeve__cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255,255,255,.35), rgba(255,255,255,0) 60%); }
+  .fly-sleeve__meta { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; }
+  .fly-sleeve__title { font-family: Georgia, "Songti SC", serif; font-size: 16px; color: #2b2820; display: block; }
+  .fly-sleeve__studio { font-size: 10px; letter-spacing: .12em; color: rgba(40,38,30,.55); }
+  .fly-sleeve__dur { font-size: 11px; color: rgba(40,38,30,.5); }
+
+  .fly-disc {
+    position: fixed; z-index: 1; border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 .6px, rgba(0,0,0,0) .6px 2.4px),
+      radial-gradient(circle at 50% 50%, #0e0d12 0 32%, #1a1920 32.5%, #101015 62%, #191820 63%, #0c0b10 100%);
+    box-shadow: 0 18px 34px -20px rgba(0,0,0,.85); opacity: 0;
+  }
+  .fly-disc { overflow: hidden; }
+  .fly-disc__grooves {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.055) 0 .6px, rgba(0,0,0,0) .6px 2.4px);
+  }
+  .fly-disc__art {
+    position: absolute; inset: 5%; border-radius: 50%; overflow: hidden; opacity: .92;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 44%, rgba(0,0,0,.5) 58%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0 44%, rgba(0,0,0,.5) 58%, transparent 72%);
+  }
+  .fly-disc__art img { width: 100%; height: 100%; object-fit: cover; }
+  .fly-disc__label {
+    position: absolute; inset: 34%; border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, #faf3e2, #e7d9bd 62%, #d4c3a2);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75);
+  }
+
+  @media (max-width: 620px) {
+    .rec { width: 132px; height: 132px; margin: 0 -10px; }
+    .rec__disc { width: 124px; height: 124px; }
+    .rec__title { font-size: 13px; }
+  }
+
+
+  /* ── 抽屉外壳：手机整屏，桌面居中 ── */
+  .vdrawer {
+    position: fixed; inset: 0; z-index: 300;
+    pointer-events: none; opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .vdrawer.is-open { opacity: 1; pointer-events: auto; }
+  .vdrawer__scrim { position: absolute; inset: 0; background: rgba(24,28,22,.3); }
+
+  .vdrawer__panel {
+    position: absolute; inset: 0;
+    background: var(--paper);
+    transform: translateY(100%);
+    transition: transform .42s cubic-bezier(.22,1,.36,1);
+    overflow-y: auto;
+    overflow-x: hidden;      /* 注意：架子里的黑胶靠左探出，行内已留出内边距 */
+  }
+  .vdrawer.is-open .vdrawer__panel { transform: none; }
+
+  .vdrawer__x {
+    position: fixed; top: 16px; left: 16px; z-index: 20;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(40,38,30,.16);
+    background: rgba(255,255,255,.78);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer;
+  }
+
+  @media (min-width: 900px) {
+    .vdrawer__panel {
+      inset: auto; left: 50%; top: 50%;
+      width: min(880px, calc(100vw - 60px));
+      height: min(780px, calc(100vh - 60px));
+      transform: translate(-50%, -46%);
+      border-radius: 24px;
+      background: linear-gradient(158deg, rgba(255,255,255,.92) 0%, rgba(252,249,242,.8) 52%, rgba(255,255,255,.88) 100%);
+      -webkit-backdrop-filter: blur(30px) saturate(1.7);
+      backdrop-filter: blur(30px) saturate(1.7);
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 40px 90px -60px rgba(28,27,21,.75);
+    }
+    .vdrawer.is-open .vdrawer__panel { transform: translate(-50%, -50%); }
+    .vdrawer__x { position: absolute; }
+  }
+</style>
+
+<script>
+
+  const $ = (id) => document.getElementById(id);
+  const audio = $('audio'), stage = $('stage'), deck = $('deck'), platter = $('platter');
+  const disc = $('disc'), arm = $('arm'), lever = $('lever'), armHit = $('armHit');
+  const hint = $('hint'), fog = $('fog'), lyrics = $('lyrics'), notes = $('notes');
+  const bar = $('bar'), playBtn = $('playBtn'), seek = $('seek'), timeEl = $('time'), row = $('row');
+
+  /* ── 架子 ── */
+  const records = [
+    {
+      title: '木花開耶姫',
+      album: '《第一季 · 启航篇》　专辑：春与雪的交融',
+      kind: '插曲 IN',
+      dur: '2:37',
+      cover: '#a8392a',
+      img: '/covers/mukae-thumb.jpg',
+      art: '/covers/mukae-disc.jpg',
+      big: '/covers/mukae.jpg',
+      audio: '/audio/mukae-kaguyahime.mp3',
+      author: '犬弥',
+      style: '纯音乐 · 器乐小品',
+      madeAt: '2026 年 11 月',
+      instruments: '钢琴 · 日本笛',
+      license: '开源',
+      notes: [
+        { h: '曲名由来', p: '这首曲目来源于被菅旬命名为「木花开耶姬」的兰花。据说她如今盛开在东之国最寒冷的地方。好消息是——兰花不怕冷。' },
+      ],
+      lyrics: [{ at: null, jp: '纯音乐 · 敬请欣赏', cn: '' }],
+    },
+    {
+      title: 'ハチャメチャ道中音頭',
+      album: '《第一季 · 启航篇》　专辑：春与雪的交融',
+      kind: '主题曲 OP',
+      dur: '3:03',
+      cover: '#4a5a63',
+      img: '/covers/hachamecha-thumb.jpg',
+      art: '/covers/hachamecha-disc.jpg',
+      big: '/covers/hachamecha.jpg',
+      audio: '/audio/hachamecha-douchuu-ondo.mp3',
+      author: '犬弥',
+      style: '日式传统「音头」结构。忠孝一行人解决北之国的事件后，回到东之国的祭典曲目。',
+      madeAt: '2026 年 11 月 15 日',
+      used: '第一季结束之后的东之国祭典（正文尚未写到）',
+      instruments: '太鼓 · 三味線 · 音头常用乐器',
+      license: '开源',
+      notes: [
+        { h: '创作过程', p: '采用日式传统「音头」结构：领唱句 + 众人应和的「ソレ」「ヨイヨイ」「ドッコイ」。这种歌不追求旋律复杂，靠的是节拍和喊声把人往前推。配器用太鼓、三味線和音头常用的传统乐器，不加电子音色。' },
+        { h: '背景故事', p: '忠孝一行人解决北之国的事件之后回到东之国，正好赶上祭典。这首是那个时候响起来的曲子，属于故事里的「群体场面」。' },
+      ],
+      "lyrics": [{"at": 1.49, "jp": "(ハァー ドッコイ！ ドッコイ！)", "cn": "（ハァー ドッコイ！ ドッコイ！）"}, {"at": 7.04, "jp": "(ヨーヘイ！ ヨーヘイ！)", "cn": "（ヨーヘイ！ ヨーヘイ！）"}, {"at": 13.18, "jp": "(ア- ソレ！ ソレ！ ソレ！ ソレ！)", "cn": "（ア- ソレ！ ソレ！ ソレ！ ソレ！）"}, {"at": 15.53, "jp": "猪突猛進　忠孝が往く (ソレ!)", "cn": "猪突猛进　勇往直前 (ソレ!)"}, {"at": 19.23, "jp": "ヨーヘイ叫んで　明日を掴む (ヨイヨイ!)", "cn": "叫着ヨーヘイ　一起抓住明天吧 (ヨイヨイ!)"}, {"at": 22.84, "jp": "ヨーヘイ叫んで　明日を掴む (ヨイヨイ!)", "cn": "喊着ヨーヘイ　一起抓住明天吧 (ヨイヨイ!)"}, {"at": 26.75, "jp": "赤マフラーの　ツンデレ剛 (ハァー ドッコイ)", "cn": "红围巾的　ツンデレ剛 (ハァー ドッコイ)"}, {"at": 30.77, "jp": "赤マフラーの　ツンデレ剛 (ハァー ドッコイ)", "cn": "红围巾的　ツンデレ剛 (ハァー ドッコイ)"}, {"at": 34.8, "jp": "「べ、別に心配　してないぞ！」 (ソレ!)", "cn": "「才、才没有担心你呢！」 (ソレ!)"}, {"at": 38.71, "jp": "ジト目小武の　ため息ひとつ (ヨイヨイ!)", "cn": "小武　叹了口气 (ヨイヨイ!)"}, {"at": 46.47, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！"}, {"at": 50.01, "jp": "天まで届いて！ (ア- ソレ!)", "cn": "一直传到天上！ (ア- ソレ!)"}, {"at": 53.99, "jp": "ドカンとひと跳び　大冒険 (ドッコイ ドッコイ)", "cn": "天下第一的　大冒险 (ドッコイ ドッコイ)"}, {"at": 57.89, "jp": "パルは鞄で　夢のなか (ヨイヨイ!)", "cn": "帕鲁在包里　做着美梦 (ヨイヨイ!)"}, {"at": 61.8, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！ (ヨーヘイ！ ヨーヘイ！)", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！ (ヨーヘイ！ ヨーヘイ！)"}, {"at": 65.39, "jp": "踊れや踊れ！ (ア- ソリャ!)", "cn": "跳吧跳吧！ (ア- ソリャ!)"}, {"at": 72.91, "jp": "(ソレ！ ソレ！ ヨイヨイヨイ！)", "cn": "（ソレ！ ソレ！ ヨイヨイヨイ！）"}, {"at": 82.93, "jp": "(ヨーヘイ！ ヨーヘイ！)", "cn": "（ヨーヘイ！ ヨーヘイ！）"}, {"at": 84.7, "jp": "腹が減っては　進めぬ道よ (ソレ!)", "cn": "肚子饿了　路就走不下去了呢 (ソレ!)"}, {"at": 88.77, "jp": "団子をねだりパルが鳴く (ヨイヨイ!)", "cn": "帕鲁吵着要团子，叫个不停呢 (ヨイヨイ!)"}, {"at": 91.96, "jp": "トラブル続きドカンと爆破 (ハァー ドッコイ)", "cn": "麻烦不断　轰隆一声爆炸 (ハァー ドッコイ)"}, {"at": 99.87, "jp": "呆れ顔でも　手を繋ぎ (ソレ!)", "cn": "就算一脸无奈　也要牵着手 (ソレ!)"}, {"at": 107.83, "jp": "どこまでも往く　四人衆 (ヨイヨイ!)", "cn": "一路走到世界的尽头吧　大家 (ヨイヨイ!)"}, {"at": 115.35, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！"}, {"at": 119.15, "jp": "天まで届いて！ (ア- ソレ!)", "cn": "一直传到天上！ (ア- ソレ!)"}, {"at": 123.01, "jp": "ドカンとひと跳び　大冒険 (ドッコイ ドッコイ)", "cn": "天下第一的　大冒险 (ドッコイ ドッコイ)"}, {"at": 126.66, "jp": "パルは鞄で　夢のなか (ヨイヨイ!)", "cn": "帕鲁在包里　做着美梦 (ヨイヨイ!)"}, {"at": 130.64, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！ (ヨーヘイ！ ヨーヘイ！)", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！ (ヨーヘイ！ ヨーヘイ！)"}, {"at": 134.47, "jp": "踊れや踊れ！ (ア- ソリャ!)", "cn": "跳吧跳吧！ (ア- ソリャ!)"}, {"at": 139.24, "jp": "(チョイ チョイ チョイ ト ナ!)", "cn": "（チョイ チョイ チョイ ト ナ!）"}, {"at": 146.17, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！ (不译)"}, {"at": 149.73, "jp": "叫んで笑おう！ (ア- ソレ!)", "cn": "喊出来，笑出来！ (ア- ソレ!)"}, {"at": 153.68, "jp": "四人の絆は　伊達じゃない (ドッコイ ドッコイ)", "cn": "我们四个人的羁绊　可不是开玩笑的 (ドッコイ ドッコイ)"}, {"at": 157.58, "jp": "夕空向かって　踊り出せ (ヨイヨイ!)", "cn": "朝着夕阳　跳起来 (ヨイヨイ!)"}, {"at": 161.32, "jp": "ハア〜 ヨーヘイ！ ヨーヘイ！", "cn": "ハア〜 ヨーヘイ！ ヨーヘイ！"}, {"at": 165.19, "jp": "明日も往こうぞ！ (ア- ソリャ!)", "cn": "明天也往前走！ (ア- ソリャ!)"}, {"at": 169.95, "jp": "(ヨーヘイ！ ヨーヘイ！)", "cn": "（ヨーヘイ！ ヨーヘイ！）"}, {"at": 172.13, "jp": "(ソレ！ ソレ！ ヨイヨイ!)", "cn": "（ソレ！ ソレ！ ヨイヨイ!）"}, {"at": 173.83, "jp": "次の街まで　あと少し！ (ハァー ドッコイ!)", "cn": "到下一个地方　就差一点了！ (ハァー ドッコイ!)"}, {"at": 176.28, "jp": "(チョイ ト ナ!)", "cn": "（チョイ ト ナ!）"}],
+    },
+  ];
+
+  records.forEach((r, i) => {
+    const el = document.createElement('div');
+    el.className = 'rec' + (r.ghost ? ' rec--ghost' : '');
+    el.style.transform = `rotate(${(i % 2 ? -1 : 1) * (1 + i * 0.3)}deg)`;
+    if (r.ghost) {
+      el.innerHTML = '<div class="rec__sleeve"></div>';
+    } else {
+      el.style.setProperty('--cover', r.cover);
+      el.innerHTML = `
+        <div class="rec__disc"></div>
+        <div class="rec__sleeve">
+          <div class="rec__cover">${r.img ? `<img src="${r.img}" alt="">` : ''}</div>
+          <div class="rec__meta">
+            <span class="rec__title">${r.title}</span>
+            <span class="rec__dur">${r.dur}</span>
+          </div>
+        </div>`;
+      el.dataset.index = String(i);
+      el.addEventListener('click', () => open(el, r));
+    }
+    row.appendChild(el);
+  });
+
+  /* ── 点开：封套放大 → 唱片抽出（袋右移 / 盘左出）→ 上盘 ── */
+  const hasFlip = typeof Flip !== 'undefined';
+
+  function open(sleeveEl, track) {
+    const cover = getComputedStyle(sleeveEl).getPropertyValue('--cover').trim() || '#a8392a';
+    const title = track?.title || sleeveEl.querySelector('.rec__title')?.textContent || '';
+    const dur = track?.dur || '';
+    const artSrc = track?.art || '/covers/mukae-disc.jpg';
+    const bigSrc = track?.big || '';
+
+    // 顶部信息随曲目走
+    const albumEl = document.querySelector('.now-playing__album');
+    const trackEl = document.querySelector('.now-playing__track');
+    if (albumEl && track?.album) albumEl.textContent = track.album;
+    if (trackEl) trackEl.textContent = `${track?.kind ?? '插曲 IN'}：${title}`;
+
+    // 没有手记就不显示入口
+    const notesBtn = document.getElementById('notesBtn');
+    if (notesBtn) notesBtn.hidden = !(track?.notes?.length);
+
+    // 手记：按曲目填充
+    const ttl = document.getElementById('ntTitle');
+    const sub = document.getElementById('ntSub');
+    const meta = document.getElementById('ntMeta');
+    const body = document.getElementById('ntBody');
+    if (ttl) ttl.textContent = title || '—';
+    if (sub) sub.textContent = [track?.kind, dur ? `${dur}` : null].filter(Boolean).join(' · ');
+    if (meta) {
+      const rows = [
+        ['专辑', track?.album?.replace('《第一季 · 启航篇》　', '') ?? '—'],
+        ['曲名', title || '—'],
+        ['时长', dur || '—'],
+        ['作者', track?.author ?? '—'],
+        ['曲风', track?.style ?? '—'],
+        ['制作', track?.madeAt ?? '—'],
+        ['使用', track?.used ?? '—'],
+        ['配器', track?.instruments ?? '—'],
+        ['授权', track?.license ?? '—'],
+      ];
+      meta.innerHTML = rows
+        .filter(([, v]) => v && v !== '—')
+        .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+        .join('');
+    }
+    if (body) {
+      body.innerHTML = (track?.notes ?? [])
+        .map((n) => `<h3>${n.h}</h3><p>${n.p}</p>`)
+        .join('');
+    }
+
+    // 歌词：按曲目重建，没歌词就显示占位，绝不复用上一首
+    const lyricBox = document.getElementById('lyrics');
+    lyricBox.innerHTML = '';
+    const lyr = track?.lyrics ?? [];
+    if (lyr.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'lyrics__line is-now';
+      p.textContent = '暂无歌词';
+      lyricBox.appendChild(p);
+    } else {
+      // 只放一行：每句到时替换内容，不堆叠
+      const p = document.createElement('p');
+      p.className = 'lyrics__line';
+      lyricBox.appendChild(p);
+      lyricBox._lines = lyr;
+      lyricBox._el = p;
+      lyricBox._idx = -1;
+    }
+
+    // 舞台唱片上的图案：直接换掉 img 的 src（之前漏了这一步）
+    const stageArt = document.querySelector('#discArt img');
+    if (stageArt && artSrc) stageArt.src = artSrc;
+
+    // 音频：没有文件的曲目只摆样子，不冒充上一首
+    if (track?.audio) {
+      audio.src = track.audio;
+      audio.load();
+      if (playBtn) playBtn.disabled = false;
+      if (hint) hint.textContent = '拖动唱针 · 落在盘面上开始播放';
+    } else {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      if (playBtn) playBtn.disabled = true;
+      if (hint) hint.textContent = '这首歌还没上传 · 先看版面';
+    }
+
+    const layer = document.createElement('div');
+    layer.className = 'open-layer';
+    layer.innerHTML = '<div class="open-layer__scrim"></div>';
+    document.body.appendChild(layer);
+
+    // ── 封套：先记原位，再放到中央的放大态
+    const state = hasFlip ? Flip.getState(sleeveEl) : null;
+    const sleeve = document.createElement('div');
+    sleeve.className = 'fly-sleeve';
+    sleeve.style.setProperty('--cover', cover);
+    sleeve.innerHTML = `
+      <div class="fly-sleeve__cover">${bigSrc ? `<img src="${bigSrc}" alt="">` : ''}</div>
+      <div class="fly-sleeve__meta">
+        <div>
+          <span class="fly-sleeve__title">${title}</span>
+          <span class="fly-sleeve__studio">犬笠工作室</span>
+        </div>
+        <span class="fly-sleeve__dur">${dur}</span>
+      </div>`;
+    layer.appendChild(sleeve);
+    sleeveEl.style.visibility = 'hidden';
+
+    const size = Math.min(window.innerWidth * 0.62, 290);
+    // 封套往右让位：视觉重心留给被抽出来的唱片
+    const cx = (window.innerWidth - size) / 2 + size * 0.20;
+    const cy = (window.innerHeight - size) / 2 - 60;
+    Object.assign(sleeve.style, {
+      left: cx + 'px', top: cy + 'px', width: size + 'px', height: size + 'px',
+    });
+
+    // ── 唱片：一开始就藏在这只袋子里，左侧露出一角（被袋面压住，所以真的“在袋里”）
+    const disc = document.createElement('div');
+    disc.className = 'fly-disc';
+    disc.innerHTML = `<div class="fly-disc__grooves"></div>
+      <div class="fly-disc__art"><img src="${artSrc}" alt=""></div>
+      <div class="fly-disc__label"></div>`;
+    const d0 = size * 0.92;
+    Object.assign(disc.style, {
+      left: (cx - d0 * 0.24) + 'px',
+      top: (cy + (size - d0) / 2) + 'px',
+      width: d0 + 'px',
+      height: d0 + 'px',
+      opacity: '1',
+    });
+    layer.appendChild(disc);   // z-index 1 < 封套 2
+
+    if (hasFlip) {
+      Flip.from(state, {
+        targets: sleeve,
+        duration: 0.5,
+        ease: 'power3.out',
+        absolute: true,
+        scale: true,
+        onStart: () => layer.classList.add('is-lit'),
+      });
+      // 唱片跟着封套一起缩放到位
+      const r0 = sleeveEl.getBoundingClientRect();
+      gsap.fromTo(disc,
+        { left: (r0.left - r0.width * 0.2) + 'px', top: (r0.top + r0.height * 0.06) + 'px', width: r0.width * 0.92, height: r0.width * 0.92 },
+        { left: (cx - d0 * 0.24) + 'px', top: (cy + (size - d0) / 2) + 'px', width: d0, height: d0, duration: 0.5, ease: 'power3.out' });
+    } else {
+      layer.classList.add('is-lit');
+    }
+
+    // ── 抽出：袋子往右、唱片往左，两个方向相反，速度感来自这个相对运动
+    gsap.delayedCall(0.56, () => {
+      gsap.to(sleeve, { x: size * 0.34, duration: 0.75, ease: 'power2.inOut' });
+      gsap.to(disc, { x: -size * 0.86, duration: 0.75, ease: 'power2.inOut' });
+    });
+
+    // ── 上盘：袋子淡出，唱片飞到转盘，尺寸对齐盘面
+    gsap.delayedCall(1.36, () => {
+      gsap.to(sleeve, { opacity: 0, y: -26, duration: 0.4, ease: 'power2.in' });
+
+      stage.classList.add('is-open');
+      bar.classList.add('is-on');
+      hint.classList.remove('is-off');
+      setArm(REST_ANGLE, false);
+
+      // 落点是“真唱片”的矩形，不是转盘——差这 8% 就会看到跳一下
+      const real = document.getElementById('disc');
+      const pr = real.getBoundingClientRect();
+      gsap.to(disc, {
+        left: pr.left,
+        top: pr.top,
+        width: pr.width,
+        height: pr.height,
+        x: 0,
+        duration: 0.72,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          // 同一个位置、同一个尺寸，直接叠上去再让假的淡出，看不出交接
+          real.classList.add('is-on');
+          gsap.to(disc, { opacity: 0, duration: 0.22, ease: 'none', onComplete: () => {
+            disc.remove(); sleeve.remove(); layer.remove();
+            sleeveEl.style.visibility = '';
+          }});
+        },
+      });
+    });
+  }
+
+  function close() {
+    stop();
+    stage.classList.remove('is-open');
+    notes.classList.remove('is-open');
+    fog.classList.remove('is-on');
+    lyrics.classList.remove('is-on');
+    bar.classList.remove('is-on');
+    disc.classList.remove('is-on');
+    setArm(REST_ANGLE, false);
+  }
+
+  $('close').addEventListener('click', close);
+  $('scrim').addEventListener('click', close);
+  $('notesBtn').addEventListener('click', () => notes.classList.toggle('is-open'));
+
+  /* ── 唱针几何：落点 → 播放位置 ── */
+  const REST_ANGLE = -24;
+  const MAX_ANGLE = 46;
+  let angle = REST_ANGLE;
+  let dragging = false;
+
+  const LEN = () => lever.getBoundingClientRect().width;   // 臂长（未旋转时）
+
+  function setArm(deg, animate = true) {
+    angle = Math.max(REST_ANGLE, Math.min(MAX_ANGLE, deg));
+    lever.style.transition = animate ? 'transform .28s var(--ease)' : 'none';
+    lever.style.transform = `rotate(${angle}deg)`;
+  }
+
+  function pivotCenter() {
+    const p = arm.querySelector('.arm__pivot').getBoundingClientRect();
+    return { x: p.left + p.width / 2, y: p.top + p.height / 2 };
+  }
+
+  /* 指针 → 臂角（臂默认指向左，顺时针为正） */
+  function angleToPointer(x, y) {
+    const c = pivotCenter();
+    const deg = Math.atan2(y - c.y, x - c.x) * 180 / Math.PI; // 左=±180，下=+90
+    return deg >= 0 ? deg - 180 : deg + 180;
+  }
+
+  /* 唱头尖端坐标 */
+  function tipPoint(a = angle) {
+    const c = pivotCenter();
+    const rad = (180 + a) * Math.PI / 180; // 臂指向：0 角 = 左
+    return { x: c.x + Math.cos(rad) * LEN(), y: c.y + Math.sin(rad) * LEN() };
+  }
+
+  /* 尖端到盘心的距离，映射成 0..1 的进度（越靠内越靠后） */
+  function progressAtTip() {
+    const t = tipPoint();
+    const r = platter.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dist = Math.hypot(t.x - cx, t.y - cy);
+    const outer = r.width / 2;          // 盘缘
+    const inner = r.width * 0.17;       // 标签边缘
+    if (dist > outer) return null;      // 没落在盘上
+    const k = (outer - dist) / (outer - inner);
+    return Math.max(0, Math.min(1, k));
+  }
+
+  armHit.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    arm.classList.add('is-dragging');
+    armHit.setPointerCapture(e.pointerId);
+    hint.classList.add('is-off');
+    e.preventDefault();
+  });
+
+  armHit.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    setArm(angleToPointer(e.clientX, e.clientY), false);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    arm.classList.remove('is-dragging');
+    try { armHit.releasePointerCapture(e.pointerId); } catch {}
+
+    const p = progressAtTip();
+    if (p !== null && isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = p * Math.max(0, audio.duration - 0.3);
+      play();
+    } else {
+      setArm(REST_ANGLE);
+      stop();
+    }
+  }
+  armHit.addEventListener('pointerup', endDrag);
+  armHit.addEventListener('pointercancel', endDrag);
+
+  /* 播放时唱臂缓慢内移（每 0.5s 微调一次角度） */
+  let driftTimer = 0;
+  function startDrift() {
+    clearInterval(driftTimer);
+    driftTimer = setInterval(() => {
+      if (dragging || audio.paused) return;
+      const d = audio.duration;
+      if (!isFinite(d) || d <= 0) return;
+      const r = platter.getBoundingClientRect();
+      const outer = r.width / 2, inner = r.width * 0.17;
+      const k = Math.min(1, audio.currentTime / d);
+      const dist = outer - k * (outer - inner);
+      // 由距离反推角度：解三角形，直接用余弦定理
+      const c = pivotCenter();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const L = LEN();
+      const D = Math.hypot(cx - c.x, cy - c.y);
+      if (D === 0 || L === 0) return;
+      const cosA = (D * D + L * L - dist * dist) / (2 * D * L);
+      const A = Math.acos(Math.max(-1, Math.min(1, cosA))) * 180 / Math.PI;
+      const base = Math.atan2(cy - c.y, cx - c.x) * 180 / Math.PI;
+      setArm(base - A + 180, true);
+    }, 500);
+  }
+  startDrift();
+
+  /* ── 播放控制 ── */
+  function play() {
+    audio.play().then(() => {
+      disc.classList.add('is-spinning');
+      fog.classList.add('is-on');
+      lyrics.classList.add('is-on');
+      playBtn.textContent = '❚❚';
+    }).catch(() => {});
+  }
+  function stop() {
+    audio.pause();
+    disc.classList.remove('is-spinning');
+    playBtn.textContent = '▶';
+    // 抬针：歌词与黑雾一起向下退场，不是瞬间消失
+    lyrics.classList.remove('is-on');
+    fog.classList.remove('is-on');
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      const p = progressAtTip();
+      if (p === null) setArm(MAX_ANGLE * 0.45);
+      play();
+    } else {
+      stop();
+    }
+  });
+
+  const fmt = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+
+  audio.addEventListener('timeupdate', () => {
+    timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      seek.value = audio.currentTime / audio.duration * 100;
+    }
+    const els = lyrics;
+    if (els._lines && els._lines.length && els._el) {
+      const t = audio.currentTime;
+      let idx = -1;
+      els._lines.forEach((l, i) => { if (l.at !== null && t >= l.at) idx = i; });
+      if (idx !== els._idx) {
+        els._idx = idx;
+        const el = els._el;
+        el.classList.add('is-enter');
+        requestAnimationFrame(() => {
+          const cur = els._lines[idx];
+          el.innerHTML = cur
+            ? `${cur.jp}${cur.cn ? `<span class="cn">${cur.cn}</span>` : ''}`
+            : '';
+          requestAnimationFrame(() => el.classList.remove('is-enter'));
+        });
+      }
+    }
+  });
+
+  seek.addEventListener('input', () => {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = seek.value / 100 * audio.duration;
+    }
+  });
+
+  audio.addEventListener('ended', () => { stop(); setArm(REST_ANGLE); });
+
+  setArm(REST_ANGLE, false);
+
+
+  const vd = document.getElementById('vdrawer');
+  const openVd = () => {
+    vd?.classList.add('is-open');
+    vd?.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    (window as any).inukasaAtmo?.(false);
+  };
+  const closeVd = () => {
+    vd?.classList.remove('is-open');
+    vd?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    (window as any).inukasaAtmo?.(true);
+    (document.getElementById('audio') as HTMLAudioElement | null)?.pause();
+  };
+  document.querySelectorAll('[data-vd-close]').forEach((el) => el.addEventListener('click', closeVd));
+  document.querySelectorAll('[data-open="vinyl"]').forEach((b) => {
+    b.addEventListener('click', () => { b.setAttribute('aria-expanded','true'); openVd(); });
+  });
+</script>
