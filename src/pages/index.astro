@@ -1919,11 +1919,13 @@ const boards: Board[] = source;
     authEl?.classList.add('is-open');
     authEl?.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    (window as any).inukasaAtmo?.(false);
   };
   const closeAuth = () => {
     authEl?.classList.remove('is-open');
     authEl?.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    (window as any).inukasaAtmo?.(true);
   };
 
   document.querySelectorAll<HTMLElement>('[data-auth]').forEach((btn) => {
