@@ -544,6 +544,7 @@ import { shelfBooks } from '../data/books.ts';
   const openDrawer = (el: HTMLElement) => {
     lastFocus = el;
     drawer?.classList.add('is-open');
+    (window as any).inukasaAtmo?.(false);
     drawer?.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     drawer?.querySelector<HTMLElement>('.drawer__close')?.focus();
@@ -584,6 +585,7 @@ import { shelfBooks } from '../data/books.ts';
 
   const closeDrawer = () => {
     drawer?.classList.remove('is-open');
+    (window as any).inukasaAtmo?.(true);
     drawer?.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     clearOut(); // 下次打开要回到初始状态
