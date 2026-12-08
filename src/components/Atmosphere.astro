@@ -36,6 +36,15 @@ const snows = Array.from({ length: SNOWS }, (_, i) => i);
     overflow: hidden;
   }
 
+  /* 打开弹窗 / 抽屉 / 播放层时暂停全部氛围动画：
+     花瓣与雪是 56 个常驻 CSS 动画，叠着毛玻璃会明显吃 GPU。 */
+  .atmo.is-paused .petal,
+  .atmo.is-paused .snowflake,
+  .atmo.is-paused .mist,
+  .atmo.is-paused .mist-wrap {
+    animation-play-state: paused !important;
+  }
+
   .mist-wrap {
     position: absolute;
     inset: 0;
@@ -267,6 +276,20 @@ const snows = Array.from({ length: SNOWS }, (_, i) => i);
   window.addEventListener('inukasa:season', (e) => {
     atmoEl?.classList.toggle('is-snowing', !!(e as CustomEvent).detail?.snowing);
   });
+
+  /* 暂停开关：弹窗、抽屉、播放层打开时调用 window.inukasaAtmo(false) */
+  (() => {
+    const el = document.querySelector('.atmo');
+    let paused = false;
+    (window as any).inukasaAtmo = (on: boolean) => {
+      if (paused === !on) return;
+      paused = !on;
+      el?.classList.toggle('is-paused', paused);
+    };
+    document.addEventListener('visibilitychange', () => {
+      (window as any).inukasaAtmo(!document.hidden);
+    });
+  })();
 
   /* 雾：鼠标处散开。
      三层各自独立的中心点与强度，近层跟得紧、远层滞后，
