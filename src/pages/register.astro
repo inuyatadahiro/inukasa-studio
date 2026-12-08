@@ -43,21 +43,27 @@ const isRegister = mode === 'register';
 
             <label class:list={['field', isRegister && 'only-s1']}>
               <span class="field__label">密码</span>
-              <input type="password" name="password" placeholder="至少 8 位" autocomplete={isRegister ? 'new-password' : 'current-password'} />
+              <div class="pwdwrap">
+                <input type="password" name="password" placeholder="至少 8 位" autocomplete={isRegister ? 'new-password' : 'current-password'} />
+                <button class="pwdwrap__eye" type="button" data-eye aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5"/></svg></button>
+              </div>
             </label>
 
             {
               isRegister && (
                 <label class="field only-s1">
                   <span class="field__label">确认密码</span>
-                  <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
+                  <div class="pwdwrap">
+                    <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
+                    <button class="pwdwrap__eye" type="button" data-eye aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5"/></svg></button>
+                  </div>
                 </label>
               )
             }
 
             {
               isRegister && (
-                <div class="field field--captcha only-s1">
+                <div class="field field--captcha only-s2">
                   <span class="field__label">人机验证 · 雨幕</span>
                   <canvas class="captcha__canvas" data-captcha-canvas width="300" height="110"></canvas>
                   <div class="captcha__row">
@@ -71,7 +77,7 @@ const isRegister = mode === 'register';
 
             {
               isRegister && (
-                <div class="only-s2 step2">
+                <div class="only-s3 step2">
                   <p class="step2__notice">
                     没在收件箱看到？先看看<strong>垃圾箱</strong>。如果验证码邮件被放进了垃圾箱，请把发件人
                     <span class="step2__addr">info@inukasastudio.com</span>
@@ -118,9 +124,17 @@ const isRegister = mode === 'register';
             <p class="form__msg" data-form-msg hidden></p>
 
             {isRegister && (
-              <button class="btn only-s1" type="button" data-send-code>发送验证码</button>
+              <button class="btn only-s1" type="button" data-next>下一步</button>
             )}
-            <button class:list={['btn', isRegister && 'only-s2']} type="submit">
+            {isRegister && (
+              <button class="btn only-s2" type="button" data-send-code>获取验证码</button>
+            )}
+            {isRegister && (
+              <p class="aback only-s2">
+                <button class="link-quiet" type="button" data-back2>返回上一步</button>
+              </p>
+            )}
+            <button class:list={['btn', isRegister && 'only-s3']} type="submit">
               {isRegister ? '创建账号' : '登录'}
             </button>
           </form>
@@ -308,6 +322,7 @@ const isRegister = mode === 'register';
   }
   .captcha__canvas {
     display: block;
+    margin-inline: auto;
     max-width: 100%;
     border-radius: 10px;
     border: 1px solid rgba(28, 27, 21, 0.14);
@@ -323,14 +338,65 @@ const isRegister = mode === 'register';
   }
 
   /* 注册两步：同页切换，data-step 决定显示哪一步（登录页无此属性，不受影响） */
-  .form[data-step='1'] .only-s2 {
+  .form[data-step='1'] .only-s2,
+  .form[data-step='1'] .only-s3 {
     display: none;
   }
-  .form[data-step='2'] .only-s1 {
+  .form[data-step='2'] .only-s1,
+  .form[data-step='2'] .only-s3 {
     display: none;
   }
-  .form[data-step='2'] .only-s2 {
+  .form[data-step='3'] .only-s1,
+  .form[data-step='3'] .only-s2 {
+    display: none;
+  }
+  .form[data-step='2'] .only-s2,
+  .form[data-step='3'] .only-s3 {
     animation: step-in 450ms var(--ease);
+  }
+  /* 密码小眼睛 */
+  .pwdwrap {
+    position: relative;
+  }
+  .pwdwrap input {
+    padding-right: 46px;
+  }
+  .pwdwrap__eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: none;
+    color: var(--ink-4);
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .pwdwrap__eye svg {
+    width: 20px;
+    height: 20px;
+  }
+  .pwdwrap__eye .slash {
+    display: none;
+  }
+  .pwdwrap__eye.is-on .slash {
+    display: block;
+  }
+  .aback {
+    margin: 2px 0 0;
+    font-size: 12px;
+  }
+  .aback .link-quiet {
+    background: none;
+    border: none;
+    border-bottom: 1px solid transparent;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
   }
   @keyframes step-in {
     from {
@@ -343,7 +409,8 @@ const isRegister = mode === 'register';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .form[data-step='2'] .only-s2 {
+    .form[data-step='2'] .only-s2,
+    .form[data-step='3'] .only-s3 {
       animation: none;
     }
   }
@@ -551,6 +618,7 @@ const isRegister = mode === 'register';
   const capState = document.querySelector<HTMLElement>('[data-captcha-state]');
   let capId = '';
   let capCtl: { destroy: () => void } | null = null;
+  let capIssuedAt = 0;
 
   const loadCaptchaLib = () =>
     new Promise<void>((resolve, reject) => {
@@ -571,6 +639,7 @@ const isRegister = mode === 'register';
     if (capCtl) capCtl.destroy();
     capCtl = (window as any).mountRainCaptcha(capCanvas, p);
     capId = String(p.id);
+    capIssuedAt = Date.now();
     if (capInput) capInput.value = '';
     if (capState) capState.textContent = '看动画：先出现的数与后出现的数，相加填进来';
   };
@@ -627,15 +696,23 @@ const isRegister = mode === 'register';
   const goStep = (n: number, email = '') => {
     if (form) form.dataset.step = String(n);
     if (head1 && eyebrow && titleEl && ledeEl) {
-      if (n === 2) {
+      if (n === 3) {
         eyebrow.textContent = 'Verify Email';
         titleEl.textContent = '查收邮件';
         ledeEl.textContent = `验证码已发送至 ${email}，10 分钟内有效。`;
+      } else if (n === 2) {
+        eyebrow.textContent = 'Create Account';
+        titleEl.textContent = '人机验证';
+        ledeEl.textContent = '雨幕里先后藏着两组数字，算出它们的和。';
       } else {
         eyebrow.textContent = head1.e;
         titleEl.textContent = head1.t;
         ledeEl.textContent = head1.l;
       }
+    }
+    // 在第一步停留太久题会过期：进第二步前超过 120 秒就重出
+    if (n === 2 && capCanvas && Date.now() - capIssuedAt > 120_000) {
+      newChallenge().catch(() => {});
     }
   };
 
@@ -676,7 +753,7 @@ const isRegister = mode === 'register';
           if (capInput) capInput.disabled = false;
           if (capReroll) capReroll.disabled = false;
           if (capState) capState.textContent = '正在出题…';
-          if (isResend) goStep(1);
+          if (isResend) goStep(2);
           newChallenge().catch(() => {});
         }
         return false;
@@ -692,7 +769,7 @@ const isRegister = mode === 'register';
       if (isResend) {
         show('新的验证码已发出', 'ok', hint);
       } else {
-        goStep(2, email);
+        goStep(3, email);
         const codeInput = form?.elements.namedItem('code') as HTMLInputElement | null;
         codeInput?.focus();
       }
@@ -720,10 +797,66 @@ const isRegister = mode === 'register';
     goStep(1);
   });
 
+  // 第一步校验：都过了才进第二步（服务端在注册时仍会全量复验）
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-next]');
+  const back2Btn = document.querySelector<HTMLButtonElement>('[data-back2]');
+  const validateStep1 = (): boolean => {
+    const email =
+      (form?.elements.namedItem('email') as HTMLInputElement | null)?.value?.trim() ?? '';
+    const pwd = (form?.elements.namedItem('password') as HTMLInputElement | null)?.value ?? '';
+    const confirm =
+      (form?.elements.namedItem('confirm') as HTMLInputElement | null)?.value ?? '';
+    const agree = (form?.elements.namedItem('remember') as HTMLInputElement | null)?.checked;
+    if (!email) {
+      show('先填邮箱');
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      show('邮箱格式不对');
+      return false;
+    }
+    if (pwd.length < 8) {
+      show('密码至少 8 位');
+      return false;
+    }
+    if (pwd !== confirm) {
+      show('两次密码不一致');
+      return false;
+    }
+    if (!agree) {
+      show('需要先同意服务条款与隐私政策');
+      return false;
+    }
+    if (msg) msg.hidden = true;
+    return true;
+  };
+  nextBtn?.addEventListener('click', () => {
+    if (validateStep1()) goStep(2);
+  });
+  back2Btn?.addEventListener('click', () => {
+    goStep(1);
+  });
+
+  // 密码小眼睛：明文/密文切换（登录模式同样受益）
+  document.querySelectorAll<HTMLButtonElement>('[data-eye]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = btn.closest('.pwdwrap')?.querySelector('input');
+      if (!input) return;
+      const showPw = input.type === 'password';
+      input.type = showPw ? 'text' : 'password';
+      btn.classList.toggle('is-on', showPw);
+      btn.setAttribute('aria-label', showPw ? '隐藏密码' : '显示密码');
+    });
+  });
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    // 还在第一步时提交 = 去发验证码，别直接冲注册
+    // 未到第三步时提交 = 先推进当前步骤，别直接冲注册
     if (form?.dataset.step === '1') {
+      nextBtn?.click();
+      return;
+    }
+    if (form?.dataset.step === '2') {
       codeBtn?.click();
       return;
     }

@@ -231,15 +231,21 @@ const boards: Board[] = source;
 
         <label class="afield m-s1">
           <span>密码</span>
-          <input type="password" name="password" placeholder="至少 8 位" autocomplete="current-password" />
+          <div class="apwd">
+            <input type="password" name="password" placeholder="至少 8 位" autocomplete="current-password" />
+            <button class="apwd__eye" type="button" data-eye aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5"/></svg></button>
+          </div>
         </label>
 
         <label class="afield m-s1" data-only="register" hidden>
           <span>确认密码</span>
-          <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
+          <div class="apwd">
+            <input type="password" name="confirm" placeholder="再输入一次" autocomplete="new-password" />
+            <button class="apwd__eye" type="button" data-eye aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5"/></svg></button>
+          </div>
         </label>
 
-        <div class="afield acap m-s1" data-only="register" hidden>
+        <div class="afield acap m-s2" data-only="register" hidden>
           <span>人机验证 · 雨幕</span>
           <canvas class="acap__canvas" id="authCapCanvas" width="300" height="110"></canvas>
           <div class="acap__row">
@@ -249,7 +255,7 @@ const boards: Board[] = source;
           <p class="acap__state" id="authCapState">正在出题…</p>
         </div>
 
-        <div class="astep2 m-s2" data-only="register" hidden>
+        <div class="astep2 m-s3" data-only="register" hidden>
           <p class="astep2__sent">验证码已发送至 <span id="authCodeEmail"></span>，10 分钟内有效。</p>
           <p class="astep2__notice">
             没在收件箱看到？先看看<strong>垃圾箱</strong>。如果验证码邮件被放进了垃圾箱，请把发件人
@@ -289,7 +295,13 @@ const boards: Board[] = source;
 
         <p class="auth__err" hidden></p>
 
-        <button class="abtn m-s1" type="button" id="authSendPrimary" data-only="register" hidden>发送验证码</button>
+        <button class="abtn m-s1" type="button" id="authNext" data-only="register" hidden>下一步</button>
+
+        <button class="abtn m-s2" type="button" id="authSendPrimary" data-only="register" hidden>获取验证码</button>
+
+        <p class="aback m-s2" data-only="register" hidden>
+          <button class="alink" type="button" id="authBackStep2">返回上一步</button>
+        </p>
 
         <button class="abtn" type="submit" id="authSubmit">登录</button>
       </form>
@@ -1297,14 +1309,66 @@ const boards: Board[] = source;
     cursor: default;
   }
 
-  /* 注册两步（弹层内）：data-mode=register 时按 data-step 切换 */
+  /* 注册三步（弹层内）：data-mode=register 时按 data-step 切换 */
   .auth__form[data-mode='register'][data-step='1'] .m-s2,
+  .auth__form[data-mode='register'][data-step='1'] .m-s3,
   .auth__form[data-mode='register'][data-step='1'] #authSubmit {
     display: none;
   }
   .auth__form[data-mode='register'][data-step='2'] .m-s1,
+  .auth__form[data-mode='register'][data-step='2'] .m-s3,
+  .auth__form[data-mode='register'][data-step='2'] #authSubmit,
   .auth__form[data-mode='register'][data-step='2'] .auth__row {
     display: none;
+  }
+  .auth__form[data-mode='register'][data-step='3'] .m-s1,
+  .auth__form[data-mode='register'][data-step='3'] .m-s2,
+  .auth__form[data-mode='register'][data-step='3'] .auth__row {
+    display: none;
+  }
+  /* 密码小眼睛 */
+  .apwd {
+    position: relative;
+  }
+  .apwd input {
+    padding-right: 46px;
+  }
+  .apwd__eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: none;
+    color: var(--ink-4);
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .apwd__eye svg {
+    width: 20px;
+    height: 20px;
+  }
+  .apwd__eye .slash {
+    display: none;
+  }
+  .apwd__eye.is-on .slash {
+    display: block;
+  }
+  .aback {
+    margin: 2px 0 0;
+    font-size: 12px;
+  }
+  .auth__form button.alink {
+    background: none;
+    border: none;
+    border-bottom: 1px solid transparent;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
   }
   .auth__form .hp {
     position: absolute;
@@ -1317,6 +1381,7 @@ const boards: Board[] = source;
   }
   .acap__canvas {
     display: block;
+    margin-inline: auto;
     max-width: 100%;
     border-radius: 10px;
     border: 1px solid rgba(28, 27, 21, 0.14);
@@ -1947,6 +2012,7 @@ const boards: Board[] = source;
   let capEmail = '';
   let capReady: Promise<void> = Promise.resolve();
   let capStarted = false;
+  let capIssuedAt = 0;
 
   const loadCapLib = () =>
     new Promise<void>((resolve, reject) => {
@@ -1967,6 +2033,7 @@ const boards: Board[] = source;
     if (capCtl) capCtl.destroy();
     capCtl = (window as any).mountRainCaptcha(capCanvas, p);
     capId = String(p.id);
+    capIssuedAt = Date.now();
     if (capInput) capInput.value = '';
     if (capState) capState.textContent = '看动画：先出现的数与后出现的数，相加填进来';
   };
@@ -2015,8 +2082,18 @@ const boards: Board[] = source;
     if (authForm) authForm.dataset.step = String(n);
     if (authTitle)
       authTitle.textContent =
-        n === 2 ? '查收邮件' : authMode === 'register' ? '加入旅途' : '欢迎回来';
-    if (n === 2 && codeEmailEl) codeEmailEl.textContent = email;
+        n === 3
+          ? '查收邮件'
+          : n === 2
+            ? '人机验证'
+            : authMode === 'register'
+              ? '加入旅途'
+              : '欢迎回来';
+    if (n === 3 && codeEmailEl) codeEmailEl.textContent = email;
+    // 在第一步停留太久的话，题会过期：进第二步前超过 120 秒就重出
+    if (n === 2 && capStarted && Date.now() - capIssuedAt > 120_000) {
+      newCapChallenge().catch(() => {});
+    }
   };
 
   const doAuthSend = async (isResend: boolean): Promise<boolean> => {
@@ -2055,7 +2132,7 @@ const boards: Board[] = source;
           capEmail = '';
           if (capInput) capInput.disabled = false;
           if (capReroll) capReroll.disabled = false;
-          if (isResend) goAuthStep(1);
+          if (isResend) goAuthStep(2);
           newCapChallenge().catch(() => {});
         }
         return false;
@@ -2071,7 +2148,7 @@ const boards: Board[] = source;
       if (isResend) {
         showMsg('新的验证码已发出', true);
       } else {
-        goAuthStep(2, email);
+        goAuthStep(3, email);
         authForm?.querySelector<HTMLInputElement>('input[name="code"]')?.focus();
       }
       return true;
@@ -2098,12 +2175,54 @@ const boards: Board[] = source;
     goAuthStep(1);
   });
 
+  // 第一步校验：邮箱格式 / 密码长度 / 两次一致 / 条款——都过了才进第二步
+  const nextBtn = document.getElementById('authNext') as HTMLButtonElement | null;
+  const backStep2Btn = document.getElementById('authBackStep2') as HTMLButtonElement | null;
+  const validateStep1 = (): boolean => {
+    const email = (
+      authForm?.querySelector<HTMLInputElement>('input[name="email"]')?.value || ''
+    ).trim();
+    const pwd = authForm?.querySelector<HTMLInputElement>('input[name="password"]')?.value || '';
+    const confirm =
+      authForm?.querySelector<HTMLInputElement>('input[name="confirm"]')?.value || '';
+    const agree = authForm?.querySelector<HTMLInputElement>('input[name="remember"]')?.checked;
+    if (!email) return (showMsg('先填邮箱'), false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (showMsg('邮箱格式不对'), false);
+    if (pwd.length < 8) return (showMsg('密码至少 8 位'), false);
+    if (pwd !== confirm) return (showMsg('两次密码不一致'), false);
+    if (!agree) return (showMsg('需要先同意服务条款与隐私政策'), false);
+    if (authErr) authErr.hidden = true;
+    return true;
+  };
+  nextBtn?.addEventListener('click', () => {
+    if (validateStep1()) goAuthStep(2);
+  });
+  backStep2Btn?.addEventListener('click', () => {
+    goAuthStep(1);
+  });
+
+  // 密码小眼睛：明文/密文切换
+  document.querySelectorAll<HTMLButtonElement>('[data-eye]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = btn.closest('.apwd')?.querySelector('input');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.classList.toggle('is-on', show);
+      btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    });
+  });
+
   authForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = authForm!;
     const isReg = authMode === 'register';
-    // 注册还在第一步时提交 = 先发验证码，别直接冲注册
+    // 注册未到第三步时提交 = 先推进当前步骤，别直接冲注册
     if (isReg && form.dataset.step === '1') {
+      nextBtn?.click();
+      return;
+    }
+    if (isReg && form.dataset.step === '2') {
       sendPrimary?.click();
       return;
     }
