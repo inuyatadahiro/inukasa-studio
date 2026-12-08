@@ -539,11 +539,12 @@ import { shelfBooks } from '../data/books.ts';
 <script>
   /* ---------- 书架抽屉 ---------- */
   const drawer = document.getElementById('shelfDrawer');
-  const openers = document.querySelectorAll<HTMLElement>('[data-open]');
+  const openers = document.querySelectorAll<HTMLElement>('[data-open="drawer"]');
   const closers = document.querySelectorAll<HTMLElement>('[data-close]');
   let lastFocus: HTMLElement | null = null;
 
   const openDrawer = (el: HTMLElement) => {
+    (window as any).inukasaCloseVinyl?.();
     lastFocus = el;
     drawer?.classList.add('is-open');
     (window as any).inukasaAtmo?.(false);
@@ -594,6 +595,7 @@ import { shelfBooks } from '../data/books.ts';
     lastFocus?.focus();
   };
 
+  (window as any).inukasaCloseShelf = closeDrawer;
   openers.forEach((b) => b.addEventListener('click', () => openDrawer(b)));
   closers.forEach((b) => b.addEventListener('click', closeDrawer));
   document.addEventListener('keydown', (e) => {

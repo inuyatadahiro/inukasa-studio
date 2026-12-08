@@ -400,7 +400,11 @@
 
   .vdrawer__panel {
     position: absolute; inset: 0;
-    background: var(--paper);
+    background: linear-gradient(158deg, rgba(255,255,255,.86) 0%, rgba(252,249,242,.7) 52%, rgba(255,255,255,.82) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(1.7);
+    backdrop-filter: blur(30px) saturate(1.7);
+    border: 1px solid rgba(255,255,255,.82);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 40px 80px -50px rgba(28,27,21,.6);
     transform: translateY(100%);
     transition: transform .42s cubic-bezier(.22,1,.36,1);
     overflow-y: auto;
@@ -454,7 +458,7 @@
       img: '/covers/mukae-thumb.jpg',
       art: '/covers/mukae-disc.jpg',
       big: '/covers/mukae.jpg',
-      audio: '/audio/mukae-kaguyahime.mp3',
+      audio: 'https://media.inukasastudio.com/audio/mukae-kaguyahime.mp3',
       author: '犬弥',
       style: '纯音乐 · 器乐小品',
       madeAt: '2026 年 11 月',
@@ -474,7 +478,7 @@
       img: '/covers/hachamecha-thumb.jpg',
       art: '/covers/hachamecha-disc.jpg',
       big: '/covers/hachamecha.jpg',
-      audio: '/audio/hachamecha-douchuu-ondo.mp3',
+      audio: 'https://media.inukasastudio.com/audio/hachamecha-douchuu-ondo.mp3',
       author: '犬弥',
       style: '日式传统「音头」结构。忠孝一行人解决北之国的事件后，回到东之国的祭典曲目。',
       madeAt: '2026 年 11 月 15 日',
@@ -887,6 +891,7 @@
 
   const vd = document.getElementById('vdrawer');
   const openVd = () => {
+    (window as any).inukasaCloseShelf?.();
     vd?.classList.add('is-open');
     vd?.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -899,6 +904,7 @@
     (window as any).inukasaAtmo?.(true);
     (document.getElementById('audio') as HTMLAudioElement | null)?.pause();
   };
+  (window as any).inukasaCloseVinyl = closeVd;
   document.querySelectorAll('[data-vd-close]').forEach((el) => el.addEventListener('click', closeVd));
   document.querySelectorAll('[data-open="vinyl"]').forEach((b) => {
     b.addEventListener('click', () => { b.setAttribute('aria-expanded','true'); openVd(); });
