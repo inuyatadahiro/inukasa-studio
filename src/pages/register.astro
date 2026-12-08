@@ -79,15 +79,19 @@ const isRegister = mode === 'register';
               isRegister && (
                 <div class="only-s3 step2">
                   <p class="step2__notice">
-                    没在收件箱看到？先看看<strong>垃圾箱</strong>。如果验证码邮件被放进了垃圾箱，请把发件人
-                    <span class="step2__addr">info@inukasastudio.com</span>
-                    标记为信任或加入白名单，之后的信息邮件就能及时送达。
+                    没有收到邮件？请检查您的<strong>垃圾箱</strong>，如果我们的注册邮件被错误的分类为垃圾邮件，请将其标记为信任或加入白名单，以便及时接收来自我们（犬笠工作室™）的消息。
                   </p>
                   <div class="field field--code">
                     <span class="field__label">邮箱验证码</span>
-                    <div class="field__code">
-                      <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
+                    <div class="acode6">
+                      <input class="acode6__box" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="验证码第 1 位" />
+                      <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 2 位" />
+                      <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 3 位" />
+                      <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 4 位" />
+                      <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 5 位" />
+                      <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 6 位" />
                     </div>
+                    <input type="hidden" name="code" />
                     <p class="field__hint" data-code-hint hidden></p>
                   </div>
                   <div class="step2__row">
@@ -442,13 +446,21 @@ const isRegister = mode === 'register';
     cursor: default;
     border-color: transparent;
   }
-  .field--code input {
-    text-align: center;
-    letter-spacing: 0.35em;
-    font-size: 15px;
+  /* 六格验证码 */
+  .acode6 {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
   }
-  .field--code .field__code input {
-    flex: 1 1 auto;
+  .field .acode6__box {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 52px;
+    height: 56px;
+    padding: 0;
+    text-align: center;
+    font-size: 21px;
+    caret-color: var(--accent);
   }
   .btn--ghost {
     flex: 0 0 auto;
@@ -661,6 +673,37 @@ const isRegister = mode === 'register';
     });
   }
 
+  // 六格验证码：逐格输入、退格回退、粘贴/自动填充整段分发；拼值同步进隐藏 code 字段
+  const codeBoxes = Array.from(document.querySelectorAll<HTMLInputElement>('.acode6__box'));
+  const codeHidden = document.querySelector<HTMLInputElement>('input[name="code"]');
+  const syncCode = () => {
+    if (codeHidden) codeHidden.value = codeBoxes.map((b) => b.value).join('');
+  };
+  codeBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      const digits = box.value.replace(/\D/g, '');
+      if (digits.length > 1) {
+        digits.split('').forEach((d, k) => {
+          const target = codeBoxes[i + k];
+          if (target) target.value = d;
+        });
+        codeBoxes[Math.min(i + digits.length, codeBoxes.length - 1)]?.focus();
+      } else {
+        box.value = digits;
+        if (digits && i < codeBoxes.length - 1) codeBoxes[i + 1].focus();
+      }
+      syncCode();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        e.preventDefault();
+        codeBoxes[i - 1].value = '';
+        codeBoxes[i - 1].focus();
+        syncCode();
+      }
+    });
+  });
+
   // 两步流转：第一步（邮箱/密码/人机验证）→ 发送验证码 → 第二步（填码）→ 创建账号。
   // 同页切换，状态只在内存里；后端契约不变。
   const resendBtn = document.querySelector<HTMLButtonElement>('[data-resend]');
@@ -770,8 +813,7 @@ const isRegister = mode === 'register';
         show('新的验证码已发出', 'ok', hint);
       } else {
         goStep(3, email);
-        const codeInput = form?.elements.namedItem('code') as HTMLInputElement | null;
-        codeInput?.focus();
+        codeBoxes[0]?.focus();
       }
       return true;
     } catch {

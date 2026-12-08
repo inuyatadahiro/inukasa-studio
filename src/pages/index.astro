@@ -258,14 +258,20 @@ const boards: Board[] = source;
         <div class="astep2 m-s3" data-only="register" hidden>
           <p class="astep2__sent">验证码已发送至 <span id="authCodeEmail"></span>，10 分钟内有效。</p>
           <p class="astep2__notice">
-            没在收件箱看到？先看看<strong>垃圾箱</strong>。如果验证码邮件被放进了垃圾箱，请把发件人
-            <span class="astep2__addr">info@inukasastudio.com</span>
-            标记为信任或加入白名单，之后的信息邮件就能及时送达。
+            没有收到邮件？请检查您的<strong>垃圾箱</strong>，如果我们的注册邮件被错误的分类为垃圾邮件，请将其标记为信任或加入白名单，以便及时接收来自我们（犬笠工作室™）的消息。
           </p>
-          <label class="afield">
+          <div class="afield">
             <span>邮箱验证码</span>
-            <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
-          </label>
+            <div class="acode6">
+              <input class="acode6__box" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="验证码第 1 位" />
+              <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 2 位" />
+              <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 3 位" />
+              <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 4 位" />
+              <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 5 位" />
+              <input class="acode6__box" type="text" inputmode="numeric" aria-label="验证码第 6 位" />
+            </div>
+            <input type="hidden" name="code" />
+          </div>
           <div class="astep2__row">
             <button class="alink" type="button" id="authResend">重新发送</button>
             <button class="alink" type="button" id="authBack">返回修改邮箱</button>
@@ -1469,10 +1475,25 @@ const boards: Board[] = source;
     cursor: default;
     border-color: transparent;
   }
-  .astep2 .afield input {
+  /* 六格验证码 */
+  .acode6 {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .afield .acode6__box {
+    flex: 1 1 0;
+    max-width: 52px;
+    height: 56px;
+    padding: 0;
     text-align: center;
-    letter-spacing: 0.35em;
-    font-size: 15px;
+    font-size: 21px;
+    caret-color: var(--accent);
+  }
+  .acode6__box:focus {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(168, 57, 42, 0.45);
+    box-shadow: 0 0 0 3px rgba(168, 57, 42, 0.1);
   }
   .alink--doc {
     color: #a8392a;
@@ -2055,6 +2076,37 @@ const boards: Board[] = source;
     });
   });
 
+  // 六格验证码：逐格输入、退格回退、粘贴/自动填充整段分发；拼值同步进隐藏 code 字段
+  const codeBoxes = Array.from(document.querySelectorAll<HTMLInputElement>('.acode6__box'));
+  const codeHidden = document.querySelector<HTMLInputElement>('input[name="code"]');
+  const syncCode = () => {
+    if (codeHidden) codeHidden.value = codeBoxes.map((b) => b.value).join('');
+  };
+  codeBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      const digits = box.value.replace(/\D/g, '');
+      if (digits.length > 1) {
+        digits.split('').forEach((d, k) => {
+          const target = codeBoxes[i + k];
+          if (target) target.value = d;
+        });
+        codeBoxes[Math.min(i + digits.length, codeBoxes.length - 1)]?.focus();
+      } else {
+        box.value = digits;
+        if (digits && i < codeBoxes.length - 1) codeBoxes[i + 1].focus();
+      }
+      syncCode();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        e.preventDefault();
+        codeBoxes[i - 1].value = '';
+        codeBoxes[i - 1].focus();
+        syncCode();
+      }
+    });
+  });
+
   const sendPrimary = document.getElementById('authSendPrimary') as HTMLButtonElement | null;
   const resendBtn = document.getElementById('authResend') as HTMLButtonElement | null;
   const backBtn = document.getElementById('authBack') as HTMLButtonElement | null;
@@ -2148,7 +2200,7 @@ const boards: Board[] = source;
         showMsg('新的验证码已发出', true);
       } else {
         goAuthStep(3, email);
-        authForm?.querySelector<HTMLInputElement>('input[name="code"]')?.focus();
+        codeBoxes[0]?.focus();
       }
       return true;
     } catch {
