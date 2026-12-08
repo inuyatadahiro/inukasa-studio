@@ -105,6 +105,9 @@ export default async function handler(req: Request): Promise<Response> {
   if (password.length < 8) return bad('密码至少 8 位');
 
   try {
+    // 人机验证标记：发码时通过了雨幕验证码才有（10 分钟），没有就先回去过验证
+    if (!(await kv('GET', `cappass:${to}`))) return bad('请先完成人机验证');
+
     const stored = await kv('GET', `code:${to}`);
     if (!stored) return bad('验证码过期了，重新发一次');
 
@@ -141,6 +144,7 @@ export default async function handler(req: Request): Promise<Response> {
     await kv('SET', `token:${token}`, to, 'EX', '2592000'); // 30 天
     await kv('DEL', `code:${to}`);
     await kv('DEL', `tries:${to}`);
+    await kv('DEL', `cappass:${to}`);
 
     return json({ ok: true, token, uid });
   } catch (e) {

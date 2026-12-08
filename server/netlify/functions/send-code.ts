@@ -3,6 +3,7 @@
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 import { codeMailHtml } from '../../mail-template';
+import { verifyChallenge, upstashStore } from '../../captcha-core';
 
 export const config = { path: '/api/send-code' };
 
@@ -91,9 +92,11 @@ export default async function handler(req: Request): Promise<Response> {
   if (await ipRateLimited(req, 'send-code', 10, 3600))
     return bad('请求太频繁了，稍后再试', 429);
 
-  const { email, hp } = (await req.json().catch(() => ({}))) as {
+  const { email, hp, captchaId, captchaAnswer } = (await req.json().catch(() => ({}))) as {
     email?: string;
     hp?: string;
+    captchaId?: string;
+    captchaAnswer?: string;
   };
   // 蜜罐：真人看不见这个字段，填了就是机器人（不点破，装作普通失败）
   if (typeof hp === 'string' && hp.length > 0) return bad('发送失败，稍后再试');
@@ -107,10 +110,23 @@ export default async function handler(req: Request): Promise<Response> {
     // 同一邮箱 60 秒内只发一次
     if (await kv('GET', `lock:${to}`)) return bad('刚刚发过了，稍等一分钟', 429);
 
+    // 雨幕验证码：答对才发码。通过后给该邮箱记 10 分钟标记，注册时核验——全程只解一次
+    const cap = await verifyChallenge(
+      upstashStore(kv),
+      String(captchaId ?? ''),
+      String(captchaAnswer ?? ''),
+    );
+    if (!cap.ok)
+      return json(
+        { ok: false, error: '人机验证没通过，看清两组数字再试一次', captchaRetry: true },
+        400,
+      );
+
     const code = String(randomInt(100000, 1000000));
     await kv('SET', `code:${to}`, code, 'EX', '600');
     await kv('SET', `lock:${to}`, '1', 'EX', '60');
     await kv('DEL', `tries:${to}`);
+    await kv('SET', `cappass:${to}`, '1', 'EX', '600');
 
     await mailer().sendMail({
       from: `"犬笠工作室" <${process.env.SMTP_USER}>`,

@@ -57,6 +57,20 @@ const isRegister = mode === 'register';
 
             {
               isRegister && (
+                <div class="field field--captcha">
+                  <span class="field__label">人机验证 · 雨幕</span>
+                  <canvas class="captcha__canvas" data-captcha-canvas width="300" height="110"></canvas>
+                  <div class="captcha__row">
+                    <input type="text" name="captcha" inputmode="numeric" placeholder="两组数字之和" autocomplete="off" data-captcha-input />
+                    <button class="btn btn--ghost" type="button" data-captcha-reroll>换一题</button>
+                  </div>
+                  <p class="field__hint" data-captcha-state>正在出题…</p>
+                </div>
+              )
+            }
+
+            {
+              isRegister && (
                 <div class="field field--code">
                   <span class="field__label">邮箱验证码</span>
                   <div class="field__code">
@@ -279,6 +293,21 @@ const isRegister = mode === 'register';
     gap: 8px;
     align-items: center;
   }
+  .captcha__canvas {
+    display: block;
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(28, 27, 21, 0.14);
+  }
+  .captcha__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .captcha__row input {
+    flex: 1 1 auto;
+  }
   .field--code .field__code input {
     flex: 1 1 auto;
   }
@@ -442,6 +471,55 @@ const isRegister = mode === 'register';
     el.dataset.tone = tone;
   };
 
+  // 雨幕验证码（自研）：动画里先后出现两组「数 + 0」，填两组之和。
+  // 发码时服务端校验，通过后给该邮箱记 10 分钟标记，注册时核验——全程只解一次。
+  const capCanvas = document.querySelector<HTMLCanvasElement>('[data-captcha-canvas]');
+  const capInput = document.querySelector<HTMLInputElement>('[data-captcha-input]');
+  const capReroll = document.querySelector<HTMLButtonElement>('[data-captcha-reroll]');
+  const capState = document.querySelector<HTMLElement>('[data-captcha-state]');
+  let capId = '';
+  let capCtl: { destroy: () => void } | null = null;
+
+  const loadCaptchaLib = () =>
+    new Promise<void>((resolve, reject) => {
+      if ((window as any).mountRainCaptcha) return resolve();
+      const s = document.createElement('script');
+      s.src = '/captcha-client.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('captcha lib failed'));
+      document.head.appendChild(s);
+    });
+
+  const newChallenge = async () => {
+    if (!capCanvas) return;
+    if (capState) capState.textContent = '正在出题…';
+    const r = await fetch(api('/api/captcha'));
+    const p = await r.json();
+    if (!p || !p.id) throw new Error('captcha payload');
+    if (capCtl) capCtl.destroy();
+    capCtl = (window as any).mountRainCaptcha(capCanvas, p);
+    capId = String(p.id);
+    if (capInput) capInput.value = '';
+    if (capState) capState.textContent = '看动画：先出现的数与后出现的数，相加填进来';
+  };
+
+  let capReady: Promise<void> = Promise.resolve();
+  if (capCanvas) {
+    capReady = (async () => {
+      try {
+        await loadCaptchaLib();
+        await newChallenge();
+      } catch {
+        if (capState) capState.textContent = '出题失败，点「换一题」重试';
+      }
+    })();
+    capReroll?.addEventListener('click', () => {
+      newChallenge().catch(() => {
+        if (capState) capState.textContent = '出题失败，再点一次';
+      });
+    });
+  }
+
   if (codeBtn) {
     let left = 0;
     let timer = 0;
@@ -462,17 +540,31 @@ const isRegister = mode === 'register';
         show('先填邮箱');
         return;
       }
+      if (capCanvas) {
+        await capReady;
+        if (!capId || !(capInput?.value.trim())) {
+          show('先完成人机验证：看动画，填两组数字之和', 'error', hint);
+          capInput?.focus();
+          return;
+        }
+      }
       codeBtn.disabled = true;
       codeBtn.textContent = '发送中…';
       try {
         const r = await fetch(api('/api/send-code'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email, hp: hpValue() }),
+          body: JSON.stringify({
+            email,
+            hp: hpValue(),
+            captchaId: capId,
+            captchaAnswer: capInput?.value.trim() ?? '',
+          }),
         });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) {
           show(d.error ?? '发送失败，稍后再试');
+          if (d.captchaRetry) newChallenge().catch(() => {});
           codeBtn.disabled = false;
           codeBtn.textContent = '发送验证码';
           return;
@@ -480,6 +572,9 @@ const isRegister = mode === 'register';
         left = Number(d.retryAfter ?? 60);
         tick();
         timer = window.setInterval(tick, 1000);
+        if (capState) capState.textContent = '人机验证已通过';
+        if (capInput) capInput.disabled = true;
+        if (capReroll) capReroll.disabled = true;
         show('验证码已发出，看看收件箱（也翻一下垃圾箱）', 'ok', hint);
         const codeInput = form?.elements.namedItem('code') as HTMLInputElement | null;
         codeInput?.focus();
