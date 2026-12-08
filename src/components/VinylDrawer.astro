@@ -18,6 +18,20 @@
     <div class="shelf__row" id="row"></div>
     <div class="shelf__board"></div>
   </div>
+
+  <div class="vdrawer__list">
+    <div class="vditem">
+      <span class="vditem__no">01</span>
+      <div class="vditem__main">
+        <p class="vditem__line">
+          <span class="vditem__title">第一季专辑 · 春与雪的交融</span>
+          <span class="vditem__st">已收录</span>
+          <span class="vditem__words">02 首</span>
+        </p>
+        <p class="vditem__tags">OP / IN / story / music</p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="stage" id="stage">
@@ -101,7 +115,16 @@ html, body {
       radial-gradient(48% 38% at 84% 88%, rgba(226,214,190,.6), transparent 72%),
       var(--paper);
   }
-.wrap { position: relative; z-index: 1; padding: 28px 18px 200px; max-width: 1000px; margin: 0 auto; }
+.vdrawer__list { padding: 20px 26px 26px; }
+  .vditem { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; }
+  .vditem__no { font-family: Georgia, serif; font-size: 11px; color: var(--accent); letter-spacing: .08em; flex: none; }
+  .vditem__main { min-width: 0; }
+  .vditem__line { display: flex; align-items: center; gap: 10px; margin: 0; }
+  .vditem__title { font-family: Georgia, "Songti SC", serif; font-size: 14px; letter-spacing: .1em; color: var(--ink); white-space: nowrap; }
+  .vditem__st { padding: 2px 7px; border-radius: 3px; font-size: 9px; letter-spacing: .06em; color: #6b6255; background: rgba(28,27,21,.07); white-space: nowrap; }
+  .vditem__words { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px; letter-spacing: .1em; color: var(--ink-3); white-space: nowrap; }
+  .vditem__tags { margin: 5px 0 0; font-size: 11px; letter-spacing: .08em; color: var(--ink-3); }
+  .wrap { position: relative; z-index: 1; padding: 28px 18px 30px; max-width: 1000px; margin: 0 auto; }
 .eyebrow { font-size: 11px; letter-spacing: .42em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
 h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px); letter-spacing: .05em; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
 .lede { margin: 0 0 40px; font-size: 13.5px; color: var(--ink-3); }
@@ -294,14 +317,14 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
 .vdrawer.is-open { opacity: 1; pointer-events: auto; }
 .vdrawer__scrim { position: absolute; inset: 0; background: rgba(24,28,22,.3); }
 .vdrawer__panel {
-    position: absolute; inset: 12px;
+    position: absolute; inset: 12px 12px 84px;
     border-radius: 22px;
     background: linear-gradient(158deg, rgba(255,255,255,.86) 0%, rgba(252,249,242,.7) 52%, rgba(255,255,255,.82) 100%);
     -webkit-backdrop-filter: blur(30px) saturate(1.7);
     backdrop-filter: blur(30px) saturate(1.7);
     border: 1px solid rgba(255,255,255,.82);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 40px 80px -50px rgba(28,27,21,.6);
-    transform: translateY(calc(100% + 24px));
+    transform: translateY(calc(100% + 96px));
     transition: transform .42s cubic-bezier(.22,1,.36,1);
     overflow-y: auto;
     overflow-x: hidden;      /* 注意：架子里的黑胶靠左探出，行内已留出内边距 */
