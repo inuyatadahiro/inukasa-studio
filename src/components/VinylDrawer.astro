@@ -886,7 +886,7 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
     if (els._lines && els._lines.length && els._el) {
       const t = audio.currentTime;
       let idx = -1;
-      els._lines.forEach((l, i) => { if (l.at !== null && t >= l.at) idx = i; });
+      els._lines.forEach((l, i) => { if (l.at === null || t >= l.at) idx = i; });
       if (idx !== els._idx) {
         els._idx = idx;
         const el = els._el;
