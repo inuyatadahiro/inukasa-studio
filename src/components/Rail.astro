@@ -1,5 +1,6 @@
 ---
 import Book3D from './Book3D.astro';
+import VinylDrawer from './VinylDrawer.astro';
 import { shelfBooks } from '../data/books.ts';
 ---
 
@@ -9,15 +10,14 @@ import { shelfBooks } from '../data/books.ts';
   </a>
 
   <nav class="rail__nav">
-    <a class="rail__item" href="#works" data-spy="works">
+    <button class="rail__item" type="button" data-open="vinyl" aria-controls="vdrawer" aria-expanded="false">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
-        <rect x="3" y="3" width="5.6" height="5.6" rx="0.7" />
-        <rect x="11.4" y="3" width="5.6" height="5.6" rx="0.7" />
-        <rect x="3" y="11.4" width="5.6" height="5.6" rx="0.7" />
-        <rect x="11.4" y="11.4" width="5.6" height="5.6" rx="0.7" />
+        <circle cx="10" cy="10" r="7.2" />
+        <circle cx="10" cy="10" r="2.1" />
+        <path d="M10 2.8v2.1" />
       </svg>
-      <span class="rail__label">作品</span>
-    </a>
+      <span class="rail__label">音乐</span>
+    </button>
 
     <button class="rail__item" type="button" data-open="drawer" aria-controls="shelfDrawer">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
@@ -58,6 +58,8 @@ import { shelfBooks } from '../data/books.ts';
     <span class="rail__dot" aria-hidden="true"></span>
   </div>
 </aside>
+
+<VinylDrawer />
 
 <!-- 书架抽屉 -->
 <div class="drawer" id="shelfDrawer" aria-hidden="true">
