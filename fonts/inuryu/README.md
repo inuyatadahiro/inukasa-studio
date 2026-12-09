@@ -20,3 +20,4 @@ base64 -d InuryuScript-Regular.ttf.base64 > InuryuScript-Regular.ttf
 - v1.1 Muse 移植 S 双点为 `:` 收尾符
 - v1.2 并入 Claude 补画的 y、z（58 字形）
 - v1.3 inuya 翻新全套（T 等字形重画），Muse 补回 `:` 双点尾
+- v1.4 定稿：Claude 重做 S 大小写（去蛇形、留干、尾部上扬收卷），其余沿用 v1.3
