@@ -310,7 +310,7 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
 .bar__time { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .tip { margin: 40px auto 0; max-width: var(--shelf-w); font-size: 12px; color: var(--ink-3); line-height: 1.9; }
 /* 点开：用 GSAP Flip 做位移，这里只定义两端状态 */
-  .open-layer { position: fixed; inset: 0; z-index: 320; pointer-events: none; }
+  .open-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 /* ── 抽屉外壳：手机整屏，桌面居中 ── */
   .vdrawer {
     position: fixed; inset: 0; z-index: 300;
@@ -630,7 +630,9 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
     const layer = document.createElement('div');
     layer.className = 'open-layer';
     layer.innerHTML = '<div class="open-layer__scrim"></div>';
-    document.body.appendChild(layer);
+    // 挂进抽屉内部（面板的兄弟节点）：同一层叠上下文里排在面板之后，
+    // 不会被玻璃面板的 backdrop-filter 层叠上下文盖住。
+    (document.getElementById('vdrawer') ?? document.body).appendChild(layer);
 
     // ── 封套：先记原位，再放到中央的放大态
     const state = hasFlip ? Flip.getState(sleeveEl) : null;
@@ -673,24 +675,22 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
     });
     layer.appendChild(disc);   // z-index 1 < 封套 2
 
-    if (hasFlip) {
-      Flip.from(state, {
-        targets: sleeve,
-        duration: 0.5,
-        ease: 'power3.out',
-        absolute: true,
-        scale: true,
-        onStart: () => layer.classList.add('is-lit'),
-      });
-      // 唱片跟着封套一起缩放到位
-      const r0 = sleeveEl.getBoundingClientRect();
+    // 用实测矩形做位移，不依赖 Flip 的状态快照：
+    // 面板带 backdrop-filter 时 fixed/absolute 的包含块会变，Flip 容易算错起点。
+    const r0measure = sleeveEl.getBoundingClientRect();
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(sleeve,
+        { left: r0measure.left + 'px', top: r0measure.top + 'px', width: r0measure.width + 'px', height: r0measure.height + 'px' },
+        { left: cx + 'px', top: cy + 'px', width: size + 'px', height: size + 'px', duration: 0.5, ease: 'power3.out',
+          onStart: () => layer.classList.add('is-lit') });
       gsap.fromTo(disc,
-        { left: (r0.left - r0.width * 0.2) + 'px', top: (r0.top + r0.height * 0.06) + 'px', width: r0.width * 0.92, height: r0.width * 0.92 },
-        { left: (cx - d0 * 0.24) + 'px', top: (cy + (size - d0) / 2) + 'px', width: d0, height: d0, duration: 0.5, ease: 'power3.out' });
+        { left: (r0measure.left - r0measure.width * 0.2) + 'px', top: (r0measure.top + r0measure.height * 0.06) + 'px',
+          width: (r0measure.width * 0.92) + 'px', height: (r0measure.width * 0.92) + 'px' },
+        { left: (cx - d0 * 0.24) + 'px', top: (cy + (size - d0) / 2) + 'px', width: d0 + 'px', height: d0 + 'px',
+          duration: 0.5, ease: 'power3.out' });
     } else {
       layer.classList.add('is-lit');
     }
-
     // ── 抽出：袋子往右、唱片往左，两个方向相反，速度感来自这个相对运动
     gsap.delayedCall(0.56, () => {
       gsap.to(sleeve, { x: size * 0.34, duration: 0.75, ease: 'power2.inOut' });
