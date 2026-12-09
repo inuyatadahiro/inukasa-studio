@@ -9,6 +9,7 @@ base64 -d InuryuScript-Regular.ttf.base64 > InuryuScript-Regular.ttf
 ## 键位
 
 - 大写键 = 大写形（对首），小写键 = 小写形（对尾，小字坐右下）
+- 数字键 `0-9` = 十个数字字形；汉字键 `十 百 千 万` = 四个位值符
 - `~` 敬语花头（长尾覆顶） / `^` 自谦花头（小挂饰） / `|` 舶来头（左侧垂挂）
 - 舶来语段以 `|` 开头，以 `:`（双点尾 ‥，取自大写 S 的双点）收尾
 - `*` ii 大写形 / `+` ii 小写形；`-` kk 大写形（促音） / `_` kk 小写形
@@ -20,4 +21,5 @@ base64 -d InuryuScript-Regular.ttf.base64 > InuryuScript-Regular.ttf
 - v1.1 Muse 移植 S 双点为 `:` 收尾符
 - v1.2 并入 Claude 补画的 y、z（58 字形）
 - v1.3 inuya 翻新全套（T 等字形重画），Muse 补回 `:` 双点尾
-- v1.4 定稿：Claude 重做 S 大小写（去蛇形、留干、尾部上扬收卷），其余沿用 v1.3
+- v1.4 定稿：Claude 重做 S 大小写（去蛇形、留干、尾部上扬收卷）
+- v1.5 并入数字系统：inuya 手绘原稿（数字设计板），Claude 重绘成字；0-9 + 十/百/千/万位值符，共 72 字形
