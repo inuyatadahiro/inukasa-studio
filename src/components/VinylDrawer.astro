@@ -731,7 +731,10 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
         onComplete: () => {
           // 同一个位置、同一个尺寸，直接叠上去再让假的淡出，看不出交接
           real.classList.add('is-on');
-          gsap.to(disc, { opacity: 0, duration: 0.22, ease: 'none', onComplete: () => {
+          gsap.to(disc, { opacity: 0, duration: 0.22, ease: 'none' });
+          // 白幕不能硬删：open-layer 的 lit 底是 .82 的米白，整层在一帧内
+          // remove() 掉就会“唰”地闪一下。整层先淡出再移除，幕落得无声无息。
+          gsap.to(layer, { opacity: 0, duration: 0.34, delay: 0.05, ease: 'power1.out', onComplete: () => {
             disc.remove(); sleeve.remove(); layer.remove();
             sleeveEl.style.visibility = '';
           }});
