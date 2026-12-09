@@ -418,6 +418,7 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
     text-shadow: 0 1px 12px rgba(0,0,0,.85);
   }
 #vdrawer .lyrics__line.is-enter { opacity: 0; transform: translateY(10px); }
+.open-layer { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 .open-layer__scrim { position: absolute; inset: 0; background: rgba(245,240,228,0); transition: background .45s ease; }
 .open-layer.is-lit .open-layer__scrim { background: rgba(245,240,228,.82); }
 .fly-sleeve {
