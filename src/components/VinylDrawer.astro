@@ -702,14 +702,24 @@ h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(26px, 6vw, 40px)
     gsap.delayedCall(1.36, () => {
       gsap.to(sleeve, { opacity: 0, y: -26, duration: 0.4, ease: 'power2.in' });
 
+      // 落点是“真唱片”的矩形，不是转盘——差这 8% 就会看到跳一下
+      // 但量取时机有讲究：deck 带入场过渡（translateY(16px) scale(.97)，.6s），
+      // 若在 is-open 刚加上时就量，拿到的是“半路”矩形，飞碟对齐它必然错位。
+      // 先临时摘掉 deck 的 transform 量真终点，再恢复——同一帧内完成，画面不跳。
+      const real = document.getElementById('disc');
+      const deckEl = real.closest('.deck');
+      const keepT = deckEl.style.transition;
+      const keepTf = deckEl.style.transform;
+      deckEl.style.transition = 'none';
+      deckEl.style.transform = 'none';
+      const pr = real.getBoundingClientRect();
+      deckEl.style.transition = keepT;
+      deckEl.style.transform = keepTf;
+
       stage.classList.add('is-open');
       bar.classList.add('is-on');
       hint.classList.remove('is-off');
       setArm(REST_ANGLE, false);
-
-      // 落点是“真唱片”的矩形，不是转盘——差这 8% 就会看到跳一下
-      const real = document.getElementById('disc');
-      const pr = real.getBoundingClientRect();
       gsap.to(disc, {
         left: pr.left,
         top: pr.top,
