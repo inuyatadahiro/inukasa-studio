@@ -2,6 +2,8 @@
 
 INUKASA STUDIO 官网，Astro 静态站点。主理人犬弥。
 
+**茶色玻璃体验页**：本站设计语言「茶色玻璃」的交互演示，按住玻璃拖过树叶、宣纸、绿雾、朱砂、墨五种底色，与中性白玻璃对比——[inuyatadahiro.github.io/tea-glass](https://inuyatadahiro.github.io/tea-glass/)
+
 ## 技术栈
 
 | 用途 | 依赖 |
