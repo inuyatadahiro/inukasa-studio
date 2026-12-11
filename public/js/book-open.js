@@ -62,20 +62,20 @@
     } catch (e) {}
 
     let embedState = null;  // 桥接嵌入状态（书架交接时由 prepare 注入）
-    const stage = document.querySelector('#stage');
-    const caption = document.querySelector('#caption');
-    const blackout = document.querySelector('#blackout');
-    const vignette = document.querySelector('#vignette');
-    const loadingPanel = document.querySelector('#loadingPanel');
-    const tipBox = document.querySelector('#tipBox');
-    const tipText = document.querySelector('#tipText');
-    const chapterPanel = document.querySelector('#chapterPanel');
-    const chapterSeasonEl = document.querySelector('#chapterSeason');
-    const chapterNameEl = document.querySelector('#chapterName');
-    const readerView = document.querySelector('#readerView');
-    const readerTitle = document.querySelector('#readerTitle');
-    const replayBtn = document.querySelector('#replayBtn');
-    const errorBox = document.querySelector('#error');
+    const stage = document.querySelector('#bookOpen #stage');
+    const caption = document.querySelector('#bookOpen #caption');
+    const blackout = document.querySelector('#bookOpen #blackout');
+    const vignette = document.querySelector('#bookOpen #vignette');
+    const loadingPanel = document.querySelector('#bookOpen #loadingPanel');
+    const tipBox = document.querySelector('#bookOpen #tipBox');
+    const tipText = document.querySelector('#bookOpen #tipText');
+    const chapterPanel = document.querySelector('#bookOpen #chapterPanel');
+    const chapterSeasonEl = document.querySelector('#bookOpen #chapterSeason');
+    const chapterNameEl = document.querySelector('#bookOpen #chapterName');
+    const readerView = document.querySelector('#bookOpen #readerView');
+    const readerTitle = document.querySelector('#bookOpen #readerTitle');
+    const replayBtn = document.querySelector('#bookOpen #replayBtn');
+    const errorBox = document.querySelector('#bookOpen #error');
 
     let renderer;
     try {
