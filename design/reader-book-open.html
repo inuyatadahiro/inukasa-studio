@@ -297,7 +297,7 @@
       camera.updateProjectionMatrix();
       restDist = Math.max(fitDistW(W * 2.15, a), fitDistH((H + 0.95) / 0.60));
       openDist = Math.max(restDist * 1.06, fitDistW(W * 2.65, a), fitDistH((H + 0.8) / 0.64));
-      endDist = Math.max(fitDistW(W * 1.25, a), fitDistH(H * 1.18));
+      endDist = Math.max(fitDistW(W * 1.25, a), fitDistH(H * 1.18)) * 0.68;  // 终点扎进书里，右页溢出画面
     }
     layout();
 
@@ -551,7 +551,7 @@
       return t;
     }
 
-    function imageTexture(src, cw, ch, decorate, stretch) {
+    function imageTexture(src, cw, ch, decorate, stretch, onReady) {
       const c = document.createElement('canvas');
       c.width = cw; c.height = ch;
       const g = c.getContext('2d');
@@ -569,11 +569,12 @@
         }
         if (decorate) decorate(g, cw, ch);
         t.needsUpdate = true;
+        if (onReady) onReady();
       };
       img.src = src;
       return t;
     }
-    function makeCoverWrapTextures(src) {
+    function makeCoverWrapTextures(src, onReady) {
       const cw = 820, ch = 1320;
       const mk = (w, h) => {
         const c = document.createElement('canvas');
@@ -658,6 +659,7 @@
         ig.lineWidth = 4;
         ig.strokeRect(turn - 2, turn - 2, cw - (turn - 2) * 2, ch - (turn - 2) * 2);
         inner.t.needsUpdate = true;
+        if (onReady) onReady();
       };
       img.src = src;
       return { front: front.t, inner: inner.t, edgeR: edgeR.t, edgeL: edgeL.t, edgeT: edgeT.t, edgeB: edgeB.t };
@@ -923,10 +925,10 @@
       openA: 0.0,  openB: 1.35,
       page0: 0.88, pageGap: 0.28, pageDur: 0.96,
       levelA: 0.05, levelB: 3.85,
-      camA: 0.0,   camB: 4.85,
+      camA: 0.0,   camB: 5.6,
       glowA: 0.55, glowB: 2.85,
-      fadeA: 4.35, fadeB: 5.25,
-      end: 5.45
+      fadeA: 3.95, fadeB: 5.95,
+      end: 6.15
     };
 
     function buildCameraCurves() {
@@ -1076,7 +1078,39 @@
       caption.classList.remove('gone', 'ready');
       pageGlow.intensity = 0;
     }
-    window.floatingBook = { start: beginSequence, replay: reset, config: CONFIG };
+    /* 活数据：封面/书脊/季·章文案按书注入，动画本体共用一套 */
+    function setBookData(data = {}) {
+      Object.assign(CONFIG, Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)));
+      if (data.tone) { leather.color.set(data.tone[0]); leatherEdge.color.set(data.tone[1]); }
+      sheetTex.forEach((pair, i) => {
+        const seed = 40 + i * 7;
+        pair[0].image = drawPage({ side: 'recto', kind: i === 0 ? 'title' : 'text', n: i * 2 + 3, seed }).image;
+        pair[0].needsUpdate = true;
+        pair[1].image = drawPage({ side: 'verso', kind: 'text', n: i * 2 + 4, seed: seed + 1 }).image;
+        pair[1].needsUpdate = true;
+      });
+      tex.leftBase.image = drawPage({ side: 'verso', kind: 'ornament', seed: 11 }).image;
+      tex.leftBase.needsUpdate = true;
+      tex.rightBase.image = drawPage({ side: 'recto', kind: 'chapter', n: 7, seed: 18 }).image;
+      tex.rightBase.needsUpdate = true;
+      if (data.coverImage) {
+        const wrap = makeCoverWrapTextures(data.coverImage, () => {
+          for (const k of Object.keys(coverWrap)) {
+            coverWrap[k].image = wrap[k].image;
+            coverWrap[k].needsUpdate = true;
+          }
+        });
+      }
+      if (data.spineImage) {
+        const st = imageTexture(data.spineImage, 170, 1270, (g, cw, ch) => {
+          const sh = g.createLinearGradient(0, 0, cw, 0);
+          sh.addColorStop(0, 'rgba(0,0,0,.42)'); sh.addColorStop(.18, 'rgba(0,0,0,0)');
+          sh.addColorStop(.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.42)');
+          g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
+        }, true, () => { spineTex.image = st.image; spineTex.needsUpdate = true; });
+      }
+    }
+    window.floatingBook = { start: beginSequence, replay: reset, setBookData, config: CONFIG };
 
     /* ───────── 主循环 ───────── */
     let blackoutShown = 1;
@@ -1169,7 +1203,7 @@
         f = smooth(seg(el, T.fadeA, T.fadeB));
         setBlackout(f);
       }
-      renderer.toneMappingExposure = 1.0 * (1 + 0.04 * glow) * (1 - 0.35 * f);
+      renderer.toneMappingExposure = 1.0 * (1 + 0.04 * glow) * (1 - 0.82 * smooth(seg(el, 3.6, 5.9)));  // 推进中持续压暗
 
       if (!started) {
         caption.classList.toggle('ready', life > 1.7);

@@ -33,6 +33,14 @@ export type Book = {
   slot: number;
   ml?: number;
   out?: boolean;
+  /** 开书动画活数据：季/章文案与天坛语内页字。缺省用模块默认值 */
+  open?: {
+    seasonLabel?: string;
+    chapterLabel?: string;
+    tiantanTitle?: string;
+    tiantanChapter?: string;
+    tiantanHead?: string;
+  };
 };
 
 export const shelfBooks: Book[] = [
@@ -48,12 +56,20 @@ export const shelfBooks: Book[] = [
     tone: ['#3d5170', '#22304a'],
     spine: '#2b3a55',
     thickness: 38,
-    thicknessOut: 60,
+    // 与开书动画的书厚对齐，交接时不变形
+    thicknessOut: 44,
     height: 326,
     ry: 90,
     // 随手一插，站得不算正
     rz: -1,
     slot: 42,
+    open: {
+      seasonLabel: '第一季',
+      chapterLabel: '第一章 · 第一幕',
+      tiantanTitle: 'KaZu NaMi SoRa',
+      tiantanChapter: 'HaNa SaKu Ra',
+      tiantanHead: 'KaZu NaMi',
+    },
   },
   {
     id: 'x-1',
@@ -67,7 +83,7 @@ export const shelfBooks: Book[] = [
     tone: ['#4e5b52', '#2f3a33'],
     spine: '#3c4a41',
     thickness: 34,
-    thicknessOut: 56,
+    thicknessOut: 44,
     height: 312,
     ry: 90,
     // 靠在左边那本肩上
@@ -75,6 +91,14 @@ export const shelfBooks: Book[] = [
     dz: 6,
     slot: 44,
     ml: 26,
+    // 章节文案占位，等正式章节数据
+    open: {
+      seasonLabel: '幕间',
+      chapterLabel: '奥之细道 · 第一幕',
+      tiantanTitle: 'MiChi No HoSo',
+      tiantanChapter: 'HaNa SaKu Ra',
+      tiantanHead: 'MiChi No',
+    },
   },
 ];
 

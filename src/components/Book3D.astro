@@ -118,7 +118,7 @@ const vars = [
     transform-origin: bottom center;
     transition:
       transform 620ms var(--ease),
-      --t 700ms var(--ease);
+      --t 700ms var(--ease), opacity 240ms ease;
     cursor: grab;
     touch-action: pan-y;
   }
@@ -173,7 +173,7 @@ const vars = [
   .bk.is-out .b3d__box,
   .bk.is-out:hover .b3d__box {
     /* --out-x 由脚本算出，把书挪到架子正中；--ry-out 由拖动控制朝向 */
-    transform: translateX(calc(-50% + var(--out-x, 0px))) translateZ(calc(var(--dz) + 110px)) translateY(-56px)
+    transform: translateX(calc(-50% + var(--out-x, 0px))) translateZ(calc(var(--dz) + 110px))
       rotateY(var(--ry-out, -28deg));
   }
   /* 拖动转动时缩短过渡，跟手但不甩 */

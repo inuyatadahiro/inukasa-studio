@@ -2,6 +2,21 @@
 import Book3D from './Book3D.astro';
 import VinylDrawer from './VinylDrawer.astro';
 import { shelfBooks } from '../data/books.ts';
+
+/* 开书动画活数据（封面/书脊/季章文案），桥接时注入 */
+const bookData = Object.fromEntries(
+  shelfBooks.map((b) => [
+    b.id,
+    {
+      cover: b.cover ?? null,
+      spineImage: b.spineImage ?? null,
+      tone: b.tone,
+      title: b.title,
+      vol: b.vol,
+      ...(b.open ?? {}),
+    },
+  ]),
+);
 ---
 
 <aside class="rail" id="rail" aria-label="主导航">
@@ -129,7 +144,65 @@ import { shelfBooks } from '../data/books.ts';
   </aside>
 </div>
 
+<!-- 开书动画覆盖层：透明底，书架 UI 露在外面；JS/CSS 懒加载 -->
+<div id="bookOpen" aria-hidden="true">
+<div id="stage"></div>
+  <div class="vignette" id="vignette"></div>
+  <div class="grain"></div>
+  <div class="caption" id="caption">点 击 打 开</div>
+
+  <div id="blackout">
+    <!-- 阶段 1：耳机提示 + 加载小贴士 -->
+    <div class="overlay-panel" id="loadingPanel">
+      <div class="headphone-wrap" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 36v-6a20 20 0 0 1 40 0v6" />
+          <rect x="8" y="34" width="10" height="18" rx="4" />
+          <rect x="46" y="34" width="10" height="18" rx="4" />
+          <path d="M18 40v6M46 40v6" opacity=".45" />
+        </svg>
+      </div>
+      <p class="audio-hint">打开声音和佩戴耳机体验更佳哦</p>
+      <div class="load-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tip-box" id="tipBox"><span class="tip-label">小贴士</span><span id="tipText"></span></div>
+    </div>
+
+    <!-- 阶段 2：载入成功后首次阅读章节提示 -->
+    <div class="overlay-panel" id="chapterPanel">
+      <div class="chapter-season" id="chapterSeason">第一季</div>
+      <h1 class="chapter-name" id="chapterName">第一章 · 第一幕</h1>
+      <div class="chapter-rule"></div>
+    </div>
+  </div>
+
+  <!-- 演示用阅读器画面：嵌入实际小说项目时可由 CONFIG.onEnterReader 接管 -->
+  <div id="readerView">
+    <div class="reader-card">
+      <h2 id="readerTitle">第一季 · 第一章 · 第一幕</h2>
+      <p>资源载入完成，已从黑屏无感切入正文阅读器。<br/>接入正式项目时，只需把 <code>CONFIG.loadResources</code> 替换为真实的书本与音频预加载逻辑，并在 <code>CONFIG.onEnterReader</code> 中显示你的正文容器即可。</p>
+      <button class="replay-btn" id="replayBtn" type="button">重播开书动画</button>
+    </div>
+  </div>
+
+  <div id="error">当前浏览器无法启动 WebGL。请尝试使用最新版 Chrome、Edge 或 Firefox 打开此页面。</div>
+</div>
+<script type="application/json" id="book-data" set:html={JSON.stringify(bookData)}></script>
+
 <style>
+  /* 开书动画覆盖层 */
+  #bookOpen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+  #bookOpen.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
   /* 侧栏本体不画背景，由玻璃引擎注入 */
   .rail {
     position: fixed;
@@ -583,6 +656,8 @@ import { shelfBooks } from '../data/books.ts';
       el.classList.remove('is-drag');
       el.style.removeProperty('--ry-out');
       el.style.removeProperty('--out-x');
+      el.style.opacity = '';
+      el.style.display = '';
     });
   };
 
@@ -633,9 +708,129 @@ import { shelfBooks } from '../data/books.ts';
       });
       bk.classList.remove('is-dim');
       bk.classList.add('is-out');
+      preloadBookOpen(bk.dataset.id);
     };
 
     const currentRy = (bk: HTMLElement) => parseFloat(bk.style.getPropertyValue('--ry-out') || String(REST_RY));
+
+    /* ---------- 开书桥接：CSS 书 → three.js 翻书 → 阅读器 ----------
+       懒加载：抽出书时才预载动画 JS/CSS（three.js 走 CDN），首屏零负担；
+       加载失败或用户开了减少动态效果，就直接跳阅读器，不挡路。 */
+    const bookOpenEl = document.getElementById('bookOpen');
+    const bookData = JSON.parse(document.getElementById('book-data')?.textContent || '{}');
+    let bookOpenPromise: Promise<any> | null = null;
+    let bridging = false;
+
+    const placeholderCover = (title: string, sub: string, tone: string[]) => {
+      const c = document.createElement('canvas');
+      c.width = 720;
+      c.height = 964;
+      const g = c.getContext('2d')!;
+      const grad = g.createLinearGradient(0, 0, 720, 964);
+      grad.addColorStop(0, tone[0]);
+      grad.addColorStop(1, tone[1]);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 720, 964);
+      g.strokeStyle = 'rgba(245,240,228,.5)';
+      g.lineWidth = 2;
+      g.strokeRect(48, 48, 624, 868);
+      g.fillStyle = '#f5f0e4';
+      g.textAlign = 'center';
+      g.font = '92px "Noto Serif SC","Songti SC",serif';
+      [...title].forEach((ch, i) => g.fillText(ch, 360, 300 + i * 118));
+      g.font = '34px "Noto Serif SC","Songti SC",serif';
+      g.fillStyle = 'rgba(245,240,228,.75)';
+      g.fillText(sub, 360, 856);
+      return c.toDataURL('image/jpeg', 0.88);
+    };
+
+    const loadBookOpen = () => {
+      if (!bookOpenPromise) {
+        bookOpenPromise = (async () => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = '/css/book-open.css';
+          document.head.appendChild(css);
+          // 运行时懒加载的静态脚本，不进打包
+          const url = '/js/book-open.js';
+          await import(/* @vite-ignore */ url);
+          return (window as any).floatingBook;
+        })();
+        bookOpenPromise.catch(() => {
+          bookOpenPromise = null;
+        });
+      }
+      return bookOpenPromise;
+    };
+
+    const preloadBookOpen = (id?: string) => {
+      loadBookOpen().catch(() => {});
+      const d = id ? bookData[id] : null;
+      [d?.cover, d?.spineImage].forEach((src) => {
+        if (src) {
+          const i = new Image();
+          i.src = src;
+        }
+      });
+    };
+
+    const bridgeOpen = async (bk: HTMLElement) => {
+      const id = bk.dataset.id;
+      if (!id || bridging) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.location.href = `/read/${id}`;
+        return;
+      }
+      bridging = true;
+      try {
+        const fb = await Promise.race([
+          loadBookOpen(),
+          new Promise((_, rej) => window.setTimeout(rej, 4000)),
+        ]);
+        const d = bookData[id] || {};
+        fb.setBookData({
+          coverImage:
+            d.cover ||
+            placeholderCover(
+              d.title?.split('·')[1]?.trim() || d.title || '',
+              d.vol || '',
+              d.tone || ['#3d5170', '#22304a'],
+            ),
+          spineImage: d.spineImage || '',
+          tone: d.tone,
+          title: d.title,
+          tagline: d.vol,
+          runningHead: d.title,
+          chapterTitle: d.chapterLabel,
+          seasonLabel: d.seasonLabel,
+          chapterLabel: d.chapterLabel,
+          tiantanTitle: d.tiantanTitle,
+          tiantanChapter: d.tiantanChapter,
+          tiantanHead: d.tiantanHead,
+        });
+        // 黑屏期间预载阅读器页面，耳机提示至少停留 2.8s
+        fb.config.loadResources = () =>
+          Promise.all([
+            fetch(`/read/${id}`, { credentials: 'same-origin' }).catch(() => {}),
+            new Promise((r) => window.setTimeout(r, 2800)),
+          ]);
+        fb.config.onEnterReader = () => {
+          window.location.href = `/read/${id}`;
+        };
+        const rect = bk.querySelector('.b3d__box')?.getBoundingClientRect();
+        fb.prepare({ angleDeg: currentRy(bk), rect });
+        bookOpenEl?.classList.add('show');
+        bk.style.opacity = '0';
+        // 交叉淡化后停掉 CSS 书实体，播放期间不参与合成
+        window.setTimeout(() => {
+          bk.style.display = 'none';
+        }, 260);
+        window.setTimeout(() => fb.start(), 200);
+      } catch {
+        bridging = false;
+        window.location.href = `/read/${id}`;
+      }
+    };
 
     /** 进入"拿在手上"状态，从这个角度开始转 */
     const beginHold = (bk: HTMLElement) => {
@@ -720,9 +915,8 @@ import { shelfBooks } from '../data/books.ts';
       }
 
       if (bk.classList.contains('is-out')) {
-        // 已经展示着的书，再点一次进阅读器
-        const id = bk.dataset.id;
-        if (id) window.location.href = `/read/${id}`;
+        // 已经展示着的书，再点一次：开书动画桥接进阅读器
+        void bridgeOpen(bk);
       } else {
         setOut(bk);
       }
