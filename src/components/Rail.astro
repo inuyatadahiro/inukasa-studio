@@ -749,10 +749,10 @@ const bookData = Object.fromEntries(
         bookOpenPromise = (async () => {
           const css = document.createElement('link');
           css.rel = 'stylesheet';
-          css.href = '/css/book-open.css';
+          css.href = '/css/book-open.css?v=2';
           document.head.appendChild(css);
           // 运行时懒加载的静态脚本，不进打包
-          const url = '/js/book-open.js';
+          const url = '/js/book-open.js?v=2';
           await import(/* @vite-ignore */ url);
           return (window as any).floatingBook;
         })();
