@@ -358,8 +358,6 @@ const bookData = Object.fromEntries(
     position: absolute;
     inset: 0;
     background: rgba(28, 27, 21, 0.2);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
     opacity: 0;
     transition: opacity 420ms var(--ease);
   }
@@ -380,8 +378,8 @@ const bookData = Object.fromEntries(
       rgba(252, 249, 242, 0.7) 52%,
       rgba(255, 255, 255, 0.82) 100%
     );
-    -webkit-backdrop-filter: blur(30px) saturate(1.7);
-    backdrop-filter: blur(30px) saturate(1.7);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
     border: 1px solid rgba(255, 255, 255, 0.82);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.96),
@@ -697,6 +695,7 @@ const bookData = Object.fromEntries(
     let startY = 0;
     let baseRy = REST_RY;
     let active: HTMLElement | null = null;
+    let rafId = 0; let pendingRy = REST_RY; let pendingEl: HTMLElement | null = null;
 
     const setOut = (bk: HTMLElement) => {
       // 抽出后让书停在架子正中，而不是原地往左顶到边框
@@ -901,11 +900,12 @@ const bookData = Object.fromEntries(
       // 左右拖动 = 转动书本
       if (!active.classList.contains('is-rotating')) active.classList.add('is-rotating');
       const ry = Math.max(RY_MIN, Math.min(RY_MAX, baseRy + dx * PER_PX));
-      const el = active;
-      requestAnimationFrame(() => el.style.setProperty('--ry-out', `${ry}deg`));
+      pendingRy = ry; pendingEl = active;
+      if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; if (pendingEl) pendingEl.style.setProperty('--ry-out', `${pendingRy}deg`); });
     });
 
     const end = (e: PointerEvent) => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       window.clearTimeout(timer);
       if (!active) return;
 
