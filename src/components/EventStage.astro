@@ -557,6 +557,7 @@
     }
 
     function frame(now) {
+      readScroll();
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       cur += (target - cur) * (1 - Math.exp(-dt * 9));
       if (Math.abs(target - cur) < 0.0003) cur = target;
