@@ -1,0 +1,570 @@
+---
+/**
+ * 阅读管线（幕间·奥之细道）：翻页阅读器 → 合书归架 → 复刻书架 → 开书动画闭环。
+ * 正文从 R2 拉取不进仓库；翻页/合书/开书模块懒加载带版本号。
+ * 复刻书架与真首页书架抽屉一模一样，合书落点扫描与本地定版一致。
+ */
+import { shelfBooks } from '../data/books.ts';
+
+const bookData = Object.fromEntries(
+  shelfBooks.map((b) => [
+    b.id,
+    {
+      cover: b.cover ?? null,
+      spineImage: b.spineImage ?? null,
+      tone: b.tone,
+      title: b.title,
+      vol: b.vol,
+      ...(b.open ?? {}),
+    },
+  ]),
+);
+---
+
+<link rel="stylesheet" href="/css/reader.css?v=1" />
+<div id="readerRoot">
+<div class="drawer is-open" id="shelfDrawer">
+  <div class="drawer__scrim"></div>
+  <aside class="drawer__panel" role="dialog" aria-label="书架">
+    <header class="drawer__head">
+      <div>
+        <p class="drawer__eyebrow">Shelf / 书架</p>
+        <h2 class="drawer__title">书架</h2>
+      </div>
+    </header>
+    <div class="drawer__body">
+      <div class="stage"><div class="plank"><div class="bk" style="--spine:#2b3a55;--h:326px;--t-rest:38px;--t-thick:44px;--ry:90deg;--slot:42px;--dz:0px;--rz:-1deg;--ml:0px;--tone-a:#3d5170;--tone-b:#22304a" data-id="s1-1">
+      <a class="b3d__box" aria-label="第一季 · 启航篇">
+        <span class="b3d__face b3d__front"><img src="/img/book-s1-cover.jpg" alt="" /></span>
+        <span class="b3d__face b3d__back"></span>
+        <span class="b3d__face b3d__spine is-img" style="background-image:url(/img/spine-s1.webp)"></span>
+        <span class="b3d__face b3d__pages"></span>
+        <span class="b3d__face b3d__top"></span>
+        <span class="b3d__face b3d__bottom"></span>
+      </a>
+    </div><div class="bk" style="--spine:#3c4a41;--h:312px;--t-rest:34px;--t-thick:44px;--ry:90deg;--slot:44px;--dz:6px;--rz:-9deg;--ml:26px;--tone-a:#4e5b52;--tone-b:#2f3a33" data-id="x-1">
+      <a class="b3d__box" aria-label="幕间 · 奥之细道">
+        <span class="b3d__face b3d__front"><span class="ph"><span class="ph__cn">幕间 · 奥之细道</span><span class="ph__rule"></span><span class="ph__en">幕间物语</span></span></span>
+        <span class="b3d__face b3d__back"></span>
+        <span class="b3d__face b3d__spine is-img" style="background-image:url(/img/spine-okuno.webp)"></span>
+        <span class="b3d__face b3d__pages"></span>
+        <span class="b3d__face b3d__top"></span>
+        <span class="b3d__face b3d__bottom"></span>
+      </a>
+    </div></div></div>
+      <ul class="booklist">
+        <li class="bookitem"><span class="bookitem__no">01</span><div class="bookitem__main">
+          <p class="bookitem__line"><span class="bookitem__title">第一季 · 启航篇</span>
+          <span class="bookitem__st" data-st="已完结">已完结</span><span class="bookitem__words">10 万字</span></p>
+          <p class="bookitem__tags">长篇 / 搞笑 / 幻想 / 公路 / 热血</p></div></li>
+        <li class="bookitem"><span class="bookitem__no">02</span><div class="bookitem__main">
+          <p class="bookitem__line"><span class="bookitem__title">幕间 · 奥之细道</span>
+          <span class="bookitem__st" data-st="连载中">连载中</span></p>
+          <p class="bookitem__tags">吐槽 / 搞笑 / 漫才</p></div></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<div id="scrim"></div>
+<div id="closingWrap" class="gone">
+
+  <div class="stage-bg" id="stageBg"></div>
+  <div id="stage"></div>
+  <div class="vignette" id="vignette"></div>
+
+  <main class="reader-layer" id="readerLayer">
+    <section class="reader-left-blank rice-paper" aria-hidden="true">
+      <div class="blank-seal">陟遐</div>
+    </section>
+    <article class="reader-right-text rice-paper">
+      <div>
+        <header class="chapter-meta">
+          <span>幕间 · 奥之细道</span>
+          <span>第一幕</span>
+        </header>
+        <h1 class="chapter-title">石阶尽头有风来</h1>
+        <div class="chapter-body">
+          <p>晨雾尚未散尽时，山道上的青苔还带着昨夜的露气。风从林梢掠过，把几片迟落的樱瓣吹到石阶边缘，轻轻贴在微湿的石面上。</p>
+          <p>他停下脚步，抬头望向松林深处。远处的雪峰在淡青色的天幕下露出一线冷光，山风穿过松针，发出低沉而绵长的沙沙声，仿佛整座山峦都在缓慢地呼吸。</p>
+          <p>翻过这一页时，纸张发出极轻的脆响。日光恰好斜斜落进窗棂，在宣纸的纤维间晕开一层温润的暖意，字迹也随之柔和下来。</p>
+          <p>若此时合上书卷，墨香与山风便会一同被夹进纸页深处，静静等待下一次翻开。</p>
+        </div>
+      </div>
+      <footer class="reader-footer">
+        <span>幕间物语</span>
+        <span>番外传记</span>
+      </footer>
+    </article>
+  </main>
+
+  <button type="button" class="close-btn" id="closeBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+    </svg>
+    <span>合上书本</span>
+  </button>
+
+  <div class="shelf-hint" id="shelfHint">已归入书架 · 点击书中书脊或下方按钮重新打开</div>
+
+  <nav class="dev-dock" aria-label="演示控制">
+    <button type="button" class="dock-btn is-active" id="modePcBtn">PC 端</button>
+    <button type="button" class="dock-btn" id="modeMobileBtn">手机端</button>
+    <div class="dock-divider"></div>
+    <button type="button" class="dock-btn" id="speedBtn">标准速度 1x</button>
+    <div class="dock-divider"></div>
+    <button type="button" class="dock-btn" id="replayBtn">合上 / 重新打开</button>
+  </nav>
+
+  <div id="error">当前浏览器无法启动 WebGL。请尝试使用最新版 Chrome、Edge 或 Firefox 打开此页面。</div>
+
+  
+</div>
+  <div id="flipWrap" class="on"><div id="flipBook"></div></div>
+  <button id="flipClose" type="button">退出阅读</button>
+  <div id="flipLoading">载入中…</div>
+<!-- 开书动画覆盖层：透明底，书架 UI 露在外面；JS/CSS 懒加载 -->
+<div id="bookOpen" aria-hidden="true">
+<div id="stage"></div>
+  <div class="vignette" id="vignette"></div>
+  <div class="grain"></div>
+  <div class="caption" id="caption">点 击 打 开</div>
+
+  <div id="blackout">
+    <!-- 阶段 1：耳机提示 + 加载小贴士 -->
+    <div class="overlay-panel" id="loadingPanel">
+      <div class="headphone-wrap" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 36v-6a20 20 0 0 1 40 0v6" />
+          <rect x="8" y="34" width="10" height="18" rx="4" />
+          <rect x="46" y="34" width="10" height="18" rx="4" />
+          <path d="M18 40v6M46 40v6" opacity=".45" />
+        </svg>
+      </div>
+      <p class="audio-hint">打开声音和佩戴耳机体验更佳哦</p>
+      <div class="load-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tip-box" id="tipBox"><span class="tip-label">小贴士</span><span id="tipText"></span></div>
+    </div>
+
+    <!-- 阶段 2：载入成功后首次阅读章节提示 -->
+    <div class="overlay-panel" id="chapterPanel">
+      <div class="chapter-season" id="chapterSeason">第一季</div>
+      <h1 class="chapter-name" id="chapterName">第一章 · 第一幕</h1>
+      <div class="chapter-rule"></div>
+    </div>
+  </div>
+
+  <!-- 演示用阅读器画面：嵌入实际小说项目时可由 CONFIG.onEnterReader 接管 -->
+  <div id="readerView">
+    <div class="reader-card">
+      <h2 id="readerTitle">第一季 · 第一章 · 第一幕</h2>
+      <p>资源载入完成，已从黑屏无感切入正文阅读器。<br/>接入正式项目时，只需把 <code>CONFIG.loadResources</code> 替换为真实的书本与音频预加载逻辑，并在 <code>CONFIG.onEnterReader</code> 中显示你的正文容器即可。</p>
+      <button class="replay-btn" id="replayBtn" type="button">重播开书动画</button>
+    </div>
+  </div>
+
+  <div id="error">当前浏览器无法启动 WebGL。请尝试使用最新版 Chrome、Edge 或 Firefox 打开此页面。</div>
+</div>
+
+</div>
+<script type="application/json" id="reader-book-data" set:html={JSON.stringify(bookData)}></script>
+<script is:inline>
+/* 阅读管线编排：R2 正文 → StPageFlip 翻页 → 合书归架 → 复刻书架 → 开书动画。
+   DOM 查询全部限定在 #readerRoot 内。懒加载文件带版本查询。 */
+(function () {
+  var root = document.getElementById('readerRoot');
+  if (!root) return;
+  var $ = function (sel) { return root.querySelector(sel); };
+  var $$ = function (sel) { return root.querySelectorAll(sel); };
+  var BOOK_URL = 'https://media.inukasastudio.com/books/okuno.json';
+  var state = 'reading'; // reading | closing | shelf | opening
+  var BOOK = [], pages = [], pageIdx = 0, flip = null;
+  var probe = $('.chapter-body');
+  var flipWrap = $('#flipWrap'), flipClose = $('#flipClose'), loading = $('#flipLoading');
+  var wrap = $('#closingWrap'), plank = $('.plank');
+  var bkX = plank.querySelector('.bk[data-id="x-1"]');
+  var bookData = JSON.parse(document.getElementById('reader-book-data').textContent || '{}');
+
+  var esc = function (s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  };
+
+  /* ---------- 翻页阅读器 ---------- */
+  function paginate() {
+    var art = $('.reader-right-text');
+    var budget = Math.max(120, art.clientHeight - 260);
+    var cs = getComputedStyle(probe);
+    var clone = probe.cloneNode(false);
+    clone.style.cssText = 'position:absolute;visibility:hidden;width:' + probe.clientWidth + 'px;'
+      + 'font:' + cs.font + ';line-height:' + cs.lineHeight;
+    document.body.appendChild(clone);
+    var fits = function (paras) {
+      clone.innerHTML = paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      return clone.scrollHeight <= budget;
+    };
+    pages = [];
+    BOOK.forEach(function (ch, ci) {
+      var cur = [];
+      var flush = function () { if (cur.length) { pages.push({ ci: ci, paras: cur }); cur = []; } };
+      ch.paras.forEach(function (para) {
+        if (fits(cur.concat([para]))) { cur.push(para); return; }
+        flush();
+        if (fits([para])) { cur = [para]; return; }
+        var rest = para;
+        while (rest) {
+          var lo = 1, hi = rest.length;
+          while (lo < hi) {
+            var mid = (lo + hi + 1) >> 1;
+            if (fits([rest.slice(0, mid)])) lo = mid; else hi = mid - 1;
+          }
+          pages.push({ ci: ci, paras: [rest.slice(0, lo)] });
+          rest = rest.slice(lo);
+        }
+      });
+      flush();
+    });
+    clone.remove();
+    buildFlip();
+  }
+
+  function buildFlip() {
+    if (flip) { flip.destroy(); flip = null; }
+    var book = $('#flipBook');
+    if (!book) {
+      book = document.createElement('div');
+      book.id = 'flipBook';
+      flipWrap.appendChild(book);
+    }
+    var pageHTML = function (pg, i) {
+      return '<div class="meta"><span>幕间 · 奥之细道</span><span>第 ' + (i + 1) + ' 页</span></div>'
+        + '<h2>' + esc(BOOK[pg.ci].title) + '</h2>'
+        + pg.paras.map(function (p) {
+            return '<p' + (/^[“「]/.test(p) ? ' class="dlg"' : '') + '>' + esc(p) + '</p>';
+          }).join('')
+        + '<div class="foot"><span>幕间物语</span><span>' + (i + 1) + ' / ' + pages.length + '</span></div>';
+    };
+    book.innerHTML = pages.map(function (pg, i) {
+      return '<div class="pg">' + pageHTML(pg, i) + '</div>';
+    }).join('');
+    flip = new St.PageFlip(book, {
+      width: innerWidth, height: innerHeight, size: 'stretch',
+      minWidth: 300, maxWidth: 1200, minHeight: 400, maxHeight: 2000,
+      usePortrait: true, showCover: false, mobileScrollSupport: false,
+      flippingTime: 650, maxShadowOpacity: 0.22, drawShadow: true,
+      swipeDistance: 12,
+      startPage: Math.min(pageIdx, pages.length - 1),
+    });
+    flip.loadFromHTML(book.querySelectorAll('.pg'));
+    flip.on('flip', function (e) { pageIdx = e.data; });
+  }
+
+  function showReader() {
+    state = 'reading';
+    flipWrap.classList.add('on');
+    flipClose.style.display = 'block';
+  }
+
+  var flipLibPromise = null;
+  function loadFlipLib() {
+    if (!flipLibPromise) {
+      flipLibPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = '/js/page-flip.js?v=1';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    return flipLibPromise;
+  }
+
+  Promise.all([
+    fetch(BOOK_URL).then(function (r) {
+      if (!r.ok) throw new Error('book ' + r.status);
+      return r.json();
+    }),
+    loadFlipLib(),
+  ]).then(function (res) {
+    BOOK = res[0].chapters;
+    paginate();
+    loading.classList.add('gone');
+    showReader();
+  }).catch(function () {
+    loading.textContent = '正文载入失败，点击返回首页';
+    loading.addEventListener('click', function () { location.href = '/'; });
+  });
+
+  var resizeT = 0;
+  window.addEventListener('resize', function () {
+    if (state !== 'reading' || !BOOK.length) return;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(paginate, 300);
+  });
+
+  /* ---------- 合书归架 ---------- */
+  var closePromise = null;
+  function loadClose() {
+    if (!closePromise) {
+      closePromise = import('/js/book-close.js?v=1').then(function () {
+        return window.closingBridge;
+      });
+      closePromise.catch(function () { closePromise = null; });
+    }
+    return closePromise;
+  }
+
+  function armTarget() {
+    bkX.style.opacity = '0';
+    var spineEl = bkX.querySelector('.b3d__spine');
+    var bkR = bkX.getBoundingClientRect();
+    bkX.style.opacity = '1';
+    wrap.style.visibility = 'hidden';
+    flipWrap.style.visibility = 'hidden';
+    var pts = [];
+    for (var y = bkR.top - 40; y < bkR.bottom + 40; y += 2) {
+      for (var x = bkR.left - 60; x < bkR.right + 60; x += 2) {
+        var el = document.elementFromPoint(x, y);
+        if (el && el.closest && el.closest('.b3d__spine') === spineEl) pts.push([x, y]);
+      }
+    }
+    wrap.style.visibility = '';
+    flipWrap.style.visibility = '';
+    bkX.style.opacity = '0';
+    var rect;
+    if (pts.length > 50) {
+      var mx = pts.reduce(function (a, q) { return a + q[0]; }, 0) / pts.length;
+      var my = pts.reduce(function (a, q) { return a + q[1]; }, 0) / pts.length;
+      var cxx = 0, cyy = 0, cxy = 0;
+      pts.forEach(function (q) {
+        cxx += (q[0] - mx) * (q[0] - mx);
+        cyy += (q[1] - my) * (q[1] - my);
+        cxy += (q[0] - mx) * (q[1] - my);
+      });
+      var ang = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+      var ax = Math.cos(ang), ay = Math.sin(ang);
+      if (ay < 0) { ax = -ax; ay = -ay; }
+      if (Math.abs(ay) < Math.abs(ax)) {
+        var t = ax; ax = ay; ay = t;
+        if (ay < 0) { ax = -ax; ay = -ay; }
+      }
+      var lo = 1e9, hi = -1e9, plo = 1e9, phi = -1e9;
+      pts.forEach(function (q) {
+        var d = (q[0] - mx) * ax + (q[1] - my) * ay;
+        var e = -(q[0] - mx) * ay + (q[1] - my) * ax;
+        lo = Math.min(lo, d); hi = Math.max(hi, d);
+        plo = Math.min(plo, e); phi = Math.max(phi, e);
+      });
+      var height = hi - lo, width = phi - plo;
+      var rzDeg = Math.atan2(ax, ay) * 180 / Math.PI;
+      rect = {
+        left: mx + 10 - width * 0.475, top: my - 5 - height * 0.475,
+        width: width * 0.95, height: height * 0.95, rzDeg: rzDeg,
+      };
+    } else {
+      var br = spineEl.getBoundingClientRect();
+      rect = { left: br.left, top: br.top, width: 34, height: 312, rzDeg: 9 };
+    }
+    window.closingBridge.setSpineImage('/img/spine-okuno.webp');
+    window.closingBridge.setTarget(rect);
+  }
+
+  /* 背景阴影幕：拉远/合书时压暗书架，飞行归架时阴影退去、书架推近 */
+  var scrim = $('#scrim');
+  var panel = $('.drawer__panel');
+  var segH = function (t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); };
+  var smoothH = function (t) { return t * t * (3 - 2 * t); };
+  var scrimRaf = 0;
+  window.addEventListener('book:closing', function () {
+    var t0 = performance.now();
+    cancelAnimationFrame(scrimRaf);
+    var step = function (now) {
+      var t = (now - t0) / 1000;
+      var dim = smoothH(segH(t, 0, 1.35)) * (1 - smoothH(segH(t, 4.2, 5.55)));
+      scrim.style.opacity = String(0.9 * dim);
+      var zoom = 1 - 0.045 * smoothH(segH(t, 0, 1.35)) + 0.045 * smoothH(segH(t, 4.2, 5.55));
+      panel.style.transform = 'scale(' + zoom.toFixed(4) + ')';
+      if (t < 5.9) scrimRaf = requestAnimationFrame(step);
+      else { scrim.style.opacity = '0'; panel.style.transform = ''; }
+    };
+    scrimRaf = requestAnimationFrame(step);
+  });
+
+  window.addEventListener('book:shelved', function () {
+    $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
+    scrim.style.opacity = '0';
+    panel.style.transform = '';
+    wrap.classList.add('gone');
+    state = 'shelf';
+  });
+
+  flipClose.addEventListener('click', function () {
+    if (state !== 'reading' || !pages.length) return;
+    state = 'closing';
+    flipClose.style.display = 'none';
+    var pg = pages[pageIdx];
+    $('.chapter-title').textContent = BOOK[pg.ci].title;
+    probe.innerHTML = pg.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    $$('.reader-footer span')[1].textContent = (pageIdx + 1) + ' / ' + pages.length;
+    loadClose().then(function () {
+      wrap.classList.remove('gone');
+      window.closingBridge.reset();
+      armTarget();
+      setTimeout(function () { $('#closeBtn').click(); }, 60);
+      setTimeout(function () { flipWrap.classList.remove('on'); }, 450);
+    }).catch(function () {
+      /* 合书模块加载失败不挡路：直接露复刻书架 */
+      flipWrap.classList.remove('on');
+      $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
+      state = 'shelf';
+    });
+  });
+
+  /* ---------- 复刻书架：抽出 / 开书 / 回首页 ---------- */
+  var REST_RY = -28;
+  var clearOut = function () {
+    $$('.bk').forEach(function (el) {
+      el.classList.remove('is-out', 'is-dim');
+      el.style.removeProperty('--ry-out');
+      el.style.removeProperty('--out-x');
+      el.style.opacity = '';
+      el.style.display = '';
+    });
+  };
+  var setOut = function (bk) {
+    var pr = plank.getBoundingClientRect();
+    var br = bk.getBoundingClientRect();
+    var dx = pr.left + pr.width / 2 - (br.left + br.width / 2);
+    bk.style.setProperty('--out-x', Math.round(dx) + 'px');
+    $$('.bk').forEach(function (el) {
+      if (el === bk) return;
+      el.classList.remove('is-out');
+      el.classList.add('is-dim');
+    });
+    bk.classList.remove('is-dim');
+    bk.classList.add('is-out');
+    preloadBookOpen(bk.dataset.id);
+  };
+
+  var bookOpenEl = $('#bookOpen');
+  var bookOpenPromise = null, bridging = false;
+  function loadBookOpen() {
+    if (!bookOpenPromise) {
+      bookOpenPromise = (async function () {
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/css/book-open.css?v=2';
+        document.head.appendChild(css);
+        await import('/js/book-open.js?v=2');
+        return window.floatingBook;
+      })();
+      bookOpenPromise.catch(function () { bookOpenPromise = null; });
+    }
+    return bookOpenPromise;
+  }
+  function preloadBookOpen(id) {
+    loadBookOpen().catch(function () {});
+    var d = id ? bookData[id] : null;
+    [d && d.cover, d && d.spineImage].forEach(function (src) {
+      if (src) { var i = new Image(); i.src = src; }
+    });
+  }
+  function placeholderCover(title, sub, tone) {
+    var c = document.createElement('canvas');
+    c.width = 720; c.height = 964;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 720, 964);
+    grad.addColorStop(0, tone[0]);
+    grad.addColorStop(1, tone[1]);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 720, 964);
+    g.strokeStyle = 'rgba(245,240,228,.5)';
+    g.lineWidth = 2;
+    g.strokeRect(48, 48, 624, 868);
+    g.fillStyle = '#f5f0e4';
+    g.textAlign = 'center';
+    g.font = '92px "Noto Serif SC","Songti SC",serif';
+    Array.from(title).forEach(function (ch, i) { g.fillText(ch, 360, 300 + i * 118); });
+    g.font = '34px "Noto Serif SC","Songti SC",serif';
+    g.fillStyle = 'rgba(245,240,228,.75)';
+    g.fillText(sub, 360, 856);
+    return c.toDataURL('image/jpeg', 0.88);
+  }
+
+  function bridgeOpen(bk) {
+    var id = bk.dataset.id;
+    if (!id || bridging) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (id === 'x-1') { clearOut(); showReader(); }
+      else location.href = '/read/' + id;
+      return;
+    }
+    bridging = true;
+    state = 'opening';
+    Promise.race([
+      loadBookOpen(),
+      new Promise(function (_, rej) { setTimeout(rej, 4000); }),
+    ]).then(function (fb) {
+      var d = bookData[id] || {};
+      fb.setBookData({
+        coverImage: d.cover || placeholderCover(
+          (d.title && d.title.split('·')[1] && d.title.split('·')[1].trim()) || d.title || '',
+          d.vol || '', d.tone || ['#3d5170', '#22304a']),
+        spineImage: d.spineImage || '',
+        tone: d.tone,
+        title: d.title,
+        tagline: d.vol,
+        runningHead: d.title,
+        chapterTitle: d.chapterLabel,
+        seasonLabel: d.seasonLabel,
+        chapterLabel: d.chapterLabel,
+        tiantanTitle: d.tiantanTitle,
+        tiantanChapter: d.tiantanChapter,
+        tiantanHead: d.tiantanHead,
+      });
+      fb.config.loadResources = function () {
+        return Promise.all([
+          id === 'x-1' ? Promise.resolve()
+            : fetch('/read/' + id, { credentials: 'same-origin' }).catch(function () {}),
+          new Promise(function (r) { setTimeout(r, 2800); }),
+        ]);
+      };
+      fb.config.onEnterReader = function () {
+        bridging = false;
+        if (id === 'x-1') {
+          bookOpenEl.classList.remove('show');
+          if (fb.unprepare) fb.unprepare();
+          clearOut();
+          showReader();
+        } else {
+          location.href = '/read/' + id;
+        }
+      };
+      var rect = bk.querySelector('.b3d__box').getBoundingClientRect();
+      fb.prepare({ angleDeg: REST_RY, rect: rect });
+      bookOpenEl.classList.add('show');
+      bk.style.opacity = '0';
+      setTimeout(function () { bk.style.display = 'none'; }, 260);
+      setTimeout(function () { fb.start(); }, 200);
+    }).catch(function () {
+      bridging = false;
+      if (id === 'x-1') { clearOut(); showReader(); }
+      else location.href = '/read/' + id;
+    });
+  }
+
+  plank.addEventListener('click', function (e) {
+    if (state !== 'shelf') return;
+    var bk = e.target.closest('.bk');
+    if (!bk) { clearOut(); return; }
+    if (bk.classList.contains('is-out')) bridgeOpen(bk);
+    else setOut(bk);
+  });
+
+  /* 点书架以外区域 / 关闭按钮 → 真首页 */
+  $('.drawer__scrim').addEventListener('click', function () {
+    if (state === 'shelf') location.href = '/';
+  });
+  var homeBtn = $('[data-home]');
+  if (homeBtn) homeBtn.addEventListener('click', function () { location.href = '/'; });
+})();
+
+</script>

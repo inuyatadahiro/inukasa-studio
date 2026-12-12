@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { shelfBooks } from '../../data/books.ts';
+import ReaderPipeline from '../../components/ReaderPipeline.astro';
 
 export function getStaticPaths() {
   return shelfBooks.map((b) => ({ params: { id: b.id }, props: { book: b } }));
@@ -10,6 +11,9 @@ const { book } = Astro.props;
 ---
 
 <Base title={`${book.title} — 犬笠工作室`} description={`${book.title} · 在线阅读`} bare>
+  {book.id === 'x-1' ? (
+    <ReaderPipeline />
+  ) : (
   <div class="page" id="page">
     <div class="atmo" aria-hidden="true"></div>
 
@@ -41,6 +45,7 @@ const { book } = Astro.props;
       </div>
     </article>
   </div>
+  )}
 </Base>
 
 <style>
