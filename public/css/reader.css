@@ -929,8 +929,10 @@
       #scrim { position:fixed; inset:0; z-index:150; pointer-events:none; opacity:0;
     background:radial-gradient(ellipse at 50% 42%, rgba(24,20,14,.28) 0%, rgba(24,20,14,.62) 78%); }
   .drawer__panel { transition:opacity .3s ease !important; transform-origin:50% 38%; }
-  .stf__item{box-shadow:none!important;border:0!important}.stf__ghost{width:99%!important}</style>
-#stage{pointer-events:none!important}
+  .stf__item{box-shadow:none!important;border:0!important}.stf__ghost{width:99%!important}
+#closingWrap #stage{pointer-events:none!important}
+#closingWrap.gone,#closingWrap.gone *{pointer-events:none!important}
+.bookitem{cursor:pointer}
 #flipWrap{position:fixed;inset:0;z-index:400;background:#f5f0e4;display:none}
 #flipWrap.on{display:block}
 .pg{background:#f5f0e4;color:#1c1b15;padding:12dvh 9vw 9dvh;box-sizing:border-box;

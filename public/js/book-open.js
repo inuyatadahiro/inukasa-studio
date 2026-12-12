@@ -875,7 +875,9 @@
       setNdc(ev);
       if (hitBook()) beginSequence();
     });
+    const bookOpenWrap = document.getElementById('bookOpen');
     window.addEventListener('keydown', ev => {
+      if (bookOpenWrap && getComputedStyle(bookOpenWrap).pointerEvents === 'none') return;
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); beginSequence(); }
       if ((ev.key === 'r' || ev.key === 'R') && completed) reset();
     });

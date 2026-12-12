@@ -21,7 +21,7 @@ const bookData = Object.fromEntries(
 );
 ---
 
-<link rel="stylesheet" href="/css/reader.css?v=1" />
+<link rel="stylesheet" href="/css/reader.css?v=2" />
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -304,7 +304,7 @@ const bookData = Object.fromEntries(
   var closePromise = null;
   function loadClose() {
     if (!closePromise) {
-      closePromise = import('/js/book-close.js?v=1').then(function () {
+      closePromise = import('/js/book-close.js?v=2').then(function () {
         return window.closingBridge;
       });
       closePromise.catch(function () { closePromise = null; });
@@ -388,7 +388,9 @@ const bookData = Object.fromEntries(
     scrimRaf = requestAnimationFrame(step);
   });
 
+  var closeFallbackT = 0;
   window.addEventListener('book:shelved', function () {
+    clearTimeout(closeFallbackT);
     $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
     scrim.style.opacity = '0';
     panel.style.transform = '';
@@ -410,7 +412,8 @@ const bookData = Object.fromEntries(
       armTarget();
       setTimeout(function () { $('#closeBtn').click(); }, 60);
       setTimeout(function () { flipWrap.classList.remove('on'); }, 450);
-      setTimeout(function () {
+      clearTimeout(closeFallbackT);
+      closeFallbackT = setTimeout(function () {
         if (state === 'closing') {
           $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
           wrap.classList.add('gone');
@@ -458,9 +461,9 @@ const bookData = Object.fromEntries(
       bookOpenPromise = (async function () {
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = '/css/book-open.css?v=2';
+        css.href = '/css/book-open.css?v=3';
         document.head.appendChild(css);
-        await import('/js/book-open.js?v=2');
+        await import('/js/book-open.js?v=3');
         return window.floatingBook;
       })();
       bookOpenPromise.catch(function () { bookOpenPromise = null; });
@@ -539,12 +542,14 @@ const bookData = Object.fromEntries(
         if (id === 'x-1') {
           bookOpenEl.classList.remove('show');
           if (fb.unprepare) fb.unprepare();
+          if (fb.replay) fb.replay();
           clearOut();
           showReader();
         } else {
           location.href = '/read/' + id;
         }
       };
+      if (fb.replay) fb.replay();
       var rect = bk.querySelector('.b3d__box').getBoundingClientRect();
       fb.prepare({ angleDeg: REST_RY, rect: rect });
       bookOpenEl.classList.add('show');

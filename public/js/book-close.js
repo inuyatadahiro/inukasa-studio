@@ -943,6 +943,7 @@
     });
 
     window.addEventListener('keydown', (ev) => {
+      if (root.classList.contains('gone')) return;
       if (ev.key === 'Escape' && state === 'reading') startCloseSequence();
       else if (ev.key === 'Enter' && state === 'shelved') startReopenSequence();
     });
