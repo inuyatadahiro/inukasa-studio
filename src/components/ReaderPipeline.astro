@@ -464,7 +464,7 @@ const bookData = Object.fromEntries(
         css.rel = 'stylesheet';
         css.href = '/css/book-open.css?v=3';
         document.head.appendChild(css);
-        await import('/js/book-open.js?v=3');
+        await import('/js/book-open.js?v=4');
         return window.floatingBook;
       })();
       bookOpenPromise.catch(function () { bookOpenPromise = null; });

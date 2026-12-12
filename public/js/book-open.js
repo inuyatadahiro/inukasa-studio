@@ -901,6 +901,8 @@
       camera.fov = FOV; camera.updateProjectionMatrix();
       caption.classList.remove('gone', 'ready');
       pageGlow.intensity = 0;
+      renderer.toneMappingExposure = 1.0;
+      if (typeof setBlackout === 'function') setBlackout(0);
     }
     /* 活数据：封面/书脊/季·章文案按书注入，动画本体共用一套 */
     function setBookData(data = {}) {
