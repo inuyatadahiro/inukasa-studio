@@ -79,20 +79,26 @@
   /* 抽出展示态 */
   .bk.is-out {
     z-index: 8;
+    touch-action: none;
+    cursor: grab;
     /* 抽出来才变厚 */
     --t: var(--t-thick, 60px);
     /* 拿在手上就立正，不再保留架上的歪斜 */
     transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(0deg);
   }
+  .bk.is-out.is-rotating {
+    cursor: grabbing;
+  }
   .bk.is-out .b3d__box,
   .bk.is-out:hover .b3d__box {
     /* --out-x 由脚本算出，把书挪到架子正中；--ry-out 由拖动控制朝向 */
+    will-change: transform;
     transform: translateX(calc(-50% + var(--out-x, 0px))) translateZ(calc(var(--dz) + 110px))
       rotateY(var(--ry-out, -28deg));
   }
-  /* 拖动转动时缩短过渡，跟手但不甩 */
+  /* 拖动转动时关闭过渡，逐帧跟手不卡顿 */
   .bk.is-rotating .b3d__box {
-    transition: transform 90ms linear;
+    transition: none !important;
   }
   /* 有一本被抽出来时，其余退到背景里去 */
   .bk.is-dim {
@@ -494,6 +500,8 @@
 
   /* ---------- 架子 ---------- */
   .stage {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: center;
     padding: 34px 0 4px;
@@ -529,6 +537,8 @@
 
   /* ---------- 书单 ---------- */
   .booklist {
+    position: relative;
+    z-index: 1;
     list-style: none;
     margin: 0;
     padding: 2px 26px 12px;
@@ -681,14 +691,14 @@
     }
     .stage-bg.is-visible { opacity: 1; }
 
-    #stage {
+    #closingWrap #stage {
       position: fixed;
       inset: 0;
       z-index: 5;
       opacity: 0;
       pointer-events: none;
     }
-    #stage.is-active {
+    #closingWrap #stage.is-active {
       opacity: 1;
       pointer-events: auto;
     }
@@ -700,8 +710,8 @@
       touch-action: manipulation;
     }
 
-    .vignette { display: none; }
-    .vignette.is-visible { opacity: 1; }
+    #closingWrap .vignette { display: none; }
+    #closingWrap .vignette.is-visible { opacity: 1; }
 
     /* DOM 阅读器层：通过时间线平滑缩放到 3D 书页尺寸后再交叉淡出 */
     .reader-layer {
@@ -909,7 +919,7 @@
     .dock-btn.is-active { background: var(--gold); color: #191612; font-weight: 600; }
     .dock-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.14); }
 
-    #error {
+    #closingWrap #error {
       display: none;
       position: fixed;
       inset: 0;

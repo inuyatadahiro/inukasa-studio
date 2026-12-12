@@ -84,7 +84,7 @@
       // 起始取景贴近阅读器满屏状态：书页高占屏 ~90%，阅读器缓慢拉远到与它重合
       // （旧版 0.80 边距 + 距离钳制会让手机端书页溢出屏宽，阅读器被迫放大裁切 = 跳变）
       startDist = Math.max(fitDist(pageW / 0.92, a), (H / 0.90) / (2 * TAN));
-      bookDist = Math.max(fitDist(W * 1.65, a), (H * 1.42) / (2 * TAN));
+      bookDist = Math.max(fitDist(isMobile() ? W * 1.95 : W * 1.65, a), (H * 1.42) / (2 * TAN));
       endDist = clamp(fitDist(4.6, a), 5.0, 9.5);
       rebuildCameraPath();
     }
@@ -672,7 +672,7 @@
     const TL = {
       pullB: 1.35,                                  // 阅读器从全屏缓慢拉远到与 3D 书页尺寸重合
       fadeA: 1.42, fadeB: 1.88,                     // 拉远完成、尺寸重合后，DOM 阅读器与 3D 书本交叉淡化
-      camA: 1.78,                                   // 交接完成后镜头再继续向外拉远
+      camA: 1.20,                                   // 与淡出同步开始拉远，避免定格裁切
       pagesA: 1.92, pGap: 0.065, pDur: 0.68,        // 14 张薄页依次合回
       coverA: 2.98, coverB: 3.82,                   // 封面合上
       antA: 3.58,                                   // 起飞前蓄力
@@ -693,23 +693,28 @@
 
     let camPath = null, lookPath = null;
     function buildCameraPath() {
-      const x0 = isMobile() ? 0 : -W * 0.5;
+      const mob = isMobile();
+      const x0 = mob ? 0 : -W * 0.5;
       const zBook = paperZ + bookDist;
       const zEnd = SHELF_POS.z + endDist;
       const zMid = lerp(zBook, zEnd, 0.62);
-      const zEarly = Math.max(startDist * 1.25, bookDist * 0.94);
+      const zEarly = Math.max(startDist * 1.22, bookDist * 0.94);
+      const camX1 = mob ? -0.08 : lerp(x0, 0.10, 0.7);
+      const camX2 = mob ? 0.08 : 0.40;
+      const lookX1 = mob ? -W * 0.12 : lerp(x0, 0.12, 0.7);
+      const lookX2 = mob ? -W * 0.16 : 0;
       camPath = new THREE.CatmullRomCurve3([
         new THREE.Vector3(x0, 0, startDist),
-        new THREE.Vector3(lerp(x0, 0.10, 0.7), 0.14, zEarly),
-        new THREE.Vector3(0.40, 0.28, zBook),
-        new THREE.Vector3(0.28, 0.40, zMid),
+        new THREE.Vector3(camX1, 0.14, zEarly),
+        new THREE.Vector3(camX2, 0.28, zBook),
+        new THREE.Vector3(mob ? 0.12 : 0.28, 0.40, zMid),
         new THREE.Vector3(0.0, 0.26, zEnd)
       ], false, 'catmullrom', 0.5);
       lookPath = new THREE.CatmullRomCurve3([
         new THREE.Vector3(x0, 0, 0),
-        new THREE.Vector3(lerp(x0, 0.12, 0.7), 0, -0.05),
-        new THREE.Vector3(0, -0.02, paperZ),
-        new THREE.Vector3(0.10, -0.14, -2.2),
+        new THREE.Vector3(lookX1, 0, -0.05),
+        new THREE.Vector3(lookX2, -0.02, paperZ),
+        new THREE.Vector3(0.06, -0.14, -2.2),
         new THREE.Vector3(0, -0.20, SHELF_POS.z)
       ], false, 'catmullrom', 0.5);
     }

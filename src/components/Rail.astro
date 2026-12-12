@@ -749,7 +749,7 @@ const bookData = Object.fromEntries(
         bookOpenPromise = (async () => {
           const css = document.createElement('link');
           css.rel = 'stylesheet';
-          css.href = '/css/book-open.css?v=3';
+          css.href = '/css/book-open.css?v=4';
           document.head.appendChild(css);
           // 运行时懒加载的静态脚本，不进打包
           const url = '/js/book-open.js?v=4';

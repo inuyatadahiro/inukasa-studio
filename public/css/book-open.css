@@ -1,5 +1,5 @@
 /* 开书动画样式 — 懒加载，作用域 #bookOpen。源模块：design/reader-book-open.html */
-#bookOpen, #bookOpen * { box-sizing: border-box; }#bookOpen #stage { position: fixed; inset: 0; }#bookOpen canvas { display: block; width: 100%; height: 100%; cursor: default; outline: none; touch-action: manipulation; }#bookOpen .vignette {
+#bookOpen, #bookOpen * { box-sizing: border-box; }#bookOpen #stage { position: fixed; inset: 0; opacity: 1; z-index: 1; }#bookOpen canvas { display: block; width: 100%; height: 100%; cursor: default; outline: none; touch-action: manipulation; }#bookOpen .vignette {
       display: none;
       pointer-events: none; position: fixed; inset: 0; z-index: 2;
       background: radial-gradient(ellipse at center, transparent 46%, rgba(122, 98, 62, .14) 100%);

@@ -21,7 +21,7 @@ const bookData = Object.fromEntries(
 );
 ---
 
-<link rel="stylesheet" href="/css/reader.css?v=3" />
+<link rel="stylesheet" href="/css/reader.css?v=5" />
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -305,7 +305,7 @@ const bookData = Object.fromEntries(
   var closePromise = null;
   function loadClose() {
     if (!closePromise) {
-      closePromise = import('/js/book-close.js?v=2').then(function () {
+      closePromise = import('/js/book-close.js?v=3').then(function () {
         return window.closingBridge;
       });
       closePromise.catch(function () { closePromise = null; });
@@ -399,6 +399,21 @@ const bookData = Object.fromEntries(
     state = 'shelf';
   });
 
+  ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchend', 'touchmove', 'pointerdown', 'pointerup', 'pointermove'].forEach(function (evName) {
+    flipClose.addEventListener(evName, function (e) { e.stopPropagation(); }, { passive: false });
+  });
+  ['mousemove', 'pointermove'].forEach(function (evName) {
+    window.addEventListener(evName, function (e) {
+      if (state !== 'reading' || flipClose.style.display === 'none') return;
+      var r = flipClose.getBoundingClientRect();
+      if (!r.width) return;
+      var pad = 16;
+      if (e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad) {
+        e.stopPropagation();
+      }
+    }, true);
+  });
+
   flipClose.addEventListener('click', function () {
     if (state !== 'reading' || !pages.length) return;
     state = 'closing';
@@ -456,13 +471,13 @@ const bookData = Object.fromEntries(
   };
 
   var bookOpenEl = $('#bookOpen');
-  var bookOpenPromise = null, bridging = false;
+  var bookOpenPromise = null, bridging = false, bridgeFallbackT = 0;
   function loadBookOpen() {
     if (!bookOpenPromise) {
       bookOpenPromise = (async function () {
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = '/css/book-open.css?v=3';
+        css.href = '/css/book-open.css?v=4';
         document.head.appendChild(css);
         await import('/js/book-open.js?v=4');
         return window.floatingBook;
@@ -539,6 +554,7 @@ const bookData = Object.fromEntries(
         ]);
       };
       fb.config.onEnterReader = function () {
+        clearTimeout(bridgeFallbackT);
         bridging = false;
         if (id === 'x-1') {
           bookOpenEl.classList.remove('show');
@@ -551,21 +567,27 @@ const bookData = Object.fromEntries(
         }
       };
       if (fb.replay) fb.replay();
+      var curRy = parseFloat(bk.style.getPropertyValue('--ry-out'));
+      if (isNaN(curRy)) curRy = REST_RY;
       var rect = bk.querySelector('.b3d__box').getBoundingClientRect();
-      fb.prepare({ angleDeg: REST_RY, rect: rect });
+      fb.prepare({ angleDeg: curRy, rect: rect });
       bookOpenEl.classList.add('show');
       bk.style.opacity = '0';
       setTimeout(function () { bk.style.display = 'none'; }, 260);
       setTimeout(function () { fb.start(); }, 200);
-      setTimeout(function () {
+      clearTimeout(bridgeFallbackT);
+      bridgeFallbackT = setTimeout(function () {
         if (bridging) {
           bridging = false;
           bookOpenEl.classList.remove('show');
+          if (fb.unprepare) fb.unprepare();
+          if (fb.replay) fb.replay();
           if (id === 'x-1') { clearOut(); showReader(); }
           else location.href = '/read/' + id;
         }
-      }, 10000);
+      }, 20000);
     }).catch(function (err) {
+      clearTimeout(bridgeFallbackT);
       bridging = false;
       var h = $('#shelfHint'); if (h) h.textContent = '开书失败: ' + (err && err.message || err);
       if (id === 'x-1') { clearOut(); showReader(); }
@@ -573,10 +595,73 @@ const bookData = Object.fromEntries(
     });
   }
 
-  plank.addEventListener('click', function (e) {
+  var stageEl = $('.stage') || plank;
+  var dragBk = null, dragStartX = 0, dragStartRy = REST_RY, dragTargetRy = REST_RY;
+  var dragRaf = 0, dragPid = null, didDrag = false, suppressClickUntil = 0;
+  var findHitOutBk = function (e) {
+    var bk = e.target && e.target.closest ? e.target.closest('.bk.is-out') : null;
+    if (bk) return bk;
+    var outBk = plank.querySelector('.bk.is-out');
+    if (!outBk) return null;
+    var box = outBk.querySelector('.b3d__box');
+    if (!box) return null;
+    var br = box.getBoundingClientRect();
+    if (e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom) {
+      return outBk;
+    }
+    return null;
+  };
+  stageEl.addEventListener('pointerdown', function (e) {
     if (state === 'closing') state = 'shelf';
     if (state !== 'shelf') return;
-    var bk = e.target.closest('.bk');
+    var bk = findHitOutBk(e);
+    if (!bk) return;
+    e.preventDefault();
+    dragBk = bk;
+    dragPid = e.pointerId;
+    dragStartX = e.clientX;
+    var cur = parseFloat(bk.style.getPropertyValue('--ry-out'));
+    dragStartRy = isNaN(cur) ? REST_RY : cur;
+    dragTargetRy = dragStartRy;
+    didDrag = false;
+    bk.classList.add('is-rotating');
+    try { bk.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragBk) return;
+    var dx = e.clientX - dragStartX;
+    if (!didDrag && Math.abs(dx) > 5) didDrag = true;
+    if (!didDrag) return;
+    dragTargetRy = Math.max(-180, Math.min(180, dragStartRy + dx * 0.45));
+    if (!dragRaf) {
+      dragRaf = requestAnimationFrame(function () {
+        dragRaf = 0;
+        if (dragBk) dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
+      });
+    }
+  });
+  var endDrag = function () {
+    if (!dragBk) return;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    if (didDrag) {
+      dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
+      suppressClickUntil = Date.now() + 120;
+    }
+    dragBk.classList.remove('is-rotating');
+    if (dragPid !== null) {
+      try { dragBk.releasePointerCapture(dragPid); } catch (_) {}
+      dragPid = null;
+    }
+    dragBk = null;
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  plank.addEventListener('click', function (e) {
+    if (Date.now() < suppressClickUntil) return;
+    if (state === 'closing') state = 'shelf';
+    if (state !== 'shelf') return;
+    var bk = findHitOutBk(e) || e.target.closest('.bk');
     if (!bk) { clearOut(); return; }
     if (bk.classList.contains('is-out')) bridgeOpen(bk);
     else setOut(bk);
