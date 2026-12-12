@@ -436,7 +436,7 @@ const bookData = Object.fromEntries(
       el.style.display = '';
     });
   };
-  var setOut = function (bk) {
+  var setOut = function (bk) { var h=$('#shelfHint'); if(h) h.textContent='已抽出 '+bk.dataset.id+' 再点打开';
     var pr = plank.getBoundingClientRect();
     var br = bk.getBoundingClientRect();
     var dx = pr.left + pr.width / 2 - (br.left + br.width / 2);
@@ -504,7 +504,7 @@ const bookData = Object.fromEntries(
       else location.href = '/read/' + id;
       return;
     }
-    bridging = true;
+    bridging = true; var h2=$('#shelfHint'); if(h2) h2.textContent='开书中 '+id;
     state = 'opening';
     Promise.race([
       loadBookOpen(),
