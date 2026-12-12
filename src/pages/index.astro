@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Atmosphere from '../components/Atmosphere.astro';
+import EventStage from '../components/EventStage.astro';
 import { site } from '../data/site.ts';
 
 /**
@@ -205,6 +206,7 @@ const boards: Board[] = source;
       </div>
       </div>
     </main>
+    <EventStage />
   </div>
 
   <!-- 登录 / 注册弹层 -->

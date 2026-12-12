@@ -1,0 +1,1024 @@
+---
+// 第一季启航篇完结活动舞台（克劳德排轴，素材 R2 event/）
+---
+<div class="runway" id="runway">
+    <section class="celebration-stage" id="celebrationStage">
+
+      <!-- 背景：富士山夜景（图片 1/5） -->
+      <div class="bg-fuji-wrap" id="bgFujiWrap">
+        <img class="bg-fuji-img" id="bgFujiImg" src="https://media.inukasastudio.com/event/fuji.webp" alt="富士山夜晚背景" />
+      </div>
+      <div class="bg-night-overlay"></div>
+
+      <div class="stars-layer" id="starsLayer"><div class="stars-twinkle a"></div><div class="stars-twinkle b"></div></div>
+
+      <!-- 月亮 -->
+      <div class="moon-wrap" id="moonWrap" aria-hidden="true"><div class="moon-halo"></div><div class="moon"></div></div>
+
+      <!-- 水面：底色 → canvas(倒影/波纹/月光/花火碎光) → 岸边薄雾 -->
+      <div class="water-base" id="waterBase" aria-hidden="true"></div>
+      <canvas id="waterCanvas" aria-hidden="true"></canvas>
+      <div class="water-mist" id="waterMist" aria-hidden="true"></div>
+
+      <!-- 花火 -->
+      <canvas id="fireworksCanvas"></canvas>
+
+      <!-- 左上角双 Logo（图片 2/5 犬笠工作室，3/5 大愿陟遐） -->
+      <div class="stage-logos" id="stageLogos">
+        <img class="logo-inugasa" id="logoInugasa" src="https://media.inukasastudio.com/event/logo-inugasa.webp" alt="犬笠工作室" />
+        <img class="logo-dayuan" id="logoDayuan" src="https://media.inukasastudio.com/event/logo-dayuan.webp" alt="大愿陟遐" />
+      </div>
+
+      <!-- 左侧樱花树（图片 4/5） -->
+      <div class="tree-left-slide" id="treeLeftSlide">
+        <div class="tree-left-sway"><img src="https://media.inukasastudio.com/event/sakura-tree.webp" alt="左侧樱花树" /></div>
+      </div>
+
+      <!-- 右侧迎客松（图片 5/5） -->
+      <div class="tree-right-slide" id="treeRightSlide">
+        <div class="tree-right-sway"><img src="https://media.inukasastudio.com/event/pine-tree.webp" alt="右侧迎客松" /></div>
+      </div>
+
+      <div class="foreground-mist"></div>
+      <div class="petals-layer" id="petalsLayer"></div>
+
+      <!-- 文字与按钮 -->
+      <main class="event-center">
+        <div class="event-hero" id="eventHero">
+          <h2 class="event-title" aria-label="大愿陟遐 第一季启航篇 完结特别活动">
+            <span class="tl tl-1" id="tl1">大愿陟遐</span>
+            <span class="tl tl-2" id="tl2">第一季启航篇</span>
+            <span class="tl tl-3" id="tl3">完结特别活动</span>
+          </h2>
+          <div class="event-status" id="eventStatus">开催中</div>
+          <button type="button" class="cta-btn" id="btnJoinEvent">去参加</button>
+        </div>
+      </main>
+
+      <!-- 第一屏占位：宣纸。下滑时它渐暗入夜然后消失。 -->
+      <div class="paper" id="paper" aria-hidden="true">
+        <div class="paper-dusk" id="paperDusk"></div>
+        <div class="paper-night" id="paperNight"></div>
+        <div class="paper-hint" id="paperHint"><span>向下滑动</span><i></i></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 参加活动弹窗 -->
+  <div class="modal-backdrop" id="joinModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="btnCloseModal" aria-label="关闭弹窗">×</button>
+      <h3 id="modalTitle">大愿陟遐第一季启航篇完结特别活动</h3>
+      <p>留下你的昵称，为《大愿陟遐》点亮富士山夜空专属花火。</p>
+      <div class="checkin-box">
+        <input type="text" id="readerNameInput" placeholder="输入你的昵称（可选）" maxlength="24" />
+        <button type="button" class="cta-btn" id="btnConfirmJoin" style="width: 100%;">确认前往</button>
+      </div>
+      <div class="modal-result" id="modalResult"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =====================================================================
+       ① 可调参数（位置类）
+       horizon : 水平线/湖岸线在画面高度的比例（0.64 = 从上往下 64% 处开始是水）
+                 —— 对着你的富士山图，把它调到山脚与湖面交界的位置
+       moonX/Y : 月亮中心位置（占画面宽/高的比例）；月光光带会自动落在 moonX 下方
+       ===================================================================== */
+    const CONFIG = { horizon: 0.64, moonX: 0.78, moonY: 0.15 };
+
+    /* =====================================================================
+       ② 排轴：整段入场动画就是下面这张表。
+       每一项是 [开始, 结束]，数值是「整段下滑进度」0~1。
+       想让某个元素早点/晚点出现、快一点/慢一点，只改这里的数字。
+       ===================================================================== */
+    const T = {
+      // —— 1. 宣纸入夜
+      hint:      [0.00, 0.05],  // “向下滑动”提示消失
+      paperDusk: [0.00, 0.12],  // 宣纸染上黄昏
+      paperNight:[0.08, 0.22],  // 黄昏压成夜蓝
+      paperFade: [0.16, 0.30],  // 宣纸层整体淡出，露出夜景
+      fuji:      [0.14, 0.42],  // 富士山从下方升起 + 淡入
+      stars:     [0.20, 0.42],  // 星空
+      water:     [0.22, 0.46],  // 水面（倒影/波纹）显现
+      moon:      [0.28, 0.48],  // 月亮升起，光带同时落到水面
+      // —— 2. 两棵树推进（右边略错峰）
+      treeLeft:  [0.30, 0.58],
+      treePine:  [0.36, 0.62],
+      // —— 3. 双 logo 聚拢（和两棵树几乎同时归位）
+      logoDayuan:  [0.40, 0.58], // 右边“大愿陟遐”：路程更远、时间更短 → 更快
+      logoInugasa: [0.42, 0.62], // 左边“犬笠工作室”
+      // —— 4. 文字逐行浮现
+      line1:     [0.64, 0.74],
+      line2:     [0.69, 0.79],
+      line3:     [0.73, 0.83],
+      status:    [0.78, 0.87],
+      // —— 5. 按钮 + 花火
+      cta:       [0.84, 0.93],
+      fire:      0.86            // 进度越过它，花火开始自动施放；往回滚会停
+    };
+
+    /* ---------- 工具 ---------- */
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = {
+      lin: (t) => t,
+      outCubic: (t) => 1 - Math.pow(1 - t, 3),
+      outQuart: (t) => 1 - Math.pow(1 - t, 4),
+      outExpo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+      inOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+      outBack: (t) => { const c1 = 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+    };
+    /* 取区间 [a,b] 内的局部进度并套缓动 */
+    const seg = (p, r, fn) => (fn || ease.lin)(clamp((p - r[0]) / (r[1] - r[0]), 0, 1));
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------- 元素 ---------- */
+    const runway = $("runway"), stage = $("celebrationStage");
+    const paper = $("paper"), paperDusk = $("paperDusk"), paperNight = $("paperNight"), paperHint = $("paperHint");
+    const bgFujiWrap = $("bgFujiWrap"), bgImg = $("bgFujiImg");
+    const starsLayer = $("starsLayer"), moonWrap = $("moonWrap");
+    const waterBase = $("waterBase"), waterCanvas = $("waterCanvas"), waterMist = $("waterMist");
+    const fwCanvas = $("fireworksCanvas");
+    const treeLeft = $("treeLeftSlide"), treeRight = $("treeRightSlide");
+    const stageLogos = $("stageLogos"), logoInugasa = $("logoInugasa"), logoDayuan = $("logoDayuan");
+    const tl1 = $("tl1"), tl2 = $("tl2"), tl3 = $("tl3"), statusEl = $("eventStatus"), ctaBtn = $("btnJoinEvent");
+    const petalsLayer = $("petalsLayer");
+    const joinModal = $("joinModal"), modalResult = $("modalResult"), readerNameInput = $("readerNameInput");
+
+    stage.style.setProperty("--horizon", CONFIG.horizon);
+    stage.style.setProperty("--moon-x", (CONFIG.moonX * 100) + "%");
+    stage.style.setProperty("--moon-y", (CONFIG.moonY * 100) + "%");
+
+    /* ---------- 尺寸 ---------- */
+    let cw = 0, ch = 0, dpr = 1, horizonPx = 0;
+    let wcw = 0, wch = 0, wdpr = 1;
+    const fctx = fwCanvas.getContext("2d");
+    const wctx = waterCanvas.getContext("2d");
+    const bgState = { ry: 0, b: 1 };         // 背景当前的位移/缩放，倒影要跟着走
+    let logoStartX = { inugasa: -300, dayuan: 300 };
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = stage.clientWidth; ch = stage.clientHeight;
+      horizonPx = CONFIG.horizon * ch;
+      fwCanvas.width = Math.floor(cw * dpr); fwCanvas.height = Math.floor(ch * dpr);
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      wdpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      wcw = cw; wch = Math.max(1, ch - horizonPx);
+      waterCanvas.width = Math.floor(wcw * wdpr); waterCanvas.height = Math.floor(wch * wdpr);
+      wctx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+      measureLogos();
+      coverMap();
+    }
+
+    /* 双 logo 的起点：左边从屏幕左外，右边从屏幕右外，终点都是各自在 flex 里的自然位置 */
+    function measureLogos() {
+      const baseL = stageLogos.offsetLeft;
+      logoStartX.inugasa = -(baseL + logoInugasa.offsetLeft + logoInugasa.offsetWidth + 24);
+      logoStartX.dayuan = cw - (baseL + logoDayuan.offsetLeft) + 24;
+    }
+
+    /* ---------- 樱花瓣 ---------- */
+    function initPetals() {
+      const count = reduceMotion ? 0 : (window.innerWidth < 768 ? 10 : 18);
+      petalsLayer.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        p.className = "petal";
+        p.style.left = (Math.random() * 88) + "%";
+        p.style.animationDuration = (6 + Math.random() * 5.5).toFixed(2) + "s";
+        p.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
+        const s = 0.75 + Math.random() * 0.65;
+        p.style.width = Math.round(12 * s) + "px";
+        p.style.height = Math.round(9 * s) + "px";
+        petalsLayer.appendChild(p);
+      }
+    }
+
+    /* =====================================================================
+       ③ 水面倒影：把背景图按水平线翻转，切成细条，每条左右轻微抖动 → 真实的水波倒影
+       ===================================================================== */
+    let mirrorSrc = null, mirrorK = 1;           // 烘焙后的低清倒影源图
+    const cover = { s: 1, ox: 0, oy: 0, iw: 1, ih: 1 };
+    const BG_ORIGIN = { x: 0.72, y: 0.85 };       // 与 CSS transform-origin 保持一致
+
+    function coverMap() {
+      const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
+      if (!iw || !ih) return;
+      const pos = (getComputedStyle(bgImg).objectPosition || "72% 100%").split(" ").map(parseFloat);
+      const px = isFinite(pos[0]) ? pos[0] / 100 : 0.72, py = isFinite(pos[1]) ? pos[1] / 100 : 1;
+      const s = Math.max(cw / iw, ch / ih);
+      cover.s = s; cover.iw = iw; cover.ih = ih;
+      cover.ox = (cw - iw * s) * px; cover.oy = (ch - ih * s) * py;
+    }
+
+    /* 把 CSS 里 .bg-fuji-img 的 filter（brightness/contrast/saturate/hue-rotate）烘进倒影源图，
+       这样倒影和背景颜色一致，也避开 Safari 对 ctx.filter 的支持问题 */
+    function bakeMirror() {
+      if (!bgImg.naturalWidth) return;
+      try {
+        const w = Math.min(720, bgImg.naturalWidth);
+        const h = Math.round(bgImg.naturalHeight * w / bgImg.naturalWidth);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const x = c.getContext("2d"); x.drawImage(bgImg, 0, 0, w, h);
+        const im = x.getImageData(0, 0, w, h), d = im.data;
+        const B = 0.48, C = 1.18, S = 1.06, th = -16 * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
+        const sat = [
+          [0.213 + 0.787 * S, 0.715 - 0.715 * S, 0.072 - 0.072 * S],
+          [0.213 - 0.213 * S, 0.715 + 0.285 * S, 0.072 - 0.072 * S],
+          [0.213 - 0.213 * S, 0.715 - 0.715 * S, 0.072 + 0.928 * S]];
+        const hue = [
+          [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928],
+          [0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.140, 0.072 - co * 0.072 - si * 0.283],
+          [0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072]];
+        const M = [0, 1, 2].map((i) => [0, 1, 2].map((j) => hue[i][0] * sat[0][j] + hue[i][1] * sat[1][j] + hue[i][2] * sat[2][j]));
+        for (let i = 0; i < d.length; i += 4) {
+          let r = d[i] / 255 * B, g = d[i + 1] / 255 * B, b = d[i + 2] / 255 * B;
+          r = clamp((r - 0.5) * C + 0.5, 0, 1); g = clamp((g - 0.5) * C + 0.5, 0, 1); b = clamp((b - 0.5) * C + 0.5, 0, 1);
+          d[i]     = clamp(M[0][0] * r + M[0][1] * g + M[0][2] * b, 0, 1) * 255;
+          d[i + 1] = clamp(M[1][0] * r + M[1][1] * g + M[1][2] * b, 0, 1) * 255;
+          d[i + 2] = clamp(M[2][0] * r + M[2][1] * g + M[2][2] * b, 0, 1) * 255;
+        }
+        x.putImageData(im, 0, 0);
+        mirrorSrc = c; mirrorK = w / bgImg.naturalWidth;
+      } catch (e) { mirrorSrc = null; }   // 取像素失败就不画倒影，其余照常
+    }
+    function onBgReady() { coverMap(); bakeMirror(); }
+    if (bgImg.complete && bgImg.naturalWidth) onBgReady(); else bgImg.addEventListener("load", onBgReady);
+    [logoInugasa, logoDayuan].forEach((im) => { if (!im.complete) im.addEventListener("load", measureLogos); });
+
+    /* 屏幕坐标 → 图片像素坐标（反推 CSS 的 translate + scale + cover） */
+    const OX = () => BG_ORIGIN.x * cw, OY = () => BG_ORIGIN.y * ch;
+    const yToV = (ys) => ((OY() + (ys - bgState.ry - OY()) / bgState.b) - cover.oy) / cover.s;
+    const xToU = (xs) => ((OX() + (xs - OX()) / bgState.b) - cover.ox) / cover.s;
+
+    /* ---- 水面粒子：只生成一次 ---- */
+    function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const rnd = mulberry32(20261213);
+    const ripples = [], glints = [], sparkles = [];
+    for (let i = 0; i < 64; i++) ripples.push({ f: Math.pow(rnd(), 0.8), x: rnd(), len: 0.05 + rnd() * 0.16, sp: 3 + rnd() * 9, a: 0.05 + rnd() * 0.12, ph: rnd() * 6.28 });
+    for (let i = 0; i < 110; i++) glints.push({ f: Math.pow(rnd(), 1.15), nx: (rnd() + rnd() + rnd() - 1.5) / 1.5, len: 0.2 + rnd() * 0.8, ph: rnd() * 6.28, sp: 0.9 + rnd() * 2.6 });
+    for (let i = 0; i < 46; i++) sparkles.push({ f: rnd(), x: rnd(), len: 0.2 + rnd() * 0.5, ph: rnd() * 6.28, sp: 0.6 + rnd() * 1.8 });
+
+    const KC = 0.82;      // 倒影纵向压缩（<1 更像斜视角下的水面）
+    const STRIP = 4;      // 倒影切条高度(px)
+
+    function drawWater(t, S) {
+      const w = wcw, h = wch, u = w / 390;
+      wctx.clearRect(0, 0, w, h);
+      if (S.water <= 0.001) return;
+
+      /* A. 山体倒影 */
+      if (mirrorSrc) {
+        const amp = (reduceMotion ? 0 : 1.6) * u, n = Math.ceil(h / STRIP);
+        for (let i = 0; i < n; i++) {
+          const d = i * STRIP, f = d / h;
+          const a = (0.62 * Math.pow(1 - f, 1.35) + 0.03) * S.water;
+          if (a < 0.02) continue;
+          const v1 = yToV(horizonPx - d / KC), v0 = yToV(horizonPx - (d + STRIP) / KC);
+          if (v1 <= 0 || v0 >= cover.ih) continue;
+          const u0 = xToU(-14), u1 = xToU(w + 14);
+          const dx = Math.sin(t * 1.35 + i * 0.52) * amp * (0.35 + f * 1.3) + Math.sin(t * 0.62 + i * 0.17) * amp * 0.6;
+          wctx.save();
+          wctx.globalAlpha = a;
+          wctx.translate(0, d + STRIP); wctx.scale(1, -1);
+          const sv0 = clamp(v0, 0, cover.ih), sv1 = clamp(v1, 0, cover.ih);
+          wctx.drawImage(mirrorSrc, clamp(u0, 0, cover.iw) * mirrorK, sv0 * mirrorK, Math.max(1, (clamp(u1, 0, cover.iw) - clamp(u0, 0, cover.iw)) * mirrorK), Math.max(1, (sv1 - sv0) * mirrorK), dx - 14, 0, w + 28, STRIP + 0.6);
+          wctx.restore();
+        }
+      }
+
+      /* B. 横向波纹线：近大远小，向两侧缓慢漂移 */
+      wctx.lineCap = "round";
+      for (const r of ripples) {
+        const y = Math.pow(r.f, 1.55) * h * 0.97 + 2;
+        const f = y / h;
+        const x = ((r.x * (w + 160) + t * r.sp * (0.4 + f) * (reduceMotion ? 0 : 1)) % (w + 160)) - 80;
+        const len = r.len * w * (0.4 + f * 1.4);
+        const a = r.a * (0.55 + 0.45 * Math.sin(t * 0.9 + r.ph)) * S.water * (1 - f * 0.35);
+        wctx.strokeStyle = "rgba(176,206,240," + a.toFixed(3) + ")";
+        wctx.lineWidth = 0.6 + f * 1.4;
+        wctx.beginPath(); wctx.moveTo(x - len / 2, y); wctx.lineTo(x + len / 2, y); wctx.stroke();
+      }
+
+      wctx.globalCompositeOperation = "lighter";
+
+      /* C. 月光光带：一团柔光 + 许多横向拉长、随水波闪烁的碎光 */
+      const mx = CONFIG.moonX * w;
+      if (S.moon > 0.01) {
+        wctx.save();
+        const rx = w * 0.2, ry = h * 0.95;
+        wctx.translate(mx, 0); wctx.scale(1, ry / rx);
+        const g = wctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        g.addColorStop(0, "rgba(255,238,196," + (0.2 * S.moon).toFixed(3) + ")");
+        g.addColorStop(0.45, "rgba(190,205,245," + (0.08 * S.moon).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(150,175,230,0)");
+        wctx.fillStyle = g; wctx.beginPath(); wctx.arc(0, 0, rx, 0, 6.2832); wctx.fill();
+        wctx.restore();
+
+        for (const q of glints) {
+          const y = q.f * h * 0.96 + 1.5;
+          const spread = w * (0.03 + 0.17 * q.f);
+          const x = mx + q.nx * spread + Math.sin(t * 0.8 + q.ph) * 3 * u;
+          const fl = Math.pow(Math.max(0, Math.sin(t * q.sp + q.ph)), 2.2);
+          const a = fl * (0.9 - 0.55 * q.f) * (1 - q.nx * q.nx) * S.moon;
+          if (a < 0.03) continue;
+          const len = (12 + q.len * 78) * (0.35 + q.f * 1.1) * (1 - Math.abs(q.nx) * 0.35) * u;
+          wctx.strokeStyle = "rgba(255,243,208," + a.toFixed(3) + ")";
+          wctx.lineWidth = 0.9 + q.f * 2.2;
+          wctx.beginPath(); wctx.moveTo(x - len / 2, y); wctx.lineTo(x + len / 2, y); wctx.stroke();
+        }
+      }
+
+      /* D. 水面零星星光 */
+      for (const q of sparkles) {
+        const fl = Math.pow(Math.max(0, Math.sin(t * q.sp + q.ph)), 3);
+        const a = fl * 0.35 * S.water; if (a < 0.03) continue;
+        const y = Math.pow(q.f, 1.3) * h * 0.9 + 3, len = (6 + q.len * 26) * (0.4 + q.f) * u;
+        wctx.strokeStyle = "rgba(205,225,255," + a.toFixed(3) + ")"; wctx.lineWidth = 0.8 + q.f;
+        wctx.beginPath(); wctx.moveTo(q.x * w - len / 2, y); wctx.lineTo(q.x * w + len / 2, y); wctx.stroke();
+      }
+
+      /* E. 花火倒影：粒子镜像到水里，横向拉长并随波抖动，颜色跟着花火走 */
+      if (fwReady) {
+        for (const g of glows) {
+          const rr = g.r * (0.9 + 0.1 * Math.sin(t * 5 + g.x));
+          wctx.save(); wctx.translate(g.x, 18 * u); wctx.scale(1, 0.2);   // 压扁成贴着岸线的横向光斑
+          const gr = wctx.createRadialGradient(0, 0, 0, 0, 0, rr);
+          gr.addColorStop(0, g.color); gr.addColorStop(1, "rgba(0,0,0,0)");
+          wctx.globalAlpha = clamp(g.alpha, 0, 1) * 0.8; wctx.fillStyle = gr;
+          wctx.beginPath(); wctx.arc(0, 0, rr, 0, 6.2832); wctx.fill(); wctx.restore();
+        }
+        for (const p of particles) {
+          if (p.y >= horizonPx) continue;
+          const ly = (horizonPx - p.y) * 0.55;
+          if (ly > h) continue;
+          const a = clamp(p.alpha, 0, 1) * 0.42 * (1 - ly / h);
+          if (a < 0.03) continue;
+          const jx = Math.sin(t * 6 + ly * 0.16 + p.x * 0.05) * (1.2 + ly / h * 3.2) * u;
+          const len = (3.5 + p.size * 2.6 + ly * 0.045) * u;
+          wctx.globalAlpha = a; wctx.strokeStyle = p.color; wctx.lineWidth = 1 + ly / h * 1.2;
+          wctx.beginPath(); wctx.moveTo(p.x + jx - len / 2, ly); wctx.lineTo(p.x + jx + len / 2, ly); wctx.stroke();
+        }
+        wctx.globalAlpha = 1;
+      }
+      wctx.globalCompositeOperation = "source-over";
+    }
+
+    /* =====================================================================
+       ④ 花火（物理粒子，保留你原来的手感；加了火花尾迹、天空闪光、触水熄灭、按时间步长）
+       ===================================================================== */
+    const rockets = [], particles = [], glows = [], flashes = [], sparks = [];
+    let fwReady = false, fireOn = false, lastAutoLaunch = 0;
+    const PALETTES = [
+      { primary: "#ffd875", secondary: "#ff9f43", core: "#fff7d6" },
+      { primary: "#ffb7c5", secondary: "#ff6b81", core: "#fff0f3" },
+      { primary: "#ffd875", secondary: "#7ef9ff", core: "#ffffff" },
+      { primary: "#ff7979", secondary: "#f6e58d", core: "#ffecec" },
+      { primary: "#e0aaff", secondary: "#ffd875", core: "#f8edff" }
+    ];
+
+    function launchRocket(targetX, targetY) {
+      const tx = targetX !== undefined ? targetX : cw * (0.2 + Math.random() * 0.62);
+      const ty = targetY !== undefined ? targetY : ch * (0.14 + Math.random() * 0.28);
+      const sx = tx + (Math.random() - 0.5) * 40, sy = horizonPx * 0.98;
+      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      const r = Math.random();
+      rockets.push({ sx, sy, tx, ty, x: sx, y: sy, life: 0, maxLife: 46, palette, type: r < 0.25 ? "willow" : (r < 0.55 ? "double" : "chrysanthemum"), trail: [] });
+      fwReady = true;
+    }
+
+    function explode(x, y, palette, type) {
+      const mobile = cw < 768, count = mobile ? 48 : 82, scale = mobile ? 0.72 : 1;
+      glows.push({ x, color: palette.primary, r: mobile ? 46 : 80, alpha: 0.5 });
+      flashes.push({ x, y, color: palette.primary, r: (mobile ? 150 : 230), alpha: 0.2 });
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08, sp = (2.6 + Math.random() * 2.8) * scale;
+        particles.push({
+          x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          color: i % 3 === 0 ? palette.secondary : palette.primary, core: palette.core, alpha: 1,
+          decay: type === "willow" ? 0.0085 + Math.random() * 0.005 : 0.012 + Math.random() * 0.008,
+          drag: type === "willow" ? 0.975 : 0.962, gravity: type === "willow" ? 0.058 : 0.038,
+          size: type === "willow" ? 2.1 : 2.3, twinkle: Math.random() < 0.45, px: x, py: y
+        });
+      }
+      if (type === "double") {
+        const inner = Math.floor(count * 0.45);
+        for (let j = 0; j < inner; j++) {
+          const ang = (Math.PI * 2 * j) / inner, sp = (1.5 + Math.random() * 0.9) * scale;
+          particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, color: palette.core, core: "#fff", alpha: 1,
+            decay: 0.017 + Math.random() * 0.007, drag: 0.955, gravity: 0.032, size: 2.0, twinkle: true, px: x, py: y });
+        }
+      }
+    }
+
+    function stepFireworks(now, s) {
+      fctx.globalCompositeOperation = "destination-out";
+      fctx.fillStyle = "rgba(0,0,0," + clamp(0.22 * s, 0.1, 0.5).toFixed(3) + ")";
+      fctx.fillRect(0, 0, cw, ch);
+      fctx.globalCompositeOperation = "lighter";
+
+      if (fireOn && now - lastAutoLaunch > (cw < 768 ? 1500 : 1250)) {
+        lastAutoLaunch = now;
+        launchRocket();
+        if (Math.random() < 0.35) setTimeout(function () { if (fireOn) launchRocket(); }, 280);
+      }
+
+      /* 天空闪光（爆炸瞬间照亮夜空） */
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i]; f.alpha -= 0.012 * s;
+        if (f.alpha <= 0.005) { flashes.splice(i, 1); continue; }
+        const g = fctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        g.addColorStop(0, f.color); g.addColorStop(1, "rgba(0,0,0,0)");
+        fctx.globalAlpha = f.alpha * 0.55; fctx.fillStyle = g;
+        fctx.beginPath(); fctx.arc(f.x, f.y, f.r, 0, 6.2832); fctx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.life += s;
+        const t = clamp(r.life / r.maxLife, 0, 1), e = 1 - Math.pow(1 - t, 2.2);   // 先快后慢，像真的升空减速
+        r.x = lerp(r.sx, r.tx, e) + Math.sin(r.life * 0.45) * 1.2 * (1 - t);
+        r.y = lerp(r.sy, r.ty, e);
+        r.trail.push({ x: r.x, y: r.y }); if (r.trail.length > 9) r.trail.shift();
+        if (Math.random() < 0.7) sparks.push({ x: r.x, y: r.y, vx: (Math.random() - 0.5) * 0.6, vy: 0.4 + Math.random() * 0.8, a: 0.9 });
+
+        fctx.globalAlpha = 0.8; fctx.beginPath();
+        r.trail.forEach(function (pt, k) { k ? fctx.lineTo(pt.x, pt.y) : fctx.moveTo(pt.x, pt.y); });
+        fctx.lineTo(r.x, r.y); fctx.strokeStyle = "rgba(255,224,150,.8)"; fctx.lineWidth = 2; fctx.lineCap = "round"; fctx.stroke();
+        fctx.globalAlpha = 1; fctx.beginPath(); fctx.arc(r.x, r.y, 2.4, 0, 6.2832); fctx.fillStyle = "#fff6d6"; fctx.fill();
+
+        if (t >= 1) { explode(r.x, r.y, r.palette, r.type); rockets.splice(i, 1); }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const k = sparks[i]; k.x += k.vx * s; k.y += k.vy * s; k.a -= 0.06 * s;
+        if (k.a <= 0) { sparks.splice(i, 1); continue; }
+        fctx.globalAlpha = k.a; fctx.fillStyle = "#ffd98a"; fctx.fillRect(k.x - 0.7, k.y - 0.7, 1.4, 1.4);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.px = p.x; p.py = p.y;
+        const dr = Math.pow(p.drag, s);
+        p.vx *= dr; p.vy *= dr; p.vy += p.gravity * s; p.x += p.vx * s; p.y += p.vy * s;
+        p.alpha -= p.decay * s;
+        if (p.y > horizonPx) p.alpha -= 0.12 * s;       // 落到水面就熄灭
+        if (p.alpha <= 0.02) { particles.splice(i, 1); continue; }
+        const fl = p.twinkle && Math.random() < 0.28 ? 0.35 : 1;
+        fctx.globalAlpha = clamp(p.alpha * fl, 0, 1);
+        fctx.beginPath(); fctx.moveTo(p.px, p.py); fctx.lineTo(p.x, p.y);
+        fctx.strokeStyle = p.color; fctx.lineWidth = p.size; fctx.lineCap = "round"; fctx.stroke();
+        fctx.beginPath(); fctx.arc(p.x, p.y, p.size * 0.55, 0, 6.2832); fctx.fillStyle = p.core; fctx.fill();
+      }
+
+      for (let i = glows.length - 1; i >= 0; i--) {
+        glows[i].alpha -= 0.008 * s;
+        if (glows[i].alpha <= 0.01) glows.splice(i, 1);
+      }
+      fctx.globalAlpha = 1;
+    }
+
+    /* =====================================================================
+       ⑤ 渲染：进度 p → 每个元素的状态（纯函数，所以往回滚会自然倒放）
+       ===================================================================== */
+    const S = { water: 0, moon: 0 };
+    let ctaReady = false;
+
+    function render(p) {
+      // 1. 宣纸入夜
+      paperHint.style.opacity = (1 - seg(p, T.hint)).toFixed(3);
+      paperHint.style.transform = "translate3d(0," + (seg(p, T.hint) * 14).toFixed(1) + "px,0)";
+      paperDusk.style.opacity = seg(p, T.paperDusk, ease.inOutSine).toFixed(3);
+      paperNight.style.opacity = seg(p, T.paperNight, ease.inOutSine).toFixed(3);
+      const pf = seg(p, T.paperFade, ease.inOutSine);
+      paper.style.opacity = (1 - pf).toFixed(3);
+      paper.style.visibility = pf >= 1 ? "hidden" : "visible";
+
+      // 富士山升起：自下而上位移 + 淡入；后半程缓慢后拉（镜头从近到远，与两棵树的“推进”形成景深）
+      const fu = seg(p, T.fuji, ease.outCubic);
+      bgState.ry = (1 - fu) * ch * 0.1;
+      bgState.b = 1.085 - 0.075 * seg(p, [T.fuji[0], T.treePine[1]], ease.inOutSine);
+      bgFujiWrap.style.opacity = clamp(fu * 1.25, 0, 1).toFixed(3);
+      bgFujiWrap.style.transform = "translate3d(0," + bgState.ry.toFixed(1) + "px,0) scale(" + bgState.b.toFixed(4) + ")";
+
+      starsLayer.style.opacity = seg(p, T.stars, ease.outCubic).toFixed(3);
+
+      // 月亮：从山肩后缓缓升起
+      const mo = seg(p, T.moon, ease.outCubic);
+      S.moon = mo;
+      moonWrap.style.opacity = mo.toFixed(3);
+      moonWrap.style.transform = "translate3d(-50%,calc(-50% + " + ((1 - mo) * ch * 0.05).toFixed(1) + "px),0) scale(" + (0.9 + 0.1 * mo).toFixed(3) + ")";
+
+      // 水面
+      const wa = seg(p, T.water, ease.outCubic);
+      S.water = wa;
+      waterBase.style.opacity = wa.toFixed(3);
+      waterCanvas.style.opacity = "1";
+      waterMist.style.opacity = (wa * 0.9).toFixed(3);
+
+      // 2. 两棵树：滑入 + 微微放大到原位（有“向前推进”的感觉）；右边略错峰
+      const tl = seg(p, T.treeLeft, ease.outCubic);
+      treeLeft.style.transform = "translate3d(" + (-60 * (1 - tl)).toFixed(2) + "%,0,0) scale(" + (1 + 0.07 * (1 - tl)).toFixed(4) + ")";
+      treeLeft.style.opacity = clamp(tl * 1.6, 0, 1).toFixed(3);
+      const tr = seg(p, T.treePine, ease.outQuart);
+      treeRight.style.transform = "translate3d(" + (60 * (1 - tr)).toFixed(2) + "%,0,0) scale(" + (1 + 0.07 * (1 - tr)).toFixed(4) + ")";
+      treeRight.style.opacity = clamp(tr * 1.6, 0, 1).toFixed(3);
+
+      // 3. 双 logo
+      const lg = seg(p, T.logoInugasa, ease.outQuart);
+      logoInugasa.style.opacity = clamp(lg * 1.6, 0, 1).toFixed(3);
+      logoInugasa.style.transform = "translate3d(" + (logoStartX.inugasa * (1 - lg)).toFixed(1) + "px,0,0) skewX(" + (-8 * (1 - lg)).toFixed(2) + "deg) scale(" + (0.9 + 0.1 * lg).toFixed(3) + ")";
+      const ld = seg(p, T.logoDayuan, ease.outExpo);          // 指数缓出：起步极快，落位轻柔
+      logoDayuan.style.opacity = clamp(ld * 2.2, 0, 1).toFixed(3);
+      logoDayuan.style.transform = "translate3d(" + (logoStartX.dayuan * (1 - ld)).toFixed(1) + "px,0,0) skewX(" + (14 * (1 - ld)).toFixed(2) + "deg) scale(" + (0.92 + 0.08 * ld).toFixed(3) + ")";
+
+      // 4. 文字逐行浮现（第一行用“墨迹揭开”：自左向右 clip + 上浮）
+      const a1 = seg(p, T.line1, ease.outCubic);
+      tl1.style.opacity = clamp(a1 * 1.8, 0, 1).toFixed(3);
+      tl1.style.clipPath = "inset(-20% " + ((1 - a1) * 100).toFixed(1) + "% -20% 0)";
+      tl1.style.transform = "translate3d(0," + ((1 - a1) * 18).toFixed(1) + "px,0)";
+      const a2 = seg(p, T.line2, ease.outCubic), a3 = seg(p, T.line3, ease.outCubic);
+      tl2.style.opacity = a2.toFixed(3); tl2.style.transform = "translate3d(0," + ((1 - a2) * 14).toFixed(1) + "px,0)";
+      tl3.style.opacity = a3.toFixed(3); tl3.style.transform = "translate3d(0," + ((1 - a3) * 14).toFixed(1) + "px,0)";
+      const st = seg(p, T.status, ease.outCubic);
+      statusEl.style.opacity = st.toFixed(3); statusEl.style.transform = "translate3d(0," + ((1 - st) * 10).toFixed(1) + "px,0) scale(" + (0.96 + 0.04 * st).toFixed(3) + ")";
+
+      // 5. 按钮 + 花火
+      const cb = seg(p, T.cta, ease.outBack);
+      ctaBtn.style.opacity = clamp(seg(p, T.cta, ease.outCubic) * 1.4, 0, 1).toFixed(3);
+      ctaBtn.style.transform = "translate3d(0," + ((1 - cb) * 16).toFixed(1) + "px,0) scale(" + (0.9 + 0.1 * cb).toFixed(3) + ")";
+      const ready = p >= T.cta[1] - 0.01;
+      if (ready !== ctaReady) { ctaReady = ready; ctaBtn.classList.toggle("ready", ready); }
+
+      fireOn = p >= T.fire;
+      fwCanvas.style.opacity = clamp((p - (T.fire - 0.05)) / 0.05, 0, 1).toFixed(3);
+    }
+
+    /* ---------- 主循环：滚动进度做一点阻尼（手机上更顺滑），同时驱动花火与水面 ---------- */
+    let target = 0, cur = 0, rendered = -1, last = performance.now(), lastWater = 0, autoplay = null;
+
+    function readScroll() {
+      const max = Math.max(1, runway.offsetHeight - stage.offsetHeight);
+      target = clamp(window.scrollY / max, 0, 1);
+    }
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      cur += (target - cur) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(target - cur) < 0.0003) cur = target;
+      if (cur !== rendered) { render(cur); rendered = cur; }
+
+      const s = clamp(dt * 60, 0.5, 2.5);
+      if (fwReady || fireOn) stepFireworks(now, s);
+
+      if (S.water > 0.001 && now - lastWater > 22) {   // 水面约 45fps 足够，省电
+        lastWater = now;
+        drawWater(now / 1000, S);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- 自动播放 / 跳转（和手指滚动共用同一个进度） ---------- */
+    function cancelAutoplay() { if (autoplay) { cancelAnimationFrame(autoplay); autoplay = null; } }
+    function scrollAnimate(toY, ms, easeFn) {
+      cancelAutoplay();
+      const from = window.scrollY, t0 = performance.now();
+      (function tick(now) {
+        const k = clamp((now - t0) / ms, 0, 1);
+        window.scrollTo(0, from + (toY - from) * easeFn(k));
+        autoplay = k < 1 ? requestAnimationFrame(tick) : null;
+      })(t0);
+    }
+    const maxScroll = () => Math.max(1, runway.offsetHeight - stage.offsetHeight);
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) => window.addEventListener(ev, cancelAutoplay, { passive: true }));
+
+    $("btnJumpStage") && $("btnJumpStage").addEventListener("click", function () { scrollAnimate(maxScroll(), 1400, ease.inOutSine); });
+    $("btnReplay") && $("btnReplay").addEventListener("click", function () {
+      cancelAutoplay(); window.scrollTo(0, 0); cur = 0; target = 0; rendered = -1;
+      setTimeout(function () { scrollAnimate(maxScroll(), 11000, ease.inOutSine); }, 350);
+    });
+
+    /* ---------- 交互 ---------- */
+    stage.addEventListener("click", function (e) {
+      if (!fireOn || e.target.closest("button")) return;
+      const rect = stage.getBoundingClientRect();
+      launchRocket(e.clientX - rect.left, Math.min(e.clientY - rect.top, horizonPx * 0.8));
+    });
+    ctaBtn.addEventListener("click", function () {
+      modalResult.style.display = "none"; joinModal.classList.add("open");
+      launchRocket(cw * 0.35, ch * 0.24); launchRocket(cw * 0.65, ch * 0.2);
+    });
+    $("btnCloseModal").addEventListener("click", function () { joinModal.classList.remove("open"); });
+    joinModal.addEventListener("click", function (e) { if (e.target === joinModal) joinModal.classList.remove("open"); });
+    $("btnConfirmJoin").addEventListener("click", function () {
+      const name = (readerNameInput.value || "").trim() || "旅人";
+      modalResult.textContent = "欢迎你，" + name + "！已为你点亮富士夜空庆典花火！";
+      modalResult.style.display = "block";
+      launchRocket(cw * 0.28, ch * 0.22);
+      setTimeout(function () { launchRocket(cw * 0.52, ch * 0.17); }, 200);
+      setTimeout(function () { launchRocket(cw * 0.74, ch * 0.24); }, 420);
+    });
+
+    window.addEventListener("scroll", readScroll, { passive: true });
+    window.addEventListener("resize", function () { resize(); initPetals(); readScroll(); rendered = -1; });
+
+    /* ---------- 启动 ---------- */
+    resize(); initPetals(); readScroll(); cur = target; render(cur); rendered = cur;
+    requestAnimationFrame(function (t) { last = t; frame(t); });
+
+    /* 调试用：控制台里 __setP(0.5) 直接跳到某个进度 */
+    window.__setP = function (v) { cur = target = clamp(v, 0, 1); render(cur); rendered = cur; };
+  })();
+  </script>
+
+<style is:global>
+    .celebration-stage, .runway {
+      --bg-night: #070a18;
+      --gold: #f6d37a;
+      --gold-soft: #ffe9b0;
+      --sakura: #ffb7c5;
+      --text-main: #fffaf2;
+      --text-muted: rgba(255, 245, 234, 0.84);
+      /* 下滑总距离：越大动画越慢。手机上 3 屏多一点比较舒服 */
+      --scroll-len: 320vh;
+    }
+    @supports (height: 100dvh) { .celebration-stage, .runway { --scroll-len: 320dvh; } }
+
+    
+        
+
+    /* ============ 滚动跑道 + 吸顶舞台 ============ */
+    .runway {
+      position: relative;
+      height: calc(100vh + var(--scroll-len));
+    }
+    @supports (height: 100dvh) {
+      .runway { height: calc(100dvh + var(--scroll-len)); }
+    }
+
+    .celebration-stage {
+      /* 这三个变量由 JS 的 CONFIG 写入，想调位置改 JS 里的 CONFIG 即可 */
+      --horizon: 0.64;
+      --moon-x: 78%;
+      --moon-y: 15%;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-night);
+      cursor: crosshair;
+      contain: layout paint;
+    }
+    @supports (height: 100dvh) { .celebration-stage { height: 100dvh; } }
+
+    /* 顶部右侧辅助按钮 */
+    .top-actions {
+      position: fixed; top: 12px; right: 14px; z-index: 60;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(10, 14, 34, 0.62);
+      color: rgba(255, 250, 242, 0.94);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .ctrl-btn:hover { border-color: var(--gold); background: rgba(24, 30, 64, 0.9); }
+
+    /* ============ 第一屏占位：宣纸（真实站点里请换成你自己的第一屏） ============ */
+    .paper {
+      position: absolute; inset: 0; z-index: 40; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 36%, #f8f0de 0%, #efe3c8 56%, #dac7a2 100%);
+      will-change: opacity;
+    }
+    .paper::before {
+      content: ""; position: absolute; inset: 0; opacity: .5;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .46  0 0 0 0 .37  0 0 0 0 .22  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    /* 入夜：先染一层黄昏（底部残留暖光），再压成夜蓝 */
+    .paper-dusk, .paper-night { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+    .paper-dusk { background: linear-gradient(180deg, #2a2352 0%, #4a3560 52%, #8a5a62 100%); }
+    .paper-night { background: linear-gradient(180deg, #080c20 0%, #0d1331 60%, #0a0f26 100%); }
+    .paper-hint {
+      position: absolute; left: 0; right: 0; bottom: calc(8vh + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      color: #6b5a3c; font-size: 13px; letter-spacing: .3em; text-indent: .3em;
+      will-change: opacity, transform;
+    }
+    .paper-hint i {
+      width: 1px; height: 38px; background: linear-gradient(#6b5a3c, transparent);
+      animation: hint-drop 1.8s ease-in-out infinite; transform-origin: top;
+    }
+    @keyframes hint-drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* ============ 背景：富士山夜景（从下方升起） ============ */
+    .bg-fuji-wrap {
+      position: absolute; inset: 0; z-index: 1;
+      transform-origin: 72% 85%;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .bg-fuji-img {
+      width: 100%; height: 100%; object-fit: cover; object-position: 72% bottom; display: block;
+      filter: brightness(0.48) contrast(1.18) saturate(1.06) hue-rotate(-16deg);
+    }
+    .bg-night-overlay {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 72% 62%, rgba(20, 26, 62, 0.15), rgba(6, 9, 24, 0.68) 82%),
+        linear-gradient(180deg, rgba(5, 8, 22, 0.76) 0%, rgba(12, 16, 44, 0.22) 48%, rgba(6, 9, 24, 0.4) 100%);
+    }
+
+    /* 星空：外层由 JS 控制出现，内层负责闪烁（两层错开节奏） */
+    .stars-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; will-change: opacity; }
+    .stars-twinkle { position: absolute; inset: 0; animation: twinkle 3.6s ease-in-out infinite alternate; }
+    .stars-twinkle.b { animation-duration: 5.2s; animation-delay: -1.7s; }
+    .stars-twinkle.a {
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 16%, rgba(255,255,255,.9), transparent),
+        radial-gradient(1px 1px at 24% 11%, rgba(255,232,185,.8), transparent),
+        radial-gradient(1.6px 1.6px at 38% 20%, rgba(255,255,255,.9), transparent),
+        radial-gradient(1px 1px at 52% 8%, rgba(255,210,220,.85), transparent),
+        radial-gradient(1.8px 1.8px at 66% 15%, rgba(255,255,255,.95), transparent),
+        radial-gradient(1px 1px at 90% 22%, rgba(255,255,255,.75), transparent),
+        radial-gradient(1px 1px at 45% 28%, rgba(255,255,255,.7), transparent);
+    }
+    .stars-twinkle.b {
+      background-image:
+        radial-gradient(1.2px 1.2px at 6% 30%, rgba(255,255,255,.8), transparent),
+        radial-gradient(1.4px 1.4px at 31% 6%, rgba(255,240,205,.9), transparent),
+        radial-gradient(1px 1px at 58% 24%, rgba(255,255,255,.75), transparent),
+        radial-gradient(1.5px 1.5px at 72% 5%, rgba(255,255,255,.9), transparent),
+        radial-gradient(1px 1px at 95% 9%, rgba(255,210,220,.8), transparent),
+        radial-gradient(1.2px 1.2px at 18% 36%, rgba(255,255,255,.6), transparent);
+    }
+    @keyframes twinkle { 0% { opacity: .35; } 100% { opacity: 1; } }
+
+    /* ============ 月亮：右上，与山形成构图 ============ */
+    .moon-wrap {
+      position: absolute; z-index: 3; left: var(--moon-x); top: var(--moon-y);
+      width: clamp(54px, 13.5vw, 104px); aspect-ratio: 1;
+      transform: translate3d(-50%, -50%, 0);
+      opacity: 0; pointer-events: none; will-change: transform, opacity;
+    }
+    .moon-halo {
+      position: absolute; left: -110%; top: -110%; width: 320%; height: 320%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,243,205,.34) 0%, rgba(200,214,255,.14) 26%, rgba(150,175,235,.05) 48%, transparent 68%);
+      animation: halo-breathe 7s ease-in-out infinite alternate;
+    }
+    .moon {
+      position: absolute; inset: 0; border-radius: 50%;
+      background:
+        radial-gradient(circle at 62% 30%, rgba(190,170,120,.35) 0 7%, transparent 8%),
+        radial-gradient(circle at 34% 58%, rgba(190,170,120,.30) 0 11%, transparent 12%),
+        radial-gradient(circle at 66% 70%, rgba(190,170,120,.25) 0 6%, transparent 7%),
+        radial-gradient(circle at 36% 32%, #fffdf0 0%, #fbf0c9 46%, #ead9a2 100%);
+      box-shadow: 0 0 22px 4px rgba(255,240,200,.55), 0 0 70px 18px rgba(255,236,190,.22);
+    }
+    @keyframes halo-breathe { from { opacity: .72; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+
+    /* ============ 水面 ============ */
+    .water-base {
+      position: absolute; z-index: 4; left: 0; right: 0; bottom: 0;
+      top: calc(var(--horizon) * 100%);
+      pointer-events: none; opacity: 0; will-change: opacity;
+      background: linear-gradient(180deg, rgba(14,26,58,.50) 0%, rgba(8,18,44,.72) 45%, rgba(4,10,28,.94) 100%);
+    }
+    #waterCanvas {
+      position: absolute; z-index: 5; left: 0; right: 0; bottom: 0;
+      top: calc(var(--horizon) * 100%);
+      width: 100%; height: calc((1 - var(--horizon)) * 100%);
+      pointer-events: none; opacity: 0; will-change: opacity;
+    }
+    /* 湖岸薄雾：把山脚和水面柔和地接起来 */
+    .water-mist {
+      position: absolute; z-index: 5; left: -5%; right: -5%; pointer-events: none; opacity: 0;
+      top: calc(var(--horizon) * 100% - 3.2%); height: 6.4%;
+      background: linear-gradient(180deg, transparent 0%, rgba(150,175,215,.11) 46%, rgba(120,148,196,.06) 62%, transparent 100%);
+      will-change: opacity;
+    }
+
+    /* ============ 花火 canvas ============ */
+    #fireworksCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; opacity: 0;
+    }
+
+    /* ============ 前景：樱花树 / 迎客松 ============ */
+    .tree-left-slide {
+      position: absolute; left: 0; bottom: 0; z-index: 9;
+      height: 100%; width: auto; max-width: 56vw;
+      pointer-events: none;
+      transform-origin: 0 100%;
+      transform: translate3d(-60%, 0, 0);
+      opacity: 0; will-change: transform, opacity;
+      display: flex; align-items: flex-end;
+    }
+    .tree-left-sway {
+      height: 100%; width: auto; transform-origin: 4% 96%;
+      animation: sakura-gentle-sway 5.8s ease-in-out infinite;
+      will-change: transform; display: flex; align-items: flex-end;
+    }
+    .tree-left-sway img {
+      height: 100%; width: auto; max-width: 100%;
+      object-fit: contain; object-position: left bottom; display: block;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 86%, rgba(0,0,0,.12) 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 86%, rgba(0,0,0,.12) 100%);
+      filter: brightness(0.72) contrast(1.06) saturate(0.86) hue-rotate(-8deg) drop-shadow(0 12px 28px rgba(4,6,18,.8));
+    }
+    @keyframes sakura-gentle-sway { 0%,100% { transform: rotate(-0.45deg); } 50% { transform: rotate(0.65deg); } }
+
+    .tree-right-slide {
+      position: absolute; right: 0; bottom: 0; z-index: 10;
+      height: 98%; width: auto; max-width: 50vw;
+      pointer-events: none;
+      transform-origin: 100% 100%;
+      transform: translate3d(60%, 0, 0);
+      opacity: 0; will-change: transform, opacity;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+    }
+    .tree-right-sway {
+      height: 100%; width: auto; transform-origin: 96% 96%;
+      animation: pine-gentle-sway 6.6s ease-in-out infinite;
+      will-change: transform; display: flex; align-items: flex-end; justify-content: flex-end;
+    }
+    .tree-right-sway img {
+      height: 100%; width: auto; max-width: 100%;
+      object-fit: contain; object-position: right bottom; display: block;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 86%, rgba(0,0,0,.12) 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 86%, rgba(0,0,0,.12) 100%);
+      filter: brightness(0.62) contrast(1.1) saturate(0.82) hue-rotate(-12deg) drop-shadow(0 12px 30px rgba(4,6,18,.85));
+    }
+    @keyframes pine-gentle-sway { 0%,100% { transform: rotate(0.4deg); } 50% { transform: rotate(-0.5deg); } }
+
+    .foreground-mist {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 20%; z-index: 11; pointer-events: none;
+      background: linear-gradient(to top, rgba(6,9,24,.86) 0%, rgba(11,16,40,.36) 55%, rgba(11,16,40,0) 100%);
+    }
+
+    /* ============ 樱花瓣（贯穿宣纸与夜景，保持与第一屏的连续感） ============ */
+    .petals-layer { position: absolute; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+    .petal {
+      position: absolute; top: -24px;
+      background: radial-gradient(circle at 30% 30%, #ffe8ee, #ff9ab2);
+      border-radius: 100% 0 100% 0; opacity: .8;
+      animation: petal-fall linear infinite;
+    }
+    @keyframes petal-fall {
+      0%   { transform: translate3d(0,-10vh,0) rotate(0deg); opacity: 0; }
+      15%  { opacity: .85; }
+      85%  { opacity: .75; }
+      100% { transform: translate3d(95px,108vh,0) rotate(340deg); opacity: 0; }
+    }
+
+    /* ============ 左上角双 Logo ============ */
+    .stage-logos {
+      position: absolute; top: 12px; left: 14px; z-index: 20;
+      display: flex; align-items: center; gap: clamp(8px, 1.2vw, 16px);
+      pointer-events: none;
+    }
+    .logo-inugasa, .logo-dayuan {
+      width: auto; display: block; opacity: 0;
+      backface-visibility: hidden; will-change: transform, opacity;
+    }
+    .logo-inugasa {
+      height: clamp(34px, 4.6vw, 50px);
+      transform-origin: 0 50%;
+      filter: drop-shadow(0 0 7px rgba(255,248,235,.48)) drop-shadow(0 3px 9px rgba(0,0,0,.72));
+    }
+    .logo-dayuan {
+      height: clamp(36px, 5vw, 54px);
+      transform-origin: 100% 50%;
+      filter: drop-shadow(0 0 10px rgba(255,230,190,.34)) drop-shadow(0 3px 10px rgba(0,0,0,.76));
+    }
+
+    /* ============ 标题 / 状态 / 按钮 ============ */
+    .event-center {
+      position: absolute; inset: 0; z-index: 15;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      text-align: center; padding: clamp(104px, 22dvh, 220px) 24px 24px;
+      pointer-events: none;
+    }
+    .event-hero { display: flex; flex-direction: column; align-items: center; max-width: 760px; }
+
+    .event-title { display: flex; flex-direction: column; align-items: center; font-family: "Noto Serif SC", "Songti SC", serif; font-weight: 900; color: #fffaf0; }
+    .tl { display: block; will-change: transform, opacity, clip-path; opacity: 0; }
+    .tl-1 {
+      font-size: clamp(44px, 13vw, 84px); line-height: 1.12; letter-spacing: .14em; text-indent: .14em;
+      color: #fff6dc;
+      text-shadow: 0 2px 14px rgba(4,6,18,.95), 0 0 34px rgba(246,211,122,.35), 0 0 60px rgba(6,12,32,.85);
+    }
+    .tl-2, .tl-3 {
+      font-size: clamp(19px, 5.4vw, 32px); line-height: 1.5; letter-spacing: .26em; text-indent: .26em; font-weight: 700;
+      text-shadow: 0 2px 12px rgba(4,6,18,.98), 0 0 36px rgba(6,12,32,.9);
+    }
+    .tl-2 { margin-top: 12px; color: #fffaf0; }
+    .tl-3 { color: #ffd9e1; }
+
+    .event-status {
+      position: relative; margin-top: 18px; padding: 5px 24px 5px 24px;
+      font-family: "Noto Serif SC", serif; font-size: clamp(15px, 4.2vw, 21px); font-weight: 700;
+      letter-spacing: .34em; text-indent: .34em; color: var(--gold);
+      border-top: 1px solid rgba(246,211,122,.38); border-bottom: 1px solid rgba(246,211,122,.38);
+      text-shadow: 0 0 18px rgba(246,211,122,.4), 0 2px 12px rgba(4,6,18,.95);
+      opacity: 0; will-change: transform, opacity;
+    }
+    .event-status::before {
+      content: ""; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px;
+      background: var(--sakura); transform: rotate(45deg); box-shadow: 0 0 8px var(--sakura);
+      animation: live-dot 1.8s ease-in-out infinite;
+    }
+    @keyframes live-dot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+
+    .cta-btn {
+      appearance: none; margin-top: 26px;
+      border: 1px solid rgba(255,240,200,.65);
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 168px; min-height: 48px; padding: 12px 36px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(246,211,122,.96) 0%, rgba(232,114,78,.95) 100%);
+      color: #190d08; font-size: 16px; font-weight: 700; letter-spacing: .18em; text-indent: .18em; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0,0,0,.45), 0 0 22px rgba(246,211,122,.35);
+      opacity: 0; pointer-events: none; will-change: transform, opacity;
+      position: relative;
+    }
+    .cta-btn.ready { pointer-events: auto; }
+    .cta-btn.ready::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 999px;
+      border: 1px solid rgba(246,211,122,.6); opacity: 0; animation: cta-ring 2.6s ease-out infinite;
+    }
+    @keyframes cta-ring { 0% { transform: scale(.94); opacity: .75; } 100% { transform: scale(1.16); opacity: 0; } }
+    .cta-btn.ready:hover { filter: brightness(1.07); box-shadow: 0 12px 32px rgba(246,211,122,.55); }
+    .cta-btn.ready:active { filter: brightness(.96); }
+
+    /* ============ 参加活动弹窗 ============ */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(5,8,20,.78);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; border-radius: 22px;
+      background: linear-gradient(160deg, #131a3a 0%, #0b1026 100%);
+      border: 1px solid rgba(246,211,122,.35); padding: 28px 26px;
+      box-shadow: 0 28px 64px rgba(0,0,0,.65); position: relative; text-align: center;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06);
+      color: var(--text-main); font-size: 18px; line-height: 1; cursor: pointer;
+    }
+    .modal-box h3 { font-family: "Noto Serif SC", serif; font-size: 20px; color: var(--gold); margin-bottom: 10px; }
+    .modal-box p { font-size: 14px; line-height: 1.7; color: var(--text-muted); margin-bottom: 18px; }
+    .checkin-box { display: flex; flex-direction: column; gap: 10px; text-align: left; margin-bottom: 14px; }
+    .checkin-box input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.06); color: #fff; font-size: 14px; outline: none;
+    }
+    .checkin-box input:focus { border-color: var(--gold); }
+    .modal-result {
+      display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(246,211,122,.14); border: 1px solid rgba(246,211,122,.35); color: var(--gold); font-size: 13px;
+    }
+    .modal-box .cta-btn { opacity: 1; pointer-events: auto; margin-top: 0; }
+
+    /* ============ 手机端 ============ */
+    @media (max-width: 768px) {
+      .top-actions { top: 10px; right: 10px; gap: 6px; }
+      .ctrl-btn { font-size: 11px; padding: 5px 10px; }
+      .stage-logos { top: 10px; left: 10px; gap: 6px; }
+      .logo-inugasa { height: 26px; }
+      .logo-dayuan { height: 28px; }
+      .bg-fuji-img { object-position: 75% bottom; }
+
+      /* 用 width 控制，height:auto 让 img 盒子与图片同比例，蒙版才能真正羽化最顶上的花瓣 */
+      .tree-left-slide { left: -4vw; width: 72vw; max-width: none; height: auto; }
+      .tree-left-sway { width: 100%; height: auto; }
+      .tree-left-sway img {
+        width: 100%; height: auto;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 12%, rgba(0,0,0,.72) 24%, #000 38%, #000 84%, rgba(0,0,0,.08) 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 12%, rgba(0,0,0,.72) 24%, #000 38%, #000 84%, rgba(0,0,0,.08) 100%);
+      }
+      .tree-right-slide { right: -3vw; width: 68vw; max-width: none; height: auto; }
+      .tree-right-sway { width: 100%; height: auto; }
+      .tree-right-sway img {
+        width: 100%; height: auto;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, rgba(0,0,0,.08) 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, rgba(0,0,0,.08) 100%);
+      }
+      .event-center { padding: clamp(92px, 20dvh, 180px) 18px 24px; }
+      .event-status { padding: 4px 22px; }
+      .cta-btn { min-width: 156px; min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .moon-halo, .stars-twinkle, .tree-left-sway, .tree-right-sway, .paper-hint i, .cta-btn.ready::after { animation: none; }
+    }
+  </style>
