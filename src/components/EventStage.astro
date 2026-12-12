@@ -9,6 +9,8 @@
         <img class="bg-fuji-img" id="bgFujiImg" crossorigin="anonymous" src="https://media.inukasastudio.com/event/fuji.webp" alt="富士山夜晚背景" />
       </div>
       <div class="bg-night-overlay"></div>
+      <div class="paper-dusk" id="paperDusk" aria-hidden="true"></div>
+      <div class="paper-night" id="paperNight" aria-hidden="true"></div>
 
       <div class="stars-layer" id="starsLayer"><div class="stars-twinkle a"></div><div class="stars-twinkle b"></div></div>
 
@@ -133,7 +135,7 @@
 
     /* ---------- 元素 ---------- */
     const runway = $("runway"), stage = $("celebrationStage");
-    const paper=null,paperDusk=null,paperNight=null,paperHint=null;
+    const paperDusk=$("paperDusk"),paperNight=$("paperNight");
     const bgFujiWrap = $("bgFujiWrap"), bgImg = $("bgFujiImg");
     const starsLayer = $("starsLayer"), moonWrap = $("moonWrap");
     const waterBase = $("waterBase"), waterCanvas = $("waterCanvas"), waterMist = $("waterMist");
@@ -486,7 +488,9 @@
     let ctaReady = false;
 
     function render(p) {
-      // 1. 宣纸入夜
+      const duskIn=seg(p,T.paperDusk,ease.outCubic),nightIn=seg(p,T.paperNight,ease.inOutSine),duskOut=1-seg(p,T.paperFade,ease.outCubic);
+      paperDusk.style.opacity=(duskIn*duskOut).toFixed(3);
+      paperNight.style.opacity=(nightIn*duskOut).toFixed(3);
 
       // 富士山升起：自下而上位移 + 淡入；后半程缓慢后拉（镜头从近到远，与两棵树的“推进”形成景深）
       const fu = seg(p, T.fuji, ease.outCubic);
@@ -559,7 +563,7 @@
 
     function frame(now) {
       const maxY = runway.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
-      if (window.scrollY > maxY) window.scrollTo(0, maxY);
+      if (window.scrollY > maxY) window.scrollTo({top:maxY,behavior:'instant'});
       readScroll();
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       cur += (target - cur) * (1 - Math.exp(-dt * 9));
@@ -667,7 +671,7 @@
       cursor: crosshair;
       contain: layout paint;
     }
-    @supports (height: 100lvh) { .celebration-stage { height: 100lvh; } }
+    @supports (height: 100dvh) { .celebration-stage { height: 100dvh; } }
 
     /* 顶部右侧辅助按钮 */
     .top-actions {
@@ -696,7 +700,7 @@
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .46  0 0 0 0 .37  0 0 0 0 .22  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
     /* 入夜：先染一层黄昏（底部残留暖光），再压成夜蓝 */
-    .paper-dusk, .paper-night { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+    .paper-dusk, .paper-night { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; will-change: opacity; }
     .paper-dusk { background: linear-gradient(180deg, #2a2352 0%, #4a3560 52%, #8a5a62 100%); }
     .paper-night { background: linear-gradient(180deg, #080c20 0%, #0d1331 60%, #0a0f26 100%); }
     .paper-hint {
@@ -1015,6 +1019,8 @@
   </style>
 <style is:global>
   body.event-active { background: #070a18; }
+  body.event-active .stage-bg { opacity: 0; }
+  @media (max-width: 900px) { .runway { margin-bottom: -68px; } }
   body.event-active .rail { opacity: 0; pointer-events: none; transform: translateY(24px); }
   .rail { transition: opacity .45s ease, transform .45s ease; }
   html { overscroll-behavior-y: none; }
