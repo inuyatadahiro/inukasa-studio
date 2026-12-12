@@ -545,6 +545,7 @@
       if (ready !== ctaReady) { ctaReady = ready; ctaBtn.classList.toggle("ready", ready); }
 
       fireOn = p >= T.fire;
+      document.body.classList.toggle('event-active', p > 0.55);
       fwCanvas.style.opacity = clamp((p - (T.fire - 0.05)) / 0.05, 0, 1).toFixed(3);
     }
 
@@ -1010,3 +1011,9 @@
       .moon-halo, .stars-twinkle, .tree-left-sway, .tree-right-sway, .paper-hint i, .cta-btn.ready::after { animation: none; }
     }
   </style>
+<style is:global>
+  body.event-active { background: #070a18; }
+  body.event-active .rail { opacity: 0; pointer-events: none; transform: translateY(24px); }
+  .rail { transition: opacity .45s ease, transform .45s ease; }
+  html { overscroll-behavior-y: none; }
+</style>
