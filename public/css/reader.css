@@ -1,3 +1,4 @@
+@font-face{font-family:'LXGW WenKai';src:url(https://media.inukasastudio.com/fonts/lxgw-sub.woff2) format('woff2');font-display:swap}
 /* 阅读管线样式：复刻书架+合书+翻页。源 ~/workspace/inukasa-reader/reader-final.html */
   :root {
     --paper:#f5f0e4; --ink:#1c1b15; --ink-3:#6d6858; --ink-4:#9c9585;
@@ -936,7 +937,7 @@
 #flipWrap{position:fixed;inset:0;z-index:400;background:#f5f0e4;display:none}
 #flipWrap.on{display:block}
 .pg{background:#f5f0e4;color:#1c1b15;padding:12dvh 9vw 9dvh;box-sizing:border-box;
-  font-family:"Noto Serif SC","Songti SC",serif;overflow:hidden}
+  font-family:"LXGW WenKai","Noto Serif SC","Songti SC",serif;overflow:hidden}
 .pg .meta{display:flex;justify-content:space-between;font-size:13px;color:#8a7f6a;
   border-bottom:1px solid #ddd2bd;padding-bottom:10px;margin-bottom:22px}
 .pg h2{font-size:26px;margin:0 0 26px;font-weight:700}
@@ -955,3 +956,6 @@
 #bookOpen { position:fixed; inset:0; z-index:600; background:transparent; opacity:0;
   pointer-events:none; transition:opacity 240ms ease; }
 #bookOpen.show { opacity:1; pointer-events:auto; }
+
+.drawer__head{display:flex;justify-content:space-between;align-items:flex-start}
+.drawer__close{background:none;border:0;font-size:28px;line-height:1;color:#6d6858;cursor:pointer;padding:4px 8px}
