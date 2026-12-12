@@ -452,6 +452,8 @@ const bookData = Object.fromEntries(
 
   /* ---------- 架子 ---------- */
   .stage {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: center;
     padding: 34px 0 4px;
@@ -487,6 +489,8 @@ const bookData = Object.fromEntries(
 
   /* ---------- 书单 ---------- */
   .booklist {
+    position: relative;
+    z-index: 1;
     list-style: none;
     margin: 0;
     padding: 2px 26px 12px;
@@ -844,7 +848,14 @@ const bookData = Object.fromEntries(
     };
 
     plank.addEventListener('pointerdown', (e) => {
-      const bk = (e.target as HTMLElement).closest<HTMLElement>('.bk');
+      let bk = (e.target as HTMLElement).closest<HTMLElement>('.bk');
+      if (!bk) {
+        // 3D 命中盲区兜底：按投影包围盒判定
+        for (const el of plank.querySelectorAll<HTMLElement>('.bk.is-out')) {
+          const r = el.querySelector('.b3d__box')?.getBoundingClientRect();
+          if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { bk = el; break; }
+        }
+      }
       if (!bk) {
         // 点架子空白处 = 收书
         clearOut();
@@ -854,6 +865,7 @@ const bookData = Object.fromEntries(
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 
       active = bk;
+      try { bk.setPointerCapture(e.pointerId); } catch {}
       holding = false;
       startX = e.clientX;
       startY = e.clientY;
@@ -889,7 +901,8 @@ const bookData = Object.fromEntries(
       // 左右拖动 = 转动书本
       if (!active.classList.contains('is-rotating')) active.classList.add('is-rotating');
       const ry = Math.max(RY_MIN, Math.min(RY_MAX, baseRy + dx * PER_PX));
-      active.style.setProperty('--ry-out', `${ry}deg`);
+      const el = active;
+      requestAnimationFrame(() => el.style.setProperty('--ry-out', `${ry}deg`));
     });
 
     const end = (e: PointerEvent) => {

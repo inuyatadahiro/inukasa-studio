@@ -178,8 +178,10 @@ const vars = [
   }
   /* 拖动转动时缩短过渡，跟手但不甩 */
   .bk.is-rotating .b3d__box {
-    transition: transform 90ms linear;
+    transition: none !important;
+    will-change: transform;
   }
+  .bk.is-out { touch-action: none; }
   /* 有一本被抽出来时，其余退到背景里去 */
   .bk.is-dim {
     opacity: 0.28;
