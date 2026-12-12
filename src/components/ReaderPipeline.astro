@@ -560,6 +560,7 @@ const bookData = Object.fromEntries(
   }
 
   plank.addEventListener('click', function (e) {
+    if (state === 'closing') state = 'shelf';
     if (state !== 'shelf') return;
     var bk = e.target.closest('.bk');
     if (!bk) { clearOut(); return; }
@@ -569,6 +570,7 @@ const bookData = Object.fromEntries(
 
   $$('.bookitem').forEach(function (li) {
     li.addEventListener('click', function () {
+      if (state === 'closing') state = 'shelf';
       if (state !== 'shelf') return;
       var bk = plank.querySelector('.bk[data-id="' + li.dataset.id + '"]');
       if (!bk) return;
