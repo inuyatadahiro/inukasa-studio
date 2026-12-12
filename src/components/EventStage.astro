@@ -553,7 +553,7 @@
 
     function readScroll() {
       const max = Math.max(1, runway.offsetHeight - stage.offsetHeight);
-      target = clamp((window.scrollY - runway.offsetTop) / max, 0, 1);
+      target = clamp((window.scrollY - (runway.getBoundingClientRect().top + window.scrollY)) / max, 0, 1);
     }
 
     function frame(now) {
