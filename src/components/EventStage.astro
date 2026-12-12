@@ -566,7 +566,7 @@
 
     function readScroll() {
       const max = Math.max(1, runway.offsetHeight - stage.offsetHeight);
-      target = clamp(window.scrollY / max, 0, 1);
+      target = clamp((window.scrollY - runway.offsetTop) / max, 0, 1);
     }
 
     function frame(now) {
@@ -656,7 +656,7 @@
 
     /* ============ 滚动跑道 + 吸顶舞台 ============ */
     .runway {
-      position: relative;
+      position: relative; z-index: 5; background: #070a18;
       height: calc(100vh + var(--scroll-len));
     }
     @supports (height: 100dvh) {
