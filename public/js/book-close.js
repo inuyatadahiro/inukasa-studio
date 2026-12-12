@@ -83,7 +83,7 @@
       const pageW = isMobile() ? W : W * 2;
       // 起始取景贴近阅读器满屏状态：书页高占屏 ~90%，阅读器缓慢拉远到与它重合
       // （旧版 0.80 边距 + 距离钳制会让手机端书页溢出屏宽，阅读器被迫放大裁切 = 跳变）
-      startDist = Math.max(fitDist(pageW / 0.92, a), (H / 0.90) / (2 * TAN));
+      startDist = Math.max(fitDist(pageW / (isMobile() ? 0.84 : 0.92), a), (H / 0.90) / (2 * TAN));
       bookDist = Math.max(fitDist(isMobile() ? W * 1.95 : W * 1.65, a), (H * 1.42) / (2 * TAN));
       endDist = clamp(fitDist(4.6, a), 5.0, 9.5);
       rebuildCameraPath();
@@ -785,26 +785,28 @@
       /* 0. 阅读器拉远对齐 + 交叉淡出 */
       applyReaderHandoff(t);
 
-      /* 1. 封面 + 书脊 */
-      const covT = smoother(seg(t, TL.coverA, TL.coverB));
+      /* 1. 封面 + 书脊（移动端初始即微收于左缘，避免左侧突然从屏外冒出） */
+      const mob = isMobile();
+      const baseCov = mob ? 0.46 : 0;
+      const covRaw = smoother(seg(t, TL.coverA, TL.coverB));
+      const covT = lerp(baseCov, 1, covRaw);
       leftCoverPivot.rotation.y = covT * Math.PI;
       leftCoverPivot.position.z = 0.012 * covT;
 
-      // 书脊全程在场：摊开时平躺在书沟背后（被书页挡住），随封面合拢转正填满铰链缝。
-      // 旧版 covT>0.35 才突然出现且转角方向反了，合上瞬间书脊处镂空闪一帧。
       spineGroup.visible = true;
       spineGroup.rotation.set(0, lerp(-Math.PI * 0.5, 0, covT), 0);
       spineGroup.position.set(lerp(0, -0.015, covT), 0, lerp(coverZ, 0.006, covT));
 
       /* 2. 14 层薄页 */
-      const stackK = 1 - smooth(seg(covT, 0, 0.55));
+      const stackK = 1 - smooth(seg(covRaw, 0, 0.55));
       const sheetsVisible = covT < 0.99;
+      const pageStartP = mob ? 0.50 : 1;
       sheets.forEach((s, i) => {
         s.frontMesh.visible = s.backMesh.visible = sheetsVisible;
         if (!sheetsVisible) return;
         const revIdx = SHEETS - 1 - i;
         const a = TL.pagesA + revIdx * TL.pGap;
-        setPageProgress(s, 1 - seg(t, a, a + TL.pDur), i, closeMix, stackK);
+        setPageProgress(s, pageStartP * (1 - seg(t, a, a + TL.pDur)), i, closeMix, stackK);
       });
 
       /* 3. 书体飞行 */

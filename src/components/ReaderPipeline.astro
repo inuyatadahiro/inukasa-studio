@@ -305,7 +305,7 @@ const bookData = Object.fromEntries(
   var closePromise = null;
   function loadClose() {
     if (!closePromise) {
-      closePromise = import('/js/book-close.js?v=3').then(function () {
+      closePromise = import('/js/book-close.js?v=4').then(function () {
         return window.closingBridge;
       });
       closePromise.catch(function () { closePromise = null; });
@@ -596,7 +596,7 @@ const bookData = Object.fromEntries(
   }
 
   var stageEl = $('.stage') || plank;
-  var dragBk = null, dragStartX = 0, dragStartRy = REST_RY, dragTargetRy = REST_RY;
+  var dragBk = null, dragStartX = 0, dragStartY = 0, dragStartTime = 0, dragStartRy = REST_RY, dragTargetRy = REST_RY;
   var dragRaf = 0, dragPid = null, didDrag = false, suppressClickUntil = 0;
   var findHitOutBk = function (e) {
     var bk = e.target && e.target.closest ? e.target.closest('.bk.is-out') : null;
@@ -620,6 +620,8 @@ const bookData = Object.fromEntries(
     dragBk = bk;
     dragPid = e.pointerId;
     dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartTime = Date.now();
     var cur = parseFloat(bk.style.getPropertyValue('--ry-out'));
     dragStartRy = isNaN(cur) ? REST_RY : cur;
     dragTargetRy = dragStartRy;
@@ -640,12 +642,15 @@ const bookData = Object.fromEntries(
       });
     }
   });
-  var endDrag = function () {
+  var endDrag = function (e) {
     if (!dragBk) return;
     if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    var dx = e && typeof e.clientX === 'number' ? e.clientX - dragStartX : 0;
+    var dt = Date.now() - dragStartTime;
+    var shouldPutBack = didDrag && (dragTargetRy <= -75 || (dx <= -65) || (dx <= -40 && dt < 280));
     if (didDrag) {
-      dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
-      suppressClickUntil = Date.now() + 120;
+      if (!shouldPutBack) dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
+      suppressClickUntil = Date.now() + 140;
     }
     dragBk.classList.remove('is-rotating');
     if (dragPid !== null) {
@@ -653,6 +658,7 @@ const bookData = Object.fromEntries(
       dragPid = null;
     }
     dragBk = null;
+    if (shouldPutBack) clearOut();
   };
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
