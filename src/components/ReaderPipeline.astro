@@ -551,8 +551,9 @@ const bookData = Object.fromEntries(
       bk.style.opacity = '0';
       setTimeout(function () { bk.style.display = 'none'; }, 260);
       setTimeout(function () { fb.start(); }, 200);
-    }).catch(function () {
+    }).catch(function (err) {
       bridging = false;
+      var h = $('#shelfHint'); if (h) h.textContent = '开书失败: ' + (err && err.message || err);
       if (id === 'x-1') { clearOut(); showReader(); }
       else location.href = '/read/' + id;
     });
