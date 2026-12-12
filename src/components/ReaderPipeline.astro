@@ -53,11 +53,11 @@ const bookData = Object.fromEntries(
       </a>
     </div></div></div>
       <ul class="booklist">
-        <li class="bookitem"><span class="bookitem__no">01</span><div class="bookitem__main">
+        <li class="bookitem" data-id="s1-1"><span class="bookitem__no">01</span><div class="bookitem__main">
           <p class="bookitem__line"><span class="bookitem__title">第一季 · 启航篇</span>
           <span class="bookitem__st" data-st="已完结">已完结</span><span class="bookitem__words">10 万字</span></p>
           <p class="bookitem__tags">长篇 / 搞笑 / 幻想 / 公路 / 热血</p></div></li>
-        <li class="bookitem"><span class="bookitem__no">02</span><div class="bookitem__main">
+        <li class="bookitem" data-id="x-1"><span class="bookitem__no">02</span><div class="bookitem__main">
           <p class="bookitem__line"><span class="bookitem__title">幕间 · 奥之细道</span>
           <span class="bookitem__st" data-st="连载中">连载中</span></p>
           <p class="bookitem__tags">吐槽 / 搞笑 / 漫才</p></div></li>
@@ -557,6 +557,16 @@ const bookData = Object.fromEntries(
     if (!bk) { clearOut(); return; }
     if (bk.classList.contains('is-out')) bridgeOpen(bk);
     else setOut(bk);
+  });
+
+  $$('.bookitem').forEach(function (li) {
+    li.addEventListener('click', function () {
+      if (state !== 'shelf') return;
+      var bk = plank.querySelector('.bk[data-id="' + li.dataset.id + '"]');
+      if (!bk) return;
+      if (bk.classList.contains('is-out')) bridgeOpen(bk);
+      else setOut(bk);
+    });
   });
 
   /* 点书架以外区域 / 关闭按钮 → 真首页 */
