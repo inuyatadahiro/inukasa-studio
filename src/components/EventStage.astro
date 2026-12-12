@@ -558,6 +558,8 @@
     }
 
     function frame(now) {
+      const maxY = runway.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      if (window.scrollY > maxY) window.scrollTo(0, maxY);
       readScroll();
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       cur += (target - cur) * (1 - Math.exp(-dt * 9));
