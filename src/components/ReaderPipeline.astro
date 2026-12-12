@@ -410,6 +410,13 @@ const bookData = Object.fromEntries(
       armTarget();
       setTimeout(function () { $('#closeBtn').click(); }, 60);
       setTimeout(function () { flipWrap.classList.remove('on'); }, 450);
+      setTimeout(function () {
+        if (state === 'closing') {
+          $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
+          wrap.classList.add('gone');
+          state = 'shelf';
+        }
+      }, 7000);
     }).catch(function () {
       /* 合书模块加载失败不挡路：直接露复刻书架 */
       flipWrap.classList.remove('on');
