@@ -55,13 +55,7 @@
         </div>
       </main>
 
-      <!-- 第一屏占位：宣纸。下滑时它渐暗入夜然后消失。 -->
-      <div class="paper" id="paper" aria-hidden="true">
-        <div class="paper-dusk" id="paperDusk"></div>
-        <div class="paper-night" id="paperNight"></div>
-        <div class="paper-hint" id="paperHint"><span>向下滑动</span><i></i></div>
-      </div>
-    </section>
+      </section>
   </div>
 
   <!-- 参加活动弹窗 -->
@@ -139,7 +133,7 @@
 
     /* ---------- 元素 ---------- */
     const runway = $("runway"), stage = $("celebrationStage");
-    const paper = $("paper"), paperDusk = $("paperDusk"), paperNight = $("paperNight"), paperHint = $("paperHint");
+    const paper=null,paperDusk=null,paperNight=null,paperHint=null;
     const bgFujiWrap = $("bgFujiWrap"), bgImg = $("bgFujiImg");
     const starsLayer = $("starsLayer"), moonWrap = $("moonWrap");
     const waterBase = $("waterBase"), waterCanvas = $("waterCanvas"), waterMist = $("waterMist");
@@ -493,13 +487,6 @@
 
     function render(p) {
       // 1. 宣纸入夜
-      paperHint.style.opacity = (1 - seg(p, T.hint)).toFixed(3);
-      paperHint.style.transform = "translate3d(0," + (seg(p, T.hint) * 14).toFixed(1) + "px,0)";
-      paperDusk.style.opacity = seg(p, T.paperDusk, ease.inOutSine).toFixed(3);
-      paperNight.style.opacity = seg(p, T.paperNight, ease.inOutSine).toFixed(3);
-      const pf = seg(p, T.paperFade, ease.inOutSine);
-      paper.style.opacity = (1 - pf).toFixed(3);
-      paper.style.visibility = pf >= 1 ? "hidden" : "visible";
 
       // 富士山升起：自下而上位移 + 淡入；后半程缓慢后拉（镜头从近到远，与两棵树的“推进”形成景深）
       const fu = seg(p, T.fuji, ease.outCubic);
