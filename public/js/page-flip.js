@@ -15,7 +15,7 @@ function inkLayout(el,W,H,meas){
  const px=W*.09,pw=W-px*2,out=[],wc=new Map();let yy=H*.12+68;
  const adv=(font,ch)=>{const k=font+ch;let w=wc.get(k);if(w===void 0){meas.font=font;w=meas.measureText(ch).width;wc.set(k,w)}return w};
  el.querySelectorAll("h2,p").forEach(n=>{
-  const isH=n.tagName==="H2",size=isH?34:21,font=(isH?"700 ":"")+size+"px "+INK_FONT,lh=isH?52:33.15,ind=isH||n.classList.contains("dlg")?0:34;
+  const isH=n.tagName==="H2",size=isH?26:17,font=(isH?"700 ":"")+size+"px "+INK_FONT,lh=isH?52:33.15,ind=isH||n.classList.contains("dlg")?0:34;
   let line=[],lw=0,first=true;
   const flush=()=>{let x=px+(first?ind:0);for(const c of line){const w=adv(font,c);out.push({ch:c,x:x+w/2,y:yy-size*.35,s:size,h:isH,w:isH?1:0});x+=w}};
   for(const ch of n.textContent){const w=adv(font,ch),lim=pw-(first?ind:0);
@@ -38,9 +38,9 @@ function inkBake(el,W,H,gain,seed){
  const cell=84,nA=inkNoise(rng,Math.ceil(W/cell)+1,Math.ceil(H/cell)+1),nB=inkNoise(rng,Math.ceil(W/38)+1,Math.ceil(H/38)+1),nC=inkNoise(rng,Math.ceil(W/cell)+1,Math.ceil(H/cell)+1);
  for(const g of glyphs){
   const a=nA(g.x/cell,g.y/cell),b=nB(g.x/38,g.y/38),c=nC(g.x/cell,g.y/cell);
-  let m=.8+.5*a;                       /* 大小：局部成片地偏大/偏小 */
+  let m=.95+.15*a;                       /* 大小：局部成片地偏大/偏小 */
   const r=rng();
-  if(r<.07)m+=.45+rng()*.45;            /* 少量洇开的大字 */
+  if(r<.02)m+=.2+rng()*.2;            /* 少量洇开的大字 */
   else if(r>.9)m*=.72;                  /* 少量偏小的字 */
   if(g.h)m=Math.max(m,1.05);
   g.sz=g.s*m;
