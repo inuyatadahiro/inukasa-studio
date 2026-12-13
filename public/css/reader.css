@@ -982,3 +982,7 @@
 
 #flipWrap .stf__parent{transform:none!important}
 #flipWrap .stf__item{will-change:transform}
+
+#flipWrap .stf__block{transform:translateZ(0);overflow:hidden}
+#flipWrap .stf__item{will-change:auto!important}
+#flipWrap .stf__outerShadow,#flipWrap .stf__innerShadow{will-change:auto!important}
