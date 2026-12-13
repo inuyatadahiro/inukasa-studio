@@ -21,7 +21,7 @@ const bookData = Object.fromEntries(
 );
 ---
 
-<link rel="stylesheet" href="/css/reader.css?v=5" />
+<link rel="stylesheet" href="/css/reader.css?v=6" />
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -259,7 +259,7 @@ const bookData = Object.fromEntries(
   }
 
   function showReader() {
-    state = 'reading';
+    state = 'reading'; root.classList.add('is-reading');
     flipWrap.classList.add('on');
     flipClose.style.display = 'block';
   }
@@ -269,7 +269,7 @@ const bookData = Object.fromEntries(
     if (!flipLibPromise) {
       flipLibPromise = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = '/js/page-flip.js?v=1';
+        s.src = '/js/page-flip.js?v=2';
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);
@@ -294,8 +294,9 @@ const bookData = Object.fromEntries(
     loading.addEventListener('click', function () { location.href = '/'; });
   });
 
-  var resizeT = 0;
+  var resizeT = 0, lastW = innerWidth;
   window.addEventListener('resize', function () {
+    if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth;
     if (state !== 'reading' || !BOOK.length) return;
     clearTimeout(resizeT);
     resizeT = setTimeout(paginate, 300);
@@ -416,7 +417,7 @@ const bookData = Object.fromEntries(
 
   flipClose.addEventListener('click', function () {
     if (state !== 'reading' || !pages.length) return;
-    state = 'closing';
+    state = 'closing'; root.classList.remove('is-reading');
     flipClose.style.display = 'none';
     var pg = pages[pageIdx];
     $('.chapter-title').textContent = BOOK[pg.ci].title;
