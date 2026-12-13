@@ -1015,6 +1015,7 @@
     /* 桥接接口：宿主把 CSS 书抽出姿态的矩形喂进来，飞行终点与之重合 */
     window.closingBridge = {
       setTarget(rect) {
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
         updateCameraMetrics();
         const camEnd = camPath.getPoint(1, new THREE.Vector3());
         const lookEnd = lookPath.getPoint(1, new THREE.Vector3());

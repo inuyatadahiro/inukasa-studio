@@ -979,3 +979,6 @@
 #closingWrap.gone .reader-layer{will-change:auto}
 #readerRoot.is-reading #shelfDrawer{visibility:hidden}
 #readerRoot.is-reading #shelfDrawer .drawer__scrim,#readerRoot.is-reading #shelfDrawer .drawer__panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+#flipWrap .stf__parent{transform:none!important}
+#flipWrap .stf__item{will-change:transform,clip-path}
