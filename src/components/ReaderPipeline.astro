@@ -269,7 +269,7 @@ const bookData = Object.fromEntries(
     if (!flipLibPromise) {
       flipLibPromise = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = '/js/page-flip.js?v=7';
+        s.src = '/js/page-flip.js?v=8';
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);
