@@ -986,3 +986,6 @@
 #flipWrap .stf__block{transform:translateZ(0);overflow:hidden}
 #flipWrap .stf__item{will-change:auto!important}
 #flipWrap .stf__outerShadow,#flipWrap .stf__innerShadow{will-change:auto!important}
+#flipWrap .stf__ghost,#flipWrap .stf__ghost h2,#flipWrap .stf__ghost p{color:transparent!important;text-shadow:0 0 .9px rgba(28,27,21,.82),0 0 1.8px rgba(28,27,21,.42)}
+#flipWrap .stf__ghost .meta,#flipWrap .stf__ghost .foot{color:transparent!important;text-shadow:0 0 1px rgba(138,127,106,.85)}
+#flipWrap .stf__flap>.stf__ghost,#flipWrap .stf__flap>.stf__ghost h2,#flipWrap .stf__flap>.stf__ghost p{text-shadow:0 0 .6px rgba(28,27,21,.9),0 0 1.2px rgba(28,27,21,.35)}
