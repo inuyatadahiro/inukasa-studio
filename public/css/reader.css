@@ -981,4 +981,4 @@
 #readerRoot.is-reading #shelfDrawer .drawer__scrim,#readerRoot.is-reading #shelfDrawer .drawer__panel{-webkit-backdrop-filter:none;backdrop-filter:none}
 
 #flipWrap .stf__parent{transform:none!important}
-#flipWrap .stf__item{will-change:transform,clip-path}
+#flipWrap .stf__item{will-change:transform}

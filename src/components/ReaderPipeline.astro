@@ -21,7 +21,7 @@ const bookData = Object.fromEntries(
 );
 ---
 
-<link rel="stylesheet" href="/css/reader.css?v=7" />
+<link rel="stylesheet" href="/css/reader.css?v=8" />
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -269,7 +269,7 @@ const bookData = Object.fromEntries(
     if (!flipLibPromise) {
       flipLibPromise = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = '/js/page-flip.js?v=3';
+        s.src = '/js/page-flip.js?v=4';
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);
