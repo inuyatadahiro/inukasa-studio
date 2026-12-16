@@ -47,7 +47,10 @@ export const seasons: CodexSeason[] = [
 ];
 
 /** 词条。等你把数据灌进来，页面自动出内容。 */
-export const entries: CodexEntry[] = [];
+export const entries: CodexEntry[] = [
+  { id: 's1-tadataka', season: 's1', category: 'character', name: '忠孝', alias: ['チュウコウ'], summary: '东之国将军府的少年。', unlocked: true, tags: ['人物', '将军府'] },
+  { id: 's1-xiaowu', season: 's1', category: 'character', name: '小武', alias: ['ショウブ', '武小太郎'], summary: '忠孝的玩伴，从小在将军府生活。', unlocked: true, tags: ['人物', '将军府'] },
+];
 
 /** 当前时间线 = 第一个已解锁季的年份 */
 export const currentYear = (seasons.find((s) => s.unlocked) ?? seasons[0])?.year ?? 529;
