@@ -1,0 +1,27 @@
+---
+import { entries, seasons, CATEGORY_LABEL } from '../../../data/codex';
+import { renderCodexCharacter } from '../../../data/codex-character-template';
+export function getStaticPaths() {
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const season = seasons.find(s => s.id === entry.season);
+const character = entry.unlocked && entry.category === 'character' ? renderCodexCharacter(entry.id, entry.season) : null;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{entry.name}｜设定集 — 犬笠工作室</title>
+  <meta name="description" content={entry.unlocked ? entry.summary || entry.name : '词条未解锁'} />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" />
+  {character && <style is:inline set:html={character.css} />}
+</head>
+<body>
+  {character ? <Fragment set:html={character.body} /> : <main style="max-width:720px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif"><nav><a href="/codex">设定集</a> / <a href={`/codex/${entry.season}`}>{season?.name || '返回目录'}</a></nav><h1>{entry.name}</h1><p>{CATEGORY_LABEL[entry.category]}</p><p>{entry.unlocked ? entry.summary || '资料待补充' : '未解锁'}</p></main>}
+</body>
+</html>
