@@ -1,3 +1,162 @@
-/** 共享属性效果、色系；不依赖人物名称。 */
-export const characterEffects = {"fire":{"css":"","layer":"","script":""},"space":{"css":"\n/* 原立绘框保持 44px 双切角。独立 SVG 火彩底层始终可见，WebGL 叠加在其上。 */\n#portraitWrap{isolation:isolate;overflow:visible}\n#portraitWrap .space-prism{position:absolute;inset:0;z-index:1;overflow:visible;pointer-events:none}\n#portraitWrap .space-prism canvas{position:absolute;top:-64px;left:-64px;width:calc(100% + 128px);height:calc(100% + 128px);display:block;opacity:0;clip-path:inset(0 38px 0 38px)}\n#portraitWrap .space-prism.prism-ready canvas{opacity:.82}\n#portraitWrap .xw-prism-corner{position:absolute;width:124px;height:124px;display:block;overflow:visible;z-index:1;pointer-events:none}\n#portraitWrap .xw-prism-tr{right:-27px;top:-27px}\n#portraitWrap .xw-prism-bl{left:-27px;bottom:-27px;transform:rotate(180deg)}\n#portraitWrap .xw-prism-corner .xw-fan{transform-origin:88px 36px;animation:xwFan 5.8s ease-in-out infinite}\n#portraitWrap .xw-prism-bl .xw-fan{animation-delay:-2.7s}\n#portraitWrap .xw-prism-corner .xw-flash{animation:xwFlash 4.2s ease-in-out infinite}\n#portraitWrap .xw-prism-bl .xw-flash{animation-delay:-1.6s}\n@keyframes xwFan{0%,100%{opacity:.7;transform:rotate(-5deg) scale(.93)}50%{opacity:1;transform:rotate(5deg) scale(1.05)}}\n@keyframes xwFlash{0%,100%{opacity:.35}45%{opacity:1}65%{opacity:.6}}\n@media(max-width:900px){#portraitWrap .xw-prism-tr{right:-19px;top:-22px}#portraitWrap .xw-prism-bl{left:-19px;bottom:-22px}#portraitWrap .space-prism canvas{clip-path:inset(0 48px 0 48px)}}\n@media(prefers-reduced-motion:reduce){#portraitWrap .xw-prism-corner *{animation:none!important}}\n","layer":"<div class=\"space-prism\" aria-hidden=\"true\"><canvas></canvas><svg class=\"xw-prism-corner xw-prism-tr\" viewBox=\"0 0 124 124\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"xw-halo-tr\" cx=\".7\" cy=\".29\" r=\".63\"><stop stop-color=\"#fff\" stop-opacity=\".95\"/><stop offset=\".24\" stop-color=\"#70bfff\" stop-opacity=\".62\"/><stop offset=\".58\" stop-color=\"#8b71ee\" stop-opacity=\".29\"/><stop offset=\"1\" stop-color=\"#9db7fd\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"xw-ray-tr\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop stop-color=\"#8d70f4\" stop-opacity=\".12\"/><stop offset=\".28\" stop-color=\"#537bff\" stop-opacity=\".94\"/><stop offset=\".48\" stop-color=\"#56d9ed\"/><stop offset=\".61\" stop-color=\"#fff\"/><stop offset=\".78\" stop-color=\"#f9cf6b\"/><stop offset=\"1\" stop-color=\"#ef83c9\" stop-opacity=\".15\"/></linearGradient><linearGradient id=\"xw-facet-tr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#a995ff\" stop-opacity=\".25\"/><stop offset=\".42\" stop-color=\"#62d9ff\" stop-opacity=\".95\"/><stop offset=\".61\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#a28df1\" stop-opacity=\".15\"/></linearGradient></defs><ellipse cx=\"85\" cy=\"40\" rx=\"46\" ry=\"43\" fill=\"url(#xw-halo-tr)\"/><g class=\"xw-fan\"><path d=\"M62 44 72 7 83 31 88 36Z\" fill=\"#8b70ed\" opacity=\".64\"/><path d=\"M76 54 91 3 98 24 88 36Z\" fill=\"#4d9eff\" opacity=\".8\"/><path d=\"M83 48 117 13 108 34 88 36Z\" fill=\"url(#xw-ray-tr)\"/><path d=\"M80 53 121 36 105 48 88 36Z\" fill=\"#efbd68\" opacity=\".8\"/><path d=\"M81 49 118 61 99 58 88 36Z\" fill=\"#d684c9\" opacity=\".65\"/><path d=\"M66 20 100 22 107 49 84 64 70 43Z\" fill=\"url(#xw-facet-tr)\" stroke=\"#d5e9ff\" stroke-width=\".8\"/><path d=\"M66 20 88 36 100 22 M88 36 107 49 M88 36 84 64 M70 43 88 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".84\"/></g><g class=\"xw-flash\"><path d=\"M88 19 91 33 106 36 91 39 88 53 85 39 70 36 85 33Z\" fill=\"#fff\"/><path d=\"M108 13 110 19 116 21 110 23 108 29 106 23 100 21 106 19Z\" fill=\"#fff\" opacity=\".9\"/><path d=\"M117 49 119 55 124 56 119 58 117 64 115 58 110 56 115 55Z\" fill=\"#fff\" opacity=\".8\"/></g></svg><svg class=\"xw-prism-corner xw-prism-bl\" viewBox=\"0 0 124 124\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"xw-halo-bl\" cx=\".7\" cy=\".29\" r=\".63\"><stop stop-color=\"#fff\" stop-opacity=\".95\"/><stop offset=\".24\" stop-color=\"#70bfff\" stop-opacity=\".62\"/><stop offset=\".58\" stop-color=\"#8b71ee\" stop-opacity=\".29\"/><stop offset=\"1\" stop-color=\"#9db7fd\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"xw-ray-bl\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop stop-color=\"#8d70f4\" stop-opacity=\".12\"/><stop offset=\".28\" stop-color=\"#537bff\" stop-opacity=\".94\"/><stop offset=\".48\" stop-color=\"#56d9ed\"/><stop offset=\".61\" stop-color=\"#fff\"/><stop offset=\".78\" stop-color=\"#f9cf6b\"/><stop offset=\"1\" stop-color=\"#ef83c9\" stop-opacity=\".15\"/></linearGradient><linearGradient id=\"xw-facet-bl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#a995ff\" stop-opacity=\".25\"/><stop offset=\".42\" stop-color=\"#62d9ff\" stop-opacity=\".95\"/><stop offset=\".61\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#a28df1\" stop-opacity=\".15\"/></linearGradient></defs><ellipse cx=\"85\" cy=\"40\" rx=\"46\" ry=\"43\" fill=\"url(#xw-halo-bl)\"/><g class=\"xw-fan\"><path d=\"M62 44 72 7 83 31 88 36Z\" fill=\"#8b70ed\" opacity=\".64\"/><path d=\"M76 54 91 3 98 24 88 36Z\" fill=\"#4d9eff\" opacity=\".8\"/><path d=\"M83 48 117 13 108 34 88 36Z\" fill=\"url(#xw-ray-bl)\"/><path d=\"M80 53 121 36 105 48 88 36Z\" fill=\"#efbd68\" opacity=\".8\"/><path d=\"M81 49 118 61 99 58 88 36Z\" fill=\"#d684c9\" opacity=\".65\"/><path d=\"M66 20 100 22 107 49 84 64 70 43Z\" fill=\"url(#xw-facet-bl)\" stroke=\"#d5e9ff\" stroke-width=\".8\"/><path d=\"M66 20 88 36 100 22 M88 36 107 49 M88 36 84 64 M70 43 88 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".84\"/></g><g class=\"xw-flash\"><path d=\"M88 19 91 33 106 36 91 39 88 53 85 39 70 36 85 33Z\" fill=\"#fff\"/><path d=\"M108 13 110 19 116 21 110 23 108 29 106 23 100 21 106 19Z\" fill=\"#fff\" opacity=\".9\"/><path d=\"M117 49 119 55 124 56 119 58 117 64 115 58 110 56 115 55Z\" fill=\"#fff\" opacity=\".8\"/></g></svg></div>","script":"\n(() => {\n  const layer = document.querySelector('#portraitWrap .space-prism');\n  const canvas = layer?.querySelector('canvas');\n  if (!canvas) return;\n  const isStrongFire = false;\n  const isPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;\n  let pointerActive = false, targetX = .3, targetY = .25, curX = .3, curY = .25;\n  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); layer.classList.remove('prism-ready'); });\n  canvas.addEventListener('webglcontextrestored', () => { layer.classList.remove('prism-ready'); });\n// WebGL2：立绘框背后的钻石切面火彩 + RGB 柯西色散闪耀\nlet gl;\ntry { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); } catch (_) { return; }\nif (gl) {\n  const vsSrc = `#version 300 es\n  in vec2 a_pos;\n  void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;\n\n  const fsSrc = `#version 300 es\n  precision highp float;\n  uniform vec2 u_res;\n  uniform float u_time;\n  uniform vec2 u_light;\n  uniform float u_dark;\n  uniform float u_strong;\n  uniform float u_dpr;\n  out vec4 fragColor;\n\n  vec2 hash22(vec2 p) {\n    vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.xx + p3.yz) * p3.zy);\n  }\n  float hash12(vec2 p) {\n    vec3 p3 = fract(vec3(p.xyx) * .1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n  }\n\n  // 八角宝石切面框的有向距离场（SDF），用来贴合外围一圈计算火彩\n  float sdGemFrame(vec2 p, vec2 halfSize, float c1, float c2) {\n    vec2 q = abs(p) - halfSize;\n    float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);\n    // 右上/左下 44px 主切角 (p.x*p.y > 0) 与 左上/右下 18px 副切角\n    float diag1 = (abs(p.x + p.y) - (halfSize.x + halfSize.y - c1)) * 0.70710678;\n    float diag2 = (abs(p.x - p.y) - (halfSize.x + halfSize.y - c2)) * 0.70710678;\n    return max(box, max(diag1, diag2));\n  }\n\n  // 锐利多面体晶格（返回: 中心距, 棱边距, cellId）\n  vec4 crystalGrid(vec2 x) {\n    vec2 n = floor(x);\n    vec2 f = fract(x);\n    vec2 mg, mr;\n    float md = 8.0;\n    vec2 bestId = vec2(0.0);\n    for (int j = -1; j <= 1; j++) {\n      for (int i = -1; i <= 1; i++) {\n        vec2 g = vec2(float(i), float(j));\n        vec2 o = 0.5 + 0.35 * sin(u_time * 0.25 + 6.2831 * hash22(n + g));\n        vec2 r = g + o - f;\n        float d = dot(r, r);\n        if (d < md) { md = d; mr = r; mg = g; bestId = n + g; }\n      }\n    }\n    md = 8.0;\n    for (int j = -1; j <= 1; j++) {\n      for (int i = -1; i <= 1; i++) {\n        vec2 g = mg + vec2(float(i), float(j));\n        vec2 o = 0.5 + 0.35 * sin(u_time * 0.25 + 6.2831 * hash22(n + g));\n        vec2 r = g + o - f;\n        if (dot(mr - r, mr - r) > 0.00001) {\n          md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));\n        }\n      }\n    }\n    return vec4(sqrt(dot(mr, mr)), md, bestId);\n  }\n\n  vec3 spectrum(float t) {\n    vec3 c = 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));\n    return pow(c, vec3(1.35));\n  }\n\n  void main() {\n    vec2 logicalRes = u_res / u_dpr;\n    vec2 p = gl_FragCoord.xy / u_dpr;\n    vec2 center = logicalRes * 0.5;\n    vec2 rel = p - center;\n\n    // 框体尺寸（canvas 比 frame 四周各宽 64px）\n    vec2 halfFrame = (logicalRes - 128.0) * 0.5;\n    float d = sdGemFrame(rel, halfFrame, 44.0, 0.0);\n\n    // 只在框体外部闪耀（d > 0 处最强，d < 0 会被不透明立绘压住，仅保留极窄衔接过渡）\n    float outside = smoothstep(-2.0, 2.0, d);\n    if (outside < 0.001) { fragColor = vec4(0.0); return; }\n\n    // 切角权重：右上/左下主切角火彩最盛，四周边缘有柔和余韵\n    float heroCorner = 1.0 - smoothstep(14.0, 105.0, min(length(rel - vec2(halfFrame.x - 22.0, halfFrame.y - 22.0)), length(rel + vec2(halfFrame.x - 22.0, halfFrame.y - 22.0))));\n    float falloff = exp(-max(d, 0.0) / mix(24.0, 38.0, heroCorner));\n    float fireMask = outside * falloff * (0.12 + 1.08 * heroCorner);\n    if (fireMask < 0.003) { fragColor = vec4(0.0); return; }\n\n    // 45度旋转进入双尺度钻石晶格（大切面 + 细碎火彩闪点）\n    float c45 = 0.70710678;\n    vec2 ruv = vec2(rel.x + rel.y, rel.y - rel.x) * c45;\n\n    vec4 vBig = crystalGrid(ruv / 22.0);\n    vec4 vFine = crystalGrid(ruv / 10.5 + 7.3);\n\n    vec3 L = normalize(vec3(u_light.x * 1.1, -u_light.y * 1.1, 0.75));\n    vec3 V = vec3(0.0, 0.0, 1.0);\n    vec3 H = normalize(L + V);\n\n    // 大切面高光与柯西色散\n    vec2 tBig = (hash22(vBig.zw) - 0.5) * 1.35;\n    vec3 nBig = normalize(vec3(tBig, 1.0));\n    float specBig = pow(max(dot(nBig, H), 0.0), 16.0);\n    float opdBig = 2.6 * dot(nBig, L) + 1.9 * hash12(vBig.zw) + u_time * 0.28;\n    vec3 colBig = spectrum(opdBig);\n\n    // 细碎晶格高闪火彩（模拟钻石内部全反射闪耀）\n    vec2 tFine = (hash22(vFine.zw) - 0.5) * 1.65;\n    vec3 nFine = normalize(vec3(tFine, 1.0));\n    float specFine = pow(max(dot(nFine, H), 0.0), 28.0);\n    float twinkle = 0.5 + 0.5 * sin(u_time * 2.4 + hash12(vFine.zw) * 20.0);\n    vec3 colFine = spectrum(3.1 * dot(nFine, L) + hash12(vFine.zw) * 2.3 + u_time * 0.4);\n\n    // 紧贴外边缘的强色散焦散环（RGB 通道微错位）\n    float edgeGlow = exp(-max(d, 0.0) * 0.22);\n    vec3 edgeSpec = vec3(\n      spectrum(ruv.y * 0.015 + u_time * 0.22 + 0.06).r,\n      spectrum(ruv.y * 0.015 + u_time * 0.22).g,\n      spectrum(ruv.y * 0.015 + u_time * 0.22 - 0.06).b\n    );\n\n    float boost = mix(1.0, 1.55, u_strong);\n    vec3 col = vec3(0.0);\n    // 柔和彩色背光晕\n    col += colBig * (0.38 + 0.35 * u_dark) * boost;\n    // 大切面棱边反光\n    float ridge = 1.0 - smoothstep(0.0, 0.075, vBig.y);\n    col += mix(vec3(0.8, 0.92, 1.0), colBig, 0.7) * ridge * 0.45;\n    // 强闪火彩颗粒\n    col += mix(colBig, vec3(1.0), 0.45) * specBig * 1.35 * boost;\n    col += mix(colFine, vec3(1.0), 0.35) * specFine * (0.8 + 1.2 * twinkle) * 1.6 * boost;\n    // 紧贴压边处的色散亮带\n    col += mix(vec3(1.0), edgeSpec, 0.72) * edgeGlow * (0.7 + 0.4 * u_dark) * boost;\n\n    if (u_dark < 0.5) {\n      // 浅色背景下增强色彩浓度，防止全白发灰\n      col = mix(col * vec3(0.85, 0.90, 1.08), col, 0.65);\n    }\n\n    float alpha = clamp((0.55 + specBig * 1.05 + specFine * 1.2 + edgeGlow * 0.75) * fireMask, 0.0, 0.98);\n    fragColor = vec4(col * alpha, alpha);\n  }`;\n\n  function compile(type, src) {\n    const s = gl.createShader(type);\n    gl.shaderSource(s, src);\n    gl.compileShader(s);\n    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {\n      console.error(gl.getShaderInfoLog(s));\n      return null;\n    }\n    return s;\n  }\n\n  const prog = gl.createProgram();\n  const vs = compile(gl.VERTEX_SHADER, vsSrc);\n  const fs = compile(gl.FRAGMENT_SHADER, fsSrc);\n  if (vs && fs) {\n    gl.attachShader(prog, vs);\n    gl.attachShader(prog, fs);\n    gl.linkProgram(prog);\n    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return; }\n    gl.useProgram(prog);\n\n    const buf = gl.createBuffer();\n    gl.bindBuffer(gl.ARRAY_BUFFER, buf);\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);\n    const loc = gl.getAttribLocation(prog, 'a_pos');\n    gl.enableVertexAttribArray(loc);\n    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);\n\n    const uRes = gl.getUniformLocation(prog, 'u_res');\n    const uTime = gl.getUniformLocation(prog, 'u_time');\n    const uLight = gl.getUniformLocation(prog, 'u_light');\n    const uDark = gl.getUniformLocation(prog, 'u_dark');\n    const uStrong = gl.getUniformLocation(prog, 'u_strong');\n    const uDpr = gl.getUniformLocation(prog, 'u_dpr');\n\n    function resize() {\n      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);\n      const w = Math.round(canvas.clientWidth * dpr);\n      const h = Math.round(canvas.clientHeight * dpr);\n      if (canvas.width !== w || canvas.height !== h) {\n        canvas.width = w;\n        canvas.height = h;\n      }\n      gl.viewport(0, 0, w, h);\n      return dpr;\n    }\n\n    let tAcc = 0;\n    let lastTs = performance.now();\n    function tick(now) {\n      if (gl.isContextLost()) { layer.classList.remove('prism-ready'); return; }\n      if (now - lastTs < 30 && !isPaused) { requestAnimationFrame(tick); return; }\n      const dt = Math.min((now - lastTs) / 1000, 0.05);\n      lastTs = now;\n      if (!isPaused) tAcc += dt;\n\n      if (!pointerActive && !isPaused) {\n        targetX = Math.sin(tAcc * 0.6) * 0.65;\n        targetY = Math.cos(tAcc * 0.45) * 0.55;\n      }\n      curX += (targetX - curX) * 0.08;\n      curY += (targetY - curY) * 0.08;\n\n      if (document.hidden || !canvas.clientWidth || !canvas.clientHeight) { requestAnimationFrame(tick); return; }\n      const dpr = resize();\n      gl.clearColor(0, 0, 0, 0);\n      gl.clear(gl.COLOR_BUFFER_BIT);\n      gl.uniform2f(uRes, canvas.width, canvas.height);\n      gl.uniform1f(uTime, tAcc);\n      gl.uniform2f(uLight, curX, curY);\n      const theme = document.documentElement.dataset.theme;\n      const isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);\n      gl.uniform1f(uDark, isDark ? 1.0 : 0.0);\n      gl.uniform1f(uStrong, isStrongFire ? 1.0 : 0.0);\n      gl.uniform1f(uDpr, dpr);\n      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);\n      if (gl.getError() === gl.NO_ERROR) layer.classList.add('prism-ready');\n      else layer.classList.remove('prism-ready');\n      if (!isPaused) requestAnimationFrame(tick);\n    }\n    requestAnimationFrame(tick);\n  }\n}\n})();\n"}} as const;
-export const characterThemes = {"fire":":root{--character-accent:#D6385F;--character-accent-dark:#FF5F84;--character-hex:rgba(214,56,95,.22);--character-hex-dark:rgba(255,95,132,.26);--character-el-1:238,38,24;--character-el-2:255,92,32;--character-el-core:255,176,88}","navy":":root{--character-accent:#1e3a5f;--character-accent-dark:#2c5282;--character-hex:rgba(30,58,95,.22);--character-hex-dark:rgba(30,58,95,.30);--character-el-1:30,58,95;--character-el-2:44,82,130;--character-el-core:140,175,215}\n:root{--accent:#1e3a5f;--accent2:#2c5282}.moon{background:radial-gradient(circle at 35% 35%,#3a6396,#1e3a5f 70%)!important}.hex polygon{fill:rgba(30,58,95,.25);stroke:#1e3a5f}\n.skill header{background:linear-gradient(100deg,rgba(30,58,95,.18),transparent)}.skill .sico{background:linear-gradient(140deg,#2c5282,#1e3a5f);color:#fff}"} as const;
+/** 通用属性库：属性与人物身份、主题色独立。光属性尚未实现。 */
+import { vertexSource, fragmentSource } from './codex-character-shaders';
+export const elementPresets = {
+  "fire": {
+    "mode": 0,
+    "label": "火",
+    "description": "焰舌与三层飞溅火星",
+    "palette": [
+      "#ff5714",
+      "#fbbf24",
+      "#dc2626",
+      "#fff5c0"
+    ],
+    "status": "ready"
+  },
+  "lightning": {
+    "mode": 1,
+    "label": "雷",
+    "description": "紫蓝游走电弧",
+    "palette": [
+      "#8b5cf6",
+      "#38bdf8",
+      "#6366f1",
+      "#e0f2fe"
+    ],
+    "status": "ready"
+  },
+  "wind": {
+    "mode": 2,
+    "label": "风",
+    "description": "螺旋风涡与绿色落叶",
+    "palette": [
+      "#16a34a",
+      "#4ade80",
+      "#0d9488",
+      "#ecfdf5"
+    ],
+    "status": "ready"
+  },
+  "water": {
+    "mode": 3,
+    "label": "水",
+    "description": "流体焦散与水珠",
+    "palette": [
+      "#0284c7",
+      "#38bdf8",
+      "#0ea5e9",
+      "#e0f2fe"
+    ],
+    "status": "ready"
+  },
+  "earth": {
+    "mode": 4,
+    "label": "土",
+    "description": "沙尘雾气与碎土砾石",
+    "palette": [
+      "#b45309",
+      "#d97706",
+      "#78350f",
+      "#fef3c7"
+    ],
+    "status": "ready"
+  },
+  "space": {
+    "mode": 5,
+    "label": "空间",
+    "description": "钻石晶格折射",
+    "palette": [
+      "#22d3ee",
+      "#818cf8",
+      "#f59e0b",
+      "#ec4899"
+    ],
+    "status": "ready"
+  },
+  "dark": {
+    "mode": 6,
+    "label": "暗",
+    "description": "幽紫暗影雾气与猩红余烬",
+    "palette": [
+      "#7c3aed",
+      "#c084fc",
+      "#be123c",
+      "#f3e8ff"
+    ],
+    "status": "ready"
+  },
+  "none": {
+    "mode": 7,
+    "label": "无属性",
+    "description": "银白呼吸微光",
+    "palette": [
+      "#94a3b8",
+      "#cbd5e1",
+      "#64748b",
+      "#f8fafc"
+    ],
+    "status": "ready"
+  },
+  "minghui": {
+    "mode": 8,
+    "label": "明·晦",
+    "description": "黑白双星渐细长尾绕框追逐",
+    "palette": [
+      "#f8fafc",
+      "#334155",
+      "#090d16",
+      "#ffffff"
+    ],
+    "status": "ready"
+  },
+  "ice": {
+    "mode": 9,
+    "label": "冰",
+    "description": "窗花枝晶、寒雾与六角冰晶",
+    "palette": [
+      "#bae6fd",
+      "#38bdf8",
+      "#0369a1",
+      "#f0f9ff"
+    ],
+    "status": "ready"
+  },
+  "light": {
+    "mode": null,
+    "label": "光",
+    "description": "待实现（临时使用无属性微光）",
+    "palette": [
+      "#94a3b8",
+      "#cbd5e1",
+      "#64748b",
+      "#f8fafc"
+    ],
+    "status": "pending"
+  }
+} as const;
+export type CharacterElement = keyof typeof elementPresets;
+export const characterThemes = {
+  "fire": ":root{--character-accent:#D6385F;--character-accent-dark:#FF5F84;--character-hex:rgba(214,56,95,.22);--character-hex-dark:rgba(255,95,132,.26);--character-el-1:238,38,24;--character-el-2:255,92,32;--character-el-core:255,176,88}",
+  "navy": ":root{--character-accent:#1e3a5f;--character-accent-dark:#2c5282;--character-hex:rgba(30,58,95,.22);--character-hex-dark:rgba(30,58,95,.30);--character-el-1:30,58,95;--character-el-2:44,82,130;--character-el-core:140,175,215}\n:root{--accent:#1e3a5f;--accent2:#2c5282}.moon{background:radial-gradient(circle at 35% 35%,#3a6396,#1e3a5f 70%)!important}.hex polygon{fill:rgba(30,58,95,.25);stroke:#1e3a5f}\n.skill header{background:linear-gradient(100deg,rgba(30,58,95,.18),transparent)}.skill .sico{background:linear-gradient(140deg,#2c5282,#1e3a5f);color:#fff}",
+  "lightning": ":root{--character-accent:#6366f1;--character-accent-dark:#38bdf8;--character-hex:rgba(139,92,246,.22);--character-hex-dark:rgba(56,189,248,.26);--character-el-1:139,92,246;--character-el-2:56,189,248;--character-el-core:224,242,254}",
+  "wind": ":root{--character-accent:#0d9488;--character-accent-dark:#4ade80;--character-hex:rgba(22,163,74,.22);--character-hex-dark:rgba(74,222,128,.26);--character-el-1:22,163,74;--character-el-2:74,222,128;--character-el-core:236,253,245}",
+  "water": ":root{--character-accent:#0ea5e9;--character-accent-dark:#38bdf8;--character-hex:rgba(2,132,199,.22);--character-hex-dark:rgba(56,189,248,.26);--character-el-1:2,132,199;--character-el-2:56,189,248;--character-el-core:224,242,254}",
+  "earth": ":root{--character-accent:#78350f;--character-accent-dark:#d97706;--character-hex:rgba(180,83,9,.22);--character-hex-dark:rgba(217,119,6,.26);--character-el-1:180,83,9;--character-el-2:217,119,6;--character-el-core:254,243,199}",
+  "space": ":root{--character-accent:#f59e0b;--character-accent-dark:#818cf8;--character-hex:rgba(34,211,238,.22);--character-hex-dark:rgba(129,140,248,.26);--character-el-1:34,211,238;--character-el-2:129,140,248;--character-el-core:236,72,153}",
+  "dark": ":root{--character-accent:#be123c;--character-accent-dark:#c084fc;--character-hex:rgba(124,58,237,.22);--character-hex-dark:rgba(192,132,252,.26);--character-el-1:124,58,237;--character-el-2:192,132,252;--character-el-core:243,232,255}",
+  "none": ":root{--character-accent:#64748b;--character-accent-dark:#cbd5e1;--character-hex:rgba(148,163,184,.22);--character-hex-dark:rgba(203,213,225,.26);--character-el-1:148,163,184;--character-el-2:203,213,225;--character-el-core:248,250,252}",
+  "minghui": ":root{--character-accent:#090d16;--character-accent-dark:#334155;--character-hex:rgba(248,250,252,.22);--character-hex-dark:rgba(51,65,85,.26);--character-el-1:248,250,252;--character-el-2:51,65,85;--character-el-core:255,255,255}",
+  "ice": ":root{--character-accent:#0369a1;--character-accent-dark:#38bdf8;--character-hex:rgba(186,230,253,.22);--character-hex-dark:rgba(56,189,248,.26);--character-el-1:186,230,253;--character-el-2:56,189,248;--character-el-core:240,249,255}",
+  "light": ":root{--character-accent:#64748b;--character-accent-dark:#cbd5e1;--character-hex:rgba(148,163,184,.22);--character-hex-dark:rgba(203,213,225,.26);--character-el-1:148,163,184;--character-el-2:203,213,225;--character-el-core:248,250,252}"
+} as const;
+export const characterEffectCss = "\n/* All backlight stays behind the original two-cut portrait. No pointer capture. */\n#portraitWrap,.codex-effect-host{position:relative;isolation:isolate;overflow:visible}\n.codex-element-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible;--fx-1:#94a3b8;--fx-2:#cbd5e1;--fx-3:#64748b;--fx-4:#f8fafc}\n.codex-element-fx canvas{position:absolute;inset:-64px;width:calc(100% + 128px);height:calc(100% + 128px);display:block;opacity:0;clip-path:inset(0 24px 0 24px)}\n.codex-element-fx[data-renderer=\"webgl2\"] canvas{opacity:1}\n.codex-element-fx .fx-fallback{position:absolute;inset:-20px;pointer-events:none;opacity:.9;transition:opacity .25s}\n.codex-element-fx[data-renderer=\"webgl2\"] .fx-fallback{opacity:.08}\n.codex-element-fx .fx-fallback::before,.codex-element-fx .fx-fallback::after{content:\"\";position:absolute;width:112px;height:112px;background:radial-gradient(ellipse,var(--fx-2) 0%,var(--fx-1) 19%,transparent 68%);animation:codex-fx-breathe 4.8s ease-in-out infinite}\n.codex-element-fx .fx-fallback::before{right:0;top:0}\n.codex-element-fx .fx-fallback::after{left:0;bottom:0;animation-delay:-2.2s}\n.codex-element-fx .fx-rim{position:absolute;inset:-1px;clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,44px 100%,0 calc(100% - 44px));background:linear-gradient(125deg,var(--fx-1),transparent 25%,var(--fx-2) 48%,transparent 72%,var(--fx-3));opacity:.55}\n.codex-element-fx[data-effect=\"none\"] .fx-fallback,.codex-element-fx[data-effect=\"light\"] .fx-fallback{opacity:.35}\n.codex-element-fx[data-renderer=\"webgl2\"][data-effect=\"none\"] .fx-fallback,.codex-element-fx[data-renderer=\"webgl2\"][data-effect=\"light\"] .fx-fallback{opacity:.04}\n@keyframes codex-fx-breathe{0%,100%{transform:scale(.92);opacity:.65}50%{transform:scale(1.08);opacity:1}}\n@media(max-width:900px){.codex-element-fx canvas{clip-path:inset(0 40px 0 40px)}}\n@media(prefers-reduced-motion:reduce){.codex-element-fx .fx-fallback::before,.codex-element-fx .fx-fallback::after{animation:none}}\n";
+const rendererSource = "\n(() => {\n  const presets = __PRESETS__;\n  const vsSrc = __VERTEX__;\n  const fsSrc = __FRAGMENT__;\n  const layer = document.querySelector('.codex-element-fx');\n  if (!layer) return;\n  const canvas = layer.querySelector('canvas');\n  const host = layer.parentElement;\n  const reduce = matchMedia('(prefers-reduced-motion: reduce)');\n  const dark = matchMedia('(prefers-color-scheme: dark)');\n  let gl, program, buffer, uniforms, raf = 0, visible = true, lost = false, disposed = false;\n  let elapsed = 0, last = 0, pointer = false, tx = .25, ty = .25, cx = .25, cy = .25;\n  let mode = 7, firstFrame = true;\n  function setElement(key) {\n    if (!Object.prototype.hasOwnProperty.call(presets,key)) return false;\n    const p = presets[key];\n    layer.dataset.effect = key;\n    layer.dataset.effectStatus = p.status;\n    mode = p.mode === null ? 7 : p.mode;\n    p.palette.forEach((color,i)=>layer.style.setProperty('--fx-'+(i+1),color));\n    firstFrame = true;\n    wake();\n    return true;\n  }\n  function fallback(reason) {\n    layer.dataset.renderer = 'css';\n    layer.dataset.renderError = reason;\n  }\n  function compile(type, source) {\n    const shader = gl.createShader(type);\n    gl.shaderSource(shader, source); gl.compileShader(shader);\n    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {\n      const error = gl.getShaderInfoLog(shader); gl.deleteShader(shader); throw new Error(error || 'shader compile failed');\n    }\n    return shader;\n  }\n  function init() {\n    try {\n      gl = canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});\n      if (!gl) {fallback('WebGL2 unavailable');return;}\n      const v=compile(gl.VERTEX_SHADER,vsSrc), f=compile(gl.FRAGMENT_SHADER,fsSrc);\n      program=gl.createProgram(); gl.attachShader(program,v); gl.attachShader(program,f); gl.linkProgram(program);\n      gl.deleteShader(v);gl.deleteShader(f);\n      if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'link failed');\n      gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);\n      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);\n      const loc=gl.getAttribLocation(program,'a_pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);\n      uniforms=Object.fromEntries(['res','time','light','dark','mode','dpr'].map(k=>[k,gl.getUniformLocation(program,'u_'+k)]));\n      lost=false;firstFrame=true;delete layer.dataset.renderError;wake();\n    }catch(err){program=null;fallback(String(err));console.warn('Codex element FX:',err);}\n  }\n  function wake(){if(!raf && program && visible && !document.hidden && !lost && !disposed)raf=requestAnimationFrame(tick);}\n  function tick(now){\n    raf=0;if(!program || lost || disposed || !visible || document.hidden)return;\n    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;\n    // Cap pixel workload on small screens, preserve logical pixel geometry.\n    const dpr=Math.min(devicePixelRatio||1, innerWidth<=900?1.25:1.75);\n    const bw=Math.round(w*dpr),bh=Math.round(h*dpr);\n    if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;firstFrame=true;}\n    if(!reduce.matches && last && now-last<30){wake();return;}\n    const dt=last?Math.min((now-last)/1000,.05):0;last=now;\n    if(!reduce.matches)elapsed+=dt;\n    if(!pointer){tx=Math.sin(elapsed*.55)*.55;ty=Math.cos(elapsed*.42)*.45;}\n    cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;\n    gl.viewport(0,0,bw,bh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);\n    gl.uniform2f(uniforms.res,bw,bh);gl.uniform1f(uniforms.time,elapsed);gl.uniform2f(uniforms.light,cx,cy);\n    const theme=document.documentElement.dataset.theme;\n    gl.uniform1f(uniforms.dark,theme==='dark'||(theme!=='light'&&dark.matches)?1:0);\n    gl.uniform1f(uniforms.mode,mode);gl.uniform1f(uniforms.dpr,dpr);\n    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);\n    if(firstFrame){\n      if(gl.getError()!==gl.NO_ERROR){fallback('draw failed');program=null;return;}\n      // Confirm actual nontransparent output, not merely a successful draw call.\n      const pixels=new Uint8Array(bw*bh*4);gl.readPixels(0,0,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,pixels);\n      let seen=false;for(let i=3;i<pixels.length;i+=4){if(pixels[i]>12){seen=true;break;}}\n      if(seen){layer.dataset.renderer='webgl2';firstFrame=false;}\n      else fallback('transparent frame');\n      if(reduce.matches&&!seen)firstFrame=false;\n    }\n    if(!reduce.matches)wake();\n  }\n  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}\n  function move(e){if(e.pointerType==='touch')return;const r=host.getBoundingClientRect();pointer=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;if(pointer){tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;wake();}}\n  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)wake();else stop();}):null;\n  observer?.observe(host);\n  const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{firstFrame=true;wake();}):null;resize?.observe(host);\n  const themeObserver=new MutationObserver(()=>wake());themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});\n  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else wake();});\n  window.addEventListener('pointermove',move,{passive:true});\n  reduce.addEventListener?.('change',()=>{stop();wake();});dark.addEventListener?.('change',wake);\n  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;stop();fallback('context lost');});\n  canvas.addEventListener('webglcontextrestored',init);\n  window.addEventListener('pagehide',e=>{stop();if(!e.persisted){disposed=true;observer?.disconnect();resize?.disconnect();themeObserver.disconnect();window.removeEventListener('pointermove',move);if(gl&&!lost){if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}}});\n  window.addEventListener('pageshow',wake);\n  window.setCardElement=setElement;\n  setElement(layer.dataset.effect || 'none');init();\n})();\n";
+export function getCharacterEffect(key: CharacterElement) {
+  const preset = elementPresets[key];
+  const palette = preset.palette.map((color,i) => '--fx-'+(i+1)+':'+color).join(';');
+  return {
+    css: characterEffectCss,
+    layer: '<div class="codex-element-fx" data-effect="'+key+'" data-effect-status="'+preset.status+'" data-renderer="css" style="'+palette+'" aria-hidden="true"><span class="fx-fallback"></span><span class="fx-rim"></span><canvas></canvas></div>',
+    script: rendererSource.replace('__PRESETS__', () => JSON.stringify(elementPresets)).replace('__VERTEX__', () => JSON.stringify(vertexSource)).replace('__FRAGMENT__', () => JSON.stringify(fragmentSource)),
+  };
+}

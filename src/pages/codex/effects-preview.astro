@@ -1,0 +1,30 @@
+---
+import { elementPresets, getCharacterEffect } from '../../data/codex-character-effects';
+const effect = getCharacterEffect('fire');
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>属性特效实验室｜犬笠工作室</title>
+<style is:inline set:html={effect.css} />
+<style is:inline>
+:root{color-scheme:light dark;--bg:#edeff6;--panel:#f8f9fd;--ink:#27354d}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1023;--panel:#161a34;--ink:#eceef9}}
+:root[data-theme="light"]{color-scheme:light;--bg:#edeff6;--panel:#f8f9fd;--ink:#27354d}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1023;--panel:#161a34;--ink:#eceef9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,sans-serif;overflow-x:hidden}main{max-width:900px;margin:auto;padding:24px}a{color:inherit}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:23px}select,button{font:inherit;padding:8px 12px;border:1px solid #8391a5;border-radius:8px;background:var(--panel);color:var(--ink)}.stage{display:grid;place-items:center;min-height:600px;overflow:hidden}.codex-effect-host{width:min(360px,calc(100% - 64px));height:480px}.portrait{position:absolute;inset:0;z-index:2;clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,44px 100%,0 calc(100% - 44px));background:var(--panel);display:grid;place-items:center;font-size:25px;color:var(--ink)}#status{font-size:12px;opacity:.8}@media(max-width:550px){main{padding:16px}.stage{min-height:540px}.codex-effect-host{height:410px}}
+</style>
+</head>
+<body><main><a href="/codex">← 设定集</a><header><h1>属性特效实验室</h1><button id="theme" type="button">切换深浅色</button></header>
+<label for="element">属性预设</label> <select id="element">{Object.entries(elementPresets).map(([key,p])=><option value={key}>{p.label} · {p.description}</option>)}</select>
+<div class="stage"><div class="codex-effect-host"><Fragment set:html={effect.layer}/><div class="portrait">立绘占位</div></div></div>
+<p id="status" aria-live="polite">渲染状态：初始化</p>
+<script is:inline set:html={effect.script}/>
+<script is:inline>
+const select=document.getElementById('element'), layer=document.querySelector('.codex-element-fx'), status=document.getElementById('status');
+function update(){status.textContent='渲染状态：'+(layer.dataset.renderer==='webgl2'?'WebGL2':'CSS 降级')+(layer.dataset.effectStatus==='pending'?' · 光属性待实现，暂用无属性':'');}
+select.addEventListener('change',()=>{window.setCardElement(select.value);update();});
+document.getElementById('theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';});
+new MutationObserver(update).observe(layer,{attributes:true,attributeFilter:['data-renderer','data-effect-status']});update();
+</script></main></body></html>
