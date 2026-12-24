@@ -18,6 +18,8 @@ export type CodexEntry = {
   summary?: string;
   /** 未解锁：列表只露名字，点开提示 */
   unlocked: boolean;
+  /** 神器当前状态的品质（可选，与角色等级独立） */
+  quality?: string;
   /** 额外标签，搜索用 */
   tags?: string[];
 };
@@ -51,7 +53,7 @@ export const entries: CodexEntry[] = [
   { id: 's1-tadataka', season: 's1', category: 'character', name: '忠孝', alias: ['チュウコウ'], summary: '东之国将军府的少年。', unlocked: true, tags: ['人物', '将军府'] },
   { id: 's1-xiaowu', season: 's1', category: 'character', name: '小武', alias: ['ショウブ', '武小太郎'], summary: '忠孝的玩伴，从小在将军府生活。', unlocked: true, tags: ['人物', '将军府'] },
   { id: 's1-runa', season: 's1', category: 'character', name: '露露琪亚', alias: ['ルーナ', '灰烬教派的女祭司'], summary: '灰烬教派的女祭司。', unlocked: true, tags: ['人物', '精神', '北之国', '灰烬教派'] },
-  { id: 's1-ina-weapon', season: 's1', category: 'relic', name: '伊那真炎（伊那正铭）', alias: ['伊那真炎', '伊那正铭'], summary: '忠孝的武器。详细设定待补充。', unlocked: true, tags: ['神器', '武器'] },
+  { id: 's1-ina-weapon', season: 's1', category: 'relic', name: '伊那真炎（伊那正铭）', quality: 'EX++', alias: ['伊那真炎', '伊那正铭'], summary: '忠孝的武器。详细设定待补充。', unlocked: true, tags: ['神器', '武器'] },
 ];
 
 /** 当前时间线 = 第一个已解锁季的年份 */
