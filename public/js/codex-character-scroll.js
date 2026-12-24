@@ -34,7 +34,7 @@
   stop();
   final=getRadar();radarPlayed=false;
   if(reduce.matches||!('IntersectionObserver' in window)){setRadar(1);return;}
-  const targets=[...root.querySelectorAll('.facts>div,.duo>.panel,.skills>.skill,.likes>.like,.bio')];
+  const targets=[...root.querySelectorAll('.facts>div,.profile-equipment .equipment-slot,.duo>.panel,.skills>.skill,.likes>.like,.bio')];
   observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('profile-visible');observer.unobserve(e.target);}}},{threshold:0.08,rootMargin:'0px 0px -4% 0px'});
   targets.forEach((el,i)=>{el.classList.add('profile-enter');el.style.setProperty('--profile-delay',Math.min((i%3)*55,110)+'ms');observer.observe(el);});
   if(final){

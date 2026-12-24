@@ -1,3 +1,4 @@
+import { renderCharacterEquipment } from './codex-character-equipment';
 import { getCharacterBadge, applyCharacterBadgeLayout } from './codex-character-badges';
 /** 共享人物详情页面：保留实验页布局、词条交互和画师署名。 */
 import { characterProfiles } from './codex-character-profiles';
@@ -11,7 +12,7 @@ export function renderCodexCharacter(id: string, season: string) {
   const effect = getCharacterEffect(profile.effect);
   const theme = characterThemes[profile.theme];
   const badge = getCharacterBadge(profile.effect);
-  const body = applyCharacterBadgeLayout(commonBody.replace('__SEASON__', season).replace('__ELEMENT__', profile.effect).replace('__EFFECT_LAYER__', () => effect.layer), badge.badge);
+  const body = applyCharacterBadgeLayout(commonBody.replace('__SEASON__', season).replace('__ELEMENT__', profile.effect).replace('__EFFECT_LAYER__', () => effect.layer), badge.badge).replace('<div class="duo">', () => renderCharacterEquipment(id) + '<div class="duo">');
   const options = JSON.stringify({effect:profile.effect,strikeEpithet:profile.strikeEpithet,compactTerms:profile.compactTerms});
   const scripts = '<script>const PROFILE = ' + options + ';\n' + profile.source + runtime + '</script><script>' + profile.artist + '</script>' + (effect.script ? '<script>' + effect.script + '</script>' : '') + '<script>' + badge.script + '</script>';
   return { css: theme + '\n' + commonCss + '\n' + effect.css + '\nhtml{overflow-x:hidden}', body: body + scripts };

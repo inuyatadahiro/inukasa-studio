@@ -39,3 +39,16 @@ body:has(.profile-wrap){overflow-x:clip}
 .profile-attribute[data-element=space] .profile-fallback-particles i{border-radius:0;rotate:45deg;background:linear-gradient(135deg,var(--fx-1),var(--fx-2),var(--fx-4));width:4px;height:5px}
 .profile-attribute[data-element=psychic] .profile-fallback-particles i{width:5px;height:3px;border-radius:50%;background:var(--fx-2);box-shadow:0 0 7px 2px var(--fx-3)}
 @media(prefers-reduced-motion:reduce){.profile-fallback-particles i,.profile-wrap .profile-orb-fx-source .profile-badge-fx .fx-fallback::before{animation:none;opacity:.4}}
+
+/* Weapon/relic row — a distinct catalogue link, not a second character attribute. */
+.profile-equipment{display:grid;gap:10px;margin:0 0 22px;min-width:0}
+.equipment-slot{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:16px;padding:15px 18px 15px 21px;min-height:104px;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);box-shadow:var(--shadow);transition:background-color .18s,border-color .18s;position:relative}
+.equipment-slot:hover,.equipment-slot:focus-visible{background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-color:var(--accent)}
+.equipment-copy{display:grid;gap:4px;min-width:0}
+.equipment-kind{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:500}
+.equipment-copy strong{font-family:var(--font-display);font-size:clamp(19px,3.4vw,26px);font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+.equipment-link-label{font-size:12px;color:var(--accent);margin-top:3px;display:flex;gap:6px;align-items:center}
+.equipment-link-label span{font-size:19px;line-height:1}
+.equipment-attribute{display:grid;place-items:center;gap:0;min-width:0;color:var(--accent);font-size:12px;font-weight:700;line-height:1.3;text-align:center}
+.equipment-attribute img{display:block;width:72px;height:72px;object-fit:contain}
+@media(max-width:640px){.equipment-slot{grid-template-columns:minmax(0,1fr) 70px;gap:8px;padding:13px 10px 13px 14px;min-height:90px}.equipment-copy strong{font-size:19px}.equipment-attribute img{width:64px;height:64px}.equipment-link-label{font-size:12px}}
