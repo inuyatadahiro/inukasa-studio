@@ -31,8 +31,13 @@ for(const state of states){
  assert.equal(page.includes('data-element="none"'),state.key==='origin');
  assert(page.includes('data-effect="'+state.element+'"'));
  assert(page.includes('/codex/attribute-icons/'+state.element+'.svg'));
+ const motes=page.match(/class="profile-fallback-particles" aria-hidden="true">((?:<i><\/i>)+)<\/span>/);
+ assert(motes);
+ assert.equal((motes[1].match(/<i>/g)||[]).length,state.element==='none'?8:4);
  assert(page.includes('data-rank="'+state.rank+'"'));
 }
-assert(html.includes('/css/codex-character-badges.css'));
+assert(html.includes('/css/codex-character-badges.css?v=6'));
+const badgeCss=readFileSync('dist/css/codex-character-badges.css','utf8');
+assert(badgeCss.includes('profile-neutral-drift') && badgeCss.includes('display:block;z-index:3'));
 assert(scripts.some(code=>code.includes('window.mountCodexAttributeBadges')&&code.includes('registerCleanup?.(dispose)')));
 console.log('PASS: real relic route, approved source data, EX++/A- switch states, true backlink, all original sections');
