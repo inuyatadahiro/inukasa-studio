@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="psychic-title psychic-desc">
+<title id="psychic-title">精神属性 · 异界之瞳</title><desc id="psychic-desc">紫黑异界触须交缠成眼的轮廓，荧绿虹膜与深紫瞳孔悬于中央。</desc>
+<defs>
+ <radialGradient id="psychic-gem" cx="35%" cy="24%" r="83%"><stop stop-color="#b095cb"/><stop offset=".29" stop-color="#69518e"/><stop offset=".65" stop-color="#3d245d"/><stop offset=".92" stop-color="#201331"/><stop offset="1" stop-color="#160c25"/></radialGradient>
+ <linearGradient id="psychic-rim" x1=".1" y1="0" x2=".95" y2="1"><stop stop-color="#f1dfff"/><stop offset=".25" stop-color="#c9aadf"/><stop offset=".5" stop-color="#50316b"/><stop offset=".82" stop-color="#ad87c8"/><stop offset="1" stop-color="#e6cffa"/></linearGradient>
+ <linearGradient id="psychic-limb" x1=".08" y1=".01" x2=".9" y2="1"><stop stop-color="#d0a7f7"/><stop offset=".28" stop-color="#9163bb"/><stop offset=".62" stop-color="#583277"/><stop offset=".93" stop-color="#231431"/></linearGradient>
+ <linearGradient id="psychic-spine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6cbff"/><stop offset=".58" stop-color="#9b64ba"/><stop offset="1" stop-color="#4c285e"/></linearGradient>
+ <radialGradient id="psychic-sclera" cx="51%" cy="50%" r="64%"><stop stop-color="#cfefd0"/><stop offset=".38" stop-color="#86bcb0"/><stop offset=".69" stop-color="#446c6b"/><stop offset="1" stop-color="#25364b"/></radialGradient>
+ <radialGradient id="psychic-iris" cx="45%" cy="42%" r="61%"><stop stop-color="#f0fdb1"/><stop offset=".33" stop-color="#e0f98e"/><stop offset=".63" stop-color="#9bd970"/><stop offset=".84" stop-color="#47a78e"/><stop offset="1" stop-color="#184949"/></radialGradient>
+ <radialGradient id="psychic-pupil" cx="40%" cy="35%" r="70%"><stop stop-color="#291a42"/><stop offset="1" stop-color="#0c0715"/></radialGradient>
+ <radialGradient id="psychic-mist"><stop stop-color="#8fe6b2" stop-opacity=".24"/><stop offset="1" stop-color="#8fe6b2" stop-opacity="0"/></radialGradient>
+ <clipPath id="psychic-inside"><circle cx="128" cy="128" r="89"/></clipPath>
+ <clipPath id="psychic-eyeClip"><path d="M58 128 C79 109 103 99 128 99 C153 99 177 109 198 128 C176 148 151 157 128 157 C104 157 80 148 58 128Z"/></clipPath>
+<radialGradient id="psychic-g-shade" cx="47%" cy="44%" r="55%"><stop offset=".62" stop-color="#0d0419" stop-opacity="0"/><stop offset=".9" stop-color="#0d0419" stop-opacity=".38"/><stop offset="1" stop-color="#0d0419" stop-opacity=".78"/></radialGradient>
+<radialGradient id="psychic-g-caustic"><stop stop-color="#d3a6ff" stop-opacity=".8"/><stop offset=".55" stop-color="#d3a6ff" stop-opacity=".25"/><stop offset="1" stop-color="#d3a6ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="psychic-g-gloss" gradientUnits="userSpaceOnUse" x1="85" y1="42" x2="112" y2="100"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="psychic-g-edge" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#d3a6ff" stop-opacity=".15"/><stop offset=".65" stop-color="#d3a6ff" stop-opacity=".05"/><stop offset="1" stop-color="#d3a6ff" stop-opacity=".85"/></linearGradient>
+<filter id="psychic-g-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<!-- Restrained alien motes, spaced so the outline reads at small size -->
+<g fill="#bbe7ae" opacity=".87"><circle cx="35" cy="66" r="2.7"/><circle cx="218" cy="184" r="3"/><circle cx="45" cy="192" r="1.6"/><circle cx="209" cy="51" r="1.8"/></g>
+<path d="M23 89 Q26 79 28 90 Q37 92 27 94 Q25 105 23 95 Q15 94 23 89Z" fill="#bdf5a4" opacity=".63"/>
+<path d="M230 156 Q232 147 234 155 Q242 157 234 161 Q232 170 230 162 Q222 160 230 156Z" fill="#bdf5a4" opacity=".62"/>
+<circle cx="128" cy="128" r="97" fill="#261639" stroke="#c5a5e0" stroke-width="1.3"/>
+<circle cx="128" cy="128" r="94" fill="none" stroke="url(#psychic-rim)" stroke-width="5"/>
+<circle cx="128" cy="128" r="89" fill="url(#psychic-gem)" stroke="#cab1e7" stroke-opacity=".62"/>
+<circle cx="128" cy="128" r="90.4" fill="none" stroke="#0d0419" stroke-width="2" opacity=".7"/>
+<g clip-path="url(#psychic-inside)"><circle cx="128" cy="128" r="89" fill="url(#psychic-g-shade)"/>
+<ellipse cx="141" cy="192" rx="62" ry="30" transform="rotate(-22 141 192)" fill="url(#psychic-g-caustic)" opacity=".75"/>
+ <circle cx="128" cy="128" r="84" fill="url(#psychic-mist)"/>
+ <path d="M42 103 Q68 51 115 41 Q162 36 191 70 Q137 46 95 78 Q63 100 42 103Z" fill="#fff" opacity=".10"/>
+ <path d="M47 172 Q111 213 174 192" fill="none" stroke="#e6c9ff" stroke-opacity=".12" stroke-width="7" stroke-linecap="round"/>
+ <!-- Two continuous tendrils: the contours taper to fine curled tips -->
+ <path d="M84 135 C64 137 49 126 49 109 C49 93 60 77 77 75 C91 74 100 82 98 95 C96 105 83 109 77 100
+ C86 104 91 98 89 91 C84 81 69 90 67 104 C65 119 76 126 92 123
+ C98 120 103 114 107 116 Z" fill="url(#psychic-limb)" stroke="#d4a5f1" stroke-opacity=".65" stroke-width="1.15"/>
+ <path d="M172 121 C192 119 207 130 207 147 C207 163 196 179 179 181 C165 182 156 174 158 161 C160 151 173 147 179 156
+ C170 152 165 158 167 165 C172 175 187 166 189 152 C191 137 180 130 164 133
+ C158 136 153 142 149 140 Z" fill="url(#psychic-limb)" stroke="#cba1e0" stroke-opacity=".57" stroke-width="1.15"/>
+ <!-- Upper and lower crest extensions organically join the eye -->
+ <path d="M81 125 C93 101 113 87 131 78 C147 71 156 61 151 47 C168 54 170 73 155 86
+ C175 84 184 94 182 111 C176 100 166 97 152 99 C133 103 115 112 104 129 Z" fill="url(#psychic-limb)" stroke="#c69edb" stroke-opacity=".7" stroke-width="1"/>
+ <path d="M175 131 C163 155 143 169 125 178 C109 185 100 195 105 209 C88 202 86 183 101 170
+ C81 172 72 162 74 145 C80 156 90 159 104 157 C123 153 141 144 152 127 Z" fill="url(#psychic-limb)" stroke="#b68ecf" stroke-opacity=".62" stroke-width="1"/>
+ <!-- Minimal bioluminescent suction marks on the large curling forms -->
+ <g fill="#b5dba4" opacity=".72">
+  <ellipse cx="58" cy="104" rx="2" ry="3.3" transform="rotate(18 58 104)"/>
+  <ellipse cx="57" cy="112" rx="2" ry="3.1" transform="rotate(-16 57 112)"/>
+  <ellipse cx="61" cy="120" rx="2" ry="3" transform="rotate(-39 61 120)"/>
+  <ellipse cx="198" cy="152" rx="2" ry="3.3" transform="rotate(18 198 152)"/>
+  <ellipse cx="199" cy="144" rx="2" ry="3.1" transform="rotate(-16 199 144)"/>
+  <ellipse cx="195" cy="136" rx="2" ry="3" transform="rotate(-39 195 136)"/>
+ </g>
+ <!-- One strong eye silhouette: a sculpted purple eyelid, never multiple competing eyes -->
+ <path d="M48 128 C76 101 101 91 128 91 C155 91 180 101 208 128 C180 155 155 165 128 165 C101 165 76 155 48 128Z" fill="#271638" stroke="url(#psychic-spine)" stroke-width="3.7" stroke-linejoin="round"/>
+ <path d="M58 128 C79 109 103 99 128 99 C153 99 177 109 198 128 C176 148 151 157 128 157 C104 157 80 148 58 128Z" fill="url(#psychic-sclera)"/>
+ <g clip-path="url(#psychic-eyeClip)">
+  <circle cx="128" cy="128" r="28" fill="url(#psychic-iris)" stroke="#c9f3a3" stroke-width="1.3"/>
+  <g fill="none" stroke="#305d63" stroke-opacity=".53" stroke-width="1.1" stroke-linecap="round">
+   <path d="M128 104V113 M136 105L133 114 M143 109L138 116 M149 115L142 120 M152 122L145 125 M153 130L145 130 M150 138L143 135 M145 145L139 139 M137 151L133 142 M128 152V143 M120 151L123 142 M112 146L118 139 M106 139L114 135 M103 130L111 129 M104 121L112 124 M109 114L116 119 M118 107L123 115"/>
+  </g>
+  <path d="M128 105 C135 114 139 121 139 128 C139 137 134 146 128 151 C122 146 117 137 117 128 C117 121 121 113 128 105Z" fill="url(#psychic-pupil)"/>
+  <ellipse cx="119" cy="115" rx="6" ry="4.5" transform="rotate(-28 119 115)" fill="#fbfff0" opacity=".88"/>
+  <circle cx="136" cy="142" r="2.2" fill="#e9ffd7" opacity=".8"/>
+ </g>
+ <path d="M58 128 C79 109 103 99 128 99 C153 99 177 109 198 128" fill="none" stroke="#361b4d" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M63 83 Q76 64 97 55" stroke="#f6deff" opacity=".54" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+ <path d="M187 190 Q200 177 205 163" stroke="#e4c9fa" opacity=".35" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+<g pointer-events="none">
+<path d="M49 112 C48 74 80 45 126 43 C156 42 181 53 194 72 C172 61 148 59 122 63 C85 70 62 88 49 112Z" fill="url(#psychic-g-gloss)" opacity="0.7"/>
+<ellipse cx="80" cy="73" rx="13" ry="6.2" transform="rotate(-40 80 73)" fill="#fff" opacity="0.57" filter="url(#psychic-g-blur)"/>
+<ellipse cx="79" cy="72" rx="7" ry="3" transform="rotate(-40 79 72)" fill="#fff" opacity="0.63"/>
+<circle cx="69" cy="86" r="1.9" fill="#fff" opacity="0.56"/>
+<circle cx="128" cy="128" r="86.6" fill="none" stroke="url(#psychic-g-edge)" stroke-width="2.4"/>
+<path d="M172 204 Q198 186 208 157" fill="none" stroke="#d3a6ff" stroke-width="3.6" stroke-linecap="round" opacity=".6" filter="url(#psychic-g-blur)"/>
+</g></g>
+</svg>

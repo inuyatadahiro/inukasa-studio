@@ -1,0 +1,22 @@
+/* 独立实验页作用域。正式共用模板不改。 */
+body:has(.lab-wrap){overflow-x:clip}
+.lab-wrap .lab-tools{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);margin-bottom:-30px;border-radius:8px}
+.lab-tools-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.lab-tools strong{font-size:14px;color:var(--muted);letter-spacing:.025em}
+.lab-tools small{font-size:12px;color:var(--muted)}
+.lab-tools nav{display:flex;gap:8px;flex-wrap:wrap}
+.lab-tools nav a,.lab-tools button{font-size:14px;padding:6px 14px;border-radius:4px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--surface);cursor:pointer}
+.lab-tools nav a[aria-current=page]{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}
+.lab-tools nav a:focus-visible,.lab-tools button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lab-wrap .lab-attribute{display:flex;align-items:center;gap:12px;margin:22px 0 0;padding:7px 14px 7px 8px;width:max-content;max-width:100%;min-width:148px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:8px}
+.lab-attribute img{width:56px;height:56px;object-fit:contain;flex:none;display:block}
+.lab-attribute-copy{display:grid;gap:2px;line-height:1.3}
+.lab-attribute-copy small{font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.lab-attribute-copy strong{font-family:var(--font-display);font-size:18px;color:var(--ink);font-weight:900;white-space:nowrap}
+.lab-wrap .facts{margin-top:16px}
+.lab-wrap .lab-enter{opacity:0;translate:24px 0;transition:opacity .5s ease,translate .6s cubic-bezier(.2,.75,.22,1);transition-delay:var(--lab-delay,0ms)}
+.lab-wrap .lab-enter.lab-visible{opacity:1;translate:0 0}
+.lab-wrap .facts .lab-enter{translate:12px 0}
+.lab-wrap .facts .lab-enter.lab-visible{translate:0 0}
+@media(max-width:640px){.lab-wrap .lab-tools{margin-bottom:-18px}.lab-wrap .lab-attribute{margin-top:14px}.lab-attribute img{width:52px;height:52px}.lab-wrap .lab-enter{translate:14px 0}}
+@media(prefers-reduced-motion:reduce){.lab-wrap .lab-enter{opacity:1;translate:none;transition:none!important}}
