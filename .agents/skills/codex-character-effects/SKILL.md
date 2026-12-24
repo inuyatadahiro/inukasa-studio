@@ -65,3 +65,8 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - EX++ 不是单纯渐变颜色：必须同时具备独立棱镜虹彩、循环扫光（白色斜向亮带从左向右穿过品质标记，`codexPrismGlint`，周期 2.8s）和适度外缘光晕。以露露琪亚「契约？」EX++ 的现有表现为对照，不能省略伪元素扫光。EX 与 EX++ 区分，普通等级不套用 EX++；减少动态效果时停掉虹彩运动和扫光，保留静态辨识。
 - 使用共享 `public/css/codex-ranks.css`：`.term[data-rank] .rk`（天赋）、`#tip[data-rank] .rk`（提示框）、`.equipment-quality[data-rank] b`（武器品阶）、`.rkb[data-rank]`（神器详情/未来其他设定卡）统一由同一组选择器和 `--explus-prism`、`codexPrismBorder`、`codexPrismBadge`、`codexPrismGlint` 控制。新页面加载共享样式后不要覆盖扫光，也不要复制一份局部虹彩 CSS。
 - 每次修改品阶或属性珠，构建完成后运行 `node scripts/test-character-badges.mjs`，并在浏览器检验忠孝武器 EX++ 和露露琪亚「契约？」天赋的 `::after` 均有 `codexPrismGlint`；两者具有同样周期、渐变、色彩、运动方向。检查忠孝人物珠与武器珠均存在 `.profile-badge-fx` 实例、武器为 fire，WebGL2 或 CSS 降级均可见底部能量，且只有一个小珠共享渲染脚本。实测链接、窄屏布局与减少动态效果；不得只验证文本。
+
+## 神器详情页接入（作者设计稿为准）
+- `design/lore-pages/artifact.html` 及 `source/pages/artifact.js` 是已确认的神器视觉设计；原始设计稿继续独立保存，不能默认把将来尚未批准的设计稿推到公开站。正式组件为 `src/data/codex-relic-template.ts`，共享版式和渲染位于 `src/data/codex-lore/`，每个已获准公开的神器使用独立的数据脚本。未批准的条目仍走占位页面。
+- 伊那真炎（伊那正铭）当前形态与原始形态的原稿全文（包括觉醒经过）已由作者在 2026-12-24 22:25 日本时间明确批准公开。保持单一神器 ID `s1-ina-weapon`。当前品质取 `codex.ts` 的 `quality`（EX++），原始 A- 由该神器数据定义；全部等级用 `codex-ranks.css`。保持作者的形制、词条、铸造、材料、关联设定及双形态切换。只链接已经注册并解锁的真实站内词条，未录入的关联保留文字，不创建虚假的 URL。
+- 之后接入事件、势力、地理或其他神器时，不得将设计稿中的示例数据误当正式设定，不将未公开章节正文打包至公开 HTML/JS。先逐页确认作者提供的数据和解锁范围。构建完成后运行 `node scripts/test-codex-relic.mjs`；浏览器切换形态要验证当前与原始的品质、内容及焦点，不影响人物模板。
