@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">无属性 · 空集珠</title><desc id="desc">浑圆的无色烟晶，内部封存一枚空集纹。球面高光和折射从纹章前方覆盖。</desc>
+<defs>
+ <radialGradient id="ball" cx="38%" cy="29%" r="76%" fx="35%" fy="26%">
+ <stop stop-color="#aeb9bf"/><stop offset=".22" stop-color="#939da3"/><stop offset=".51" stop-color="#646e75"/><stop offset=".76" stop-color="#3f484e"/><stop offset=".94" stop-color="#293138"/><stop offset="1" stop-color="#1f272e"/>
+ </radialGradient>
+ <radialGradient id="bodyShade" cx="47%" cy="44%" r="53%"><stop offset=".72" stop-color="#141b21" stop-opacity="0"/><stop offset=".93" stop-color="#151e24" stop-opacity=".28"/><stop offset="1" stop-color="#11171d" stop-opacity=".65"/></radialGradient>
+ <radialGradient id="frontHighlight" cx="38%" cy="24%" r="60%"><stop stop-color="#f6fbff" stop-opacity=".38"/><stop offset=".22" stop-color="#edf6fa" stop-opacity=".17"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glyph" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#f1f7f8"/><stop offset=".45" stop-color="#e0e8eb"/><stop offset=".8" stop-color="#bfcdd2"/><stop offset="1" stop-color="#a6b6bf"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".27" stop-color="#c7d3d7" stop-opacity=".60"/><stop offset=".61" stop-color="#78919b" stop-opacity=".13"/><stop offset=".93" stop-color="#ecf8fb" stop-opacity=".7"/></linearGradient>
+ <radialGradient id="caustic" cx="55%" cy="100%" r="65%"><stop stop-color="#f5fcff" stop-opacity=".62"/><stop offset=".26" stop-color="#a6bbc3" stop-opacity=".4"/><stop offset=".7" stop-color="#c7d7df" stop-opacity="0"/></radialGradient>
+ <linearGradient id="reflection" x1=".14" y1="0" x2=".64" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".62" stop-color="#f8fdff" stop-opacity=".55"/><stop offset="1" stop-color="#d8e9ef" stop-opacity=".08"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="1.8"/></filter>
+ <filter id="diffuse"><feGaussianBlur stdDeviation="6"/></filter>
+ <clipPath id="ballClip"><circle cx="128" cy="128" r="96"/></clipPath>
+</defs>
+<!-- The vessel is a glass sphere, not a flat metal bezel. -->
+<circle cx="128" cy="128" r="97" fill="url(#ball)" stroke="#c5d1d6" stroke-width="1.1"/>
+<g clip-path="url(#ballClip)">
+ <circle cx="128" cy="128" r="96" fill="url(#bodyShade)"/>
+ <!-- A refraction crescent at the far side of the sphere -->
+ <ellipse cx="132" cy="196" rx="67" ry="32" fill="url(#caustic)" transform="rotate(-11 132 196)" filter="url(#diffuse)"/>
+ <path d="M61 181 C82 207 116 220 149 213 C171 209 188 196 199 177" fill="none" stroke="#c1d6dd" stroke-width="5" opacity=".25" filter="url(#soft)" stroke-linecap="round"/>
+ <!-- Empty-set sign lies beneath the glass. The blurred far contour simulates depth, rather than a black drop shadow. -->
+ <g fill="none" stroke="#a2b7c0" stroke-opacity=".18" stroke-width="12.4" stroke-linecap="round" filter="url(#soft)" transform="translate(2 2)">
+  <circle cx="128" cy="128" r="42.5"/><path d="M91 176 L165 80"/>
+ </g>
+ <g fill="none" stroke="url(#glyph)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="128" cy="128" r="42.5"/><path d="M91 176 L165 80"/>
+ </g>
+ <!-- Front-facing glass illumination crosses both the motif and its background -->
+ <circle cx="128" cy="128" r="96" fill="url(#frontHighlight)"/>
+ <ellipse cx="93" cy="79" rx="48" ry="20" transform="rotate(-32 93 79)" fill="#effaff" opacity=".11" filter="url(#diffuse)"/>
+ <path d="M55 90 C65 70 90 52 117 47 C124 45 132 49 129 54 C125 58 105 61 91 69 C77 77 70 89 62 96 C56 100 51 97 55 90Z" fill="url(#reflection)"/>
+ <ellipse cx="132" cy="49" rx="6.5" ry="3.1" transform="rotate(-12 132 49)" fill="#f7fcff" opacity=".7"/>
+ <path d="M185 193 C197 183 207 167 211 154" fill="none" stroke="#edf8fb" opacity=".37" stroke-width="2.9" stroke-linecap="round"/>
+ <path d="M83 207 Q115 223 148 216" fill="none" stroke="#e0edf0" stroke-opacity=".47" stroke-width="2.8" stroke-linecap="round"/>
+</g>
+<circle cx="128" cy="128" r="95.6" fill="none" stroke="url(#edge)" stroke-width="2.4"/>
+</svg>

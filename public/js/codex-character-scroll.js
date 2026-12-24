@@ -1,5 +1,5 @@
 (() => {
- const root=document.querySelector('.lab-wrap');
+ const root=document.querySelector('.profile-wrap');
  if(!root)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const hex=root.querySelector('#hex');
@@ -29,21 +29,21 @@
   const tick=now=>{const t=Math.min(1,(now-start)/920);setRadar(1-(1-t)**3);if(t<1)frame=requestAnimationFrame(tick);};
   frame=requestAnimationFrame(tick);
  }
- function stop(){cancelAnimationFrame(frame);observer?.disconnect();radarObserver?.disconnect();observer=radarObserver=null;root.querySelectorAll('.lab-enter').forEach(el=>{el.classList.remove('lab-enter','lab-visible');el.style.removeProperty('--lab-delay');});setRadar(1);}
+ function stop(){cancelAnimationFrame(frame);observer?.disconnect();radarObserver?.disconnect();observer=radarObserver=null;root.querySelectorAll('.profile-enter').forEach(el=>{el.classList.remove('profile-enter','profile-visible');el.style.removeProperty('--profile-delay');});setRadar(1);}
  function setup(){
   stop();
   final=getRadar();radarPlayed=false;
   if(reduce.matches||!('IntersectionObserver' in window)){setRadar(1);return;}
   const targets=[...root.querySelectorAll('.facts>div,.duo>.panel,.skills>.skill,.likes>.like,.bio')];
-  observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('lab-visible');observer.unobserve(e.target);}}},{threshold:0.08,rootMargin:'0px 0px -4% 0px'});
-  targets.forEach((el,i)=>{el.classList.add('lab-enter');el.style.setProperty('--lab-delay',Math.min((i%3)*55,110)+'ms');observer.observe(el);});
+  observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('profile-visible');observer.unobserve(e.target);}}},{threshold:0.08,rootMargin:'0px 0px -4% 0px'});
+  targets.forEach((el,i)=>{el.classList.add('profile-enter');el.style.setProperty('--profile-delay',Math.min((i%3)*55,110)+'ms');observer.observe(el);});
   if(final){
    setRadar(0);
    radarObserver=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){radarObserver.disconnect();animateRadar();}},{threshold:.17});
    radarObserver.observe(hex);
   }
  }
- function ready(){setup();document.querySelector('#lab-replay')?.addEventListener('click',()=>{window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(setup);});reduce.addEventListener?.('change',setup);}
+ function ready(){setup();reduce.addEventListener?.('change',setup);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  window.addEventListener('pagehide',stop,{once:true});
  window.addEventListener('pageshow',e=>{if(e.persisted)setup();});

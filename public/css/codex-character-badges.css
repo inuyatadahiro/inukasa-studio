@@ -1,0 +1,41 @@
+/* Character profile: approved badge composition and scroll reveal. */
+body:has(.profile-wrap){overflow-x:clip}
+/* Attribute floats at the right end of the name composition, no additional frame. */
+.profile-wrap .profile-identity{display:grid;grid-template-columns:minmax(0,1fr) 106px;gap:8px;align-items:center;min-height:95px}
+.profile-identity-name{min-width:0}
+.profile-wrap .profile-identity .name{margin-top:10px;overflow-wrap:anywhere}
+.profile-wrap .profile-attribute{display:grid;place-items:center;gap:0;align-self:center;text-align:center;position:relative;min-width:0}
+.profile-wrap .profile-orb{position:relative;isolation:isolate;width:106px;height:85px;display:grid;place-items:center}
+.profile-orb::before{content:"";position:absolute;left:16%;right:16%;bottom:3px;height:19px;background:radial-gradient(ellipse,color-mix(in srgb,var(--fx-2) 38%,transparent),transparent 73%);filter:blur(3px);opacity:.75;pointer-events:none}
+.profile-attribute img{width:94px;height:94px;object-fit:contain;position:relative;z-index:2;display:block;pointer-events:none}
+.profile-orb-fx-mask{position:absolute;inset:0 -8px -8px;z-index:1;pointer-events:none;overflow:hidden;mask-image:linear-gradient(to bottom,transparent 12%,#000 44%,#000 82%,transparent 100%)}
+.profile-orb-fx-source{position:absolute;width:180px;height:180px;left:50%;top:43%;transform:translate(-50%,-50%) scale(.43);transform-origin:center}
+.profile-orb-fx-source .profile-badge-fx canvas{clip-path:none!important}
+.profile-orb-fx-source .profile-badge-fx .fx-fallback{inset:0}
+.profile-orb-fx-source .profile-badge-fx .fx-fallback::before{left:50%;top:58%;right:auto;transform:translateX(-50%);width:172px;height:100px;animation:none;background:radial-gradient(ellipse,var(--fx-2),var(--fx-1) 34%,transparent 73%);opacity:.63}
+.profile-orb-fx-source .profile-badge-fx .fx-fallback::after{display:none}
+.profile-attribute-label{font-size:13px;font-weight:700;line-height:1.3;color:var(--accent);letter-spacing:.04em;position:relative;z-index:3}
+.profile-wrap .quote{margin-top:12px}
+.profile-wrap .facts{margin-top:22px}
+.profile-wrap .profile-enter{opacity:0;translate:24px 0;transition:opacity .5s ease,translate .6s cubic-bezier(.2,.75,.22,1);transition-delay:var(--profile-delay,0ms)}
+.profile-wrap .profile-enter.profile-visible{opacity:1;translate:0 0}
+.profile-wrap .facts .profile-enter{translate:12px 0}
+.profile-wrap .facts .profile-enter.profile-visible{translate:0 0}
+@media(max-width:640px){.profile-wrap .profile-identity{grid-template-columns:minmax(0,1fr) 86px;min-height:84px;gap:4px}.profile-wrap .profile-identity .name{font-size:clamp(34px,9.5vw,52px);letter-spacing:.02em}.profile-wrap .profile-orb{width:86px;height:70px}.profile-attribute img{width:76px;height:76px}.profile-orb-fx-source{transform:translate(-50%,-50%) scale(.35)}.profile-attribute-label{font-size:12px}.profile-wrap .profile-enter{translate:14px 0}}
+@media(prefers-reduced-motion:reduce){.profile-wrap .profile-enter{opacity:1;translate:none;transition:none!important}}
+
+/* Keep the existing portrait and its credit together as one grid item. */
+.profile-wrap .profile-portrait-col{min-width:0;display:flex;flex-direction:column;gap:10px;align-self:start;position:relative}
+.profile-wrap .profile-portrait-col .artist-credit{margin:0;align-self:flex-end;max-width:100%;box-sizing:border-box}
+.profile-wrap .profile-orb-fx-source .profile-badge-fx .fx-fallback::before{animation:profile-badge-breathe 2.4s ease-in-out infinite}
+@keyframes profile-badge-breathe{0%,100%{opacity:.45;transform:translateX(-50%) scale(.88)}50%{opacity:.78;transform:translateX(-50%) scale(1.08)}}
+.profile-fallback-particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.profile-orb:has(.profile-badge-fx[data-renderer="webgl2"]) .profile-fallback-particles{display:none}
+.profile-fallback-particles i{position:absolute;bottom:7px;left:20%;width:3px;height:3px;border-radius:50%;background:var(--fx-2);box-shadow:0 0 6px 1px var(--fx-1);opacity:0;animation:profile-mote 2.1s ease-in-out infinite;--dx:-12px;--dy:-28px}
+.profile-fallback-particles i:nth-child(2){left:33%;animation-delay:-1.3s;--dx:-14px;--dy:-21px}
+.profile-fallback-particles i:nth-child(3){left:66%;animation-delay:-.8s;--dx:14px;--dy:-26px}
+.profile-fallback-particles i:nth-child(4){left:79%;animation-delay:-1.7s;--dx:11px;--dy:-20px}
+@keyframes profile-mote{0%{opacity:0;translate:0 0;scale:.5}23%{opacity:.9}90%,100%{opacity:0;translate:var(--dx) var(--dy);scale:.2}}
+.profile-attribute[data-element=space] .profile-fallback-particles i{border-radius:0;rotate:45deg;background:linear-gradient(135deg,var(--fx-1),var(--fx-2),var(--fx-4));width:4px;height:5px}
+.profile-attribute[data-element=psychic] .profile-fallback-particles i{width:5px;height:3px;border-radius:50%;background:var(--fx-2);box-shadow:0 0 7px 2px var(--fx-3)}
+@media(prefers-reduced-motion:reduce){.profile-fallback-particles i,.profile-wrap .profile-orb-fx-source .profile-badge-fx .fx-fallback::before{animation:none;opacity:.4}}

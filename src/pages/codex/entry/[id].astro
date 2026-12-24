@@ -20,9 +20,10 @@ const character = entry.unlocked && entry.category === 'character' ? renderCodex
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" />
   {character && <style is:inline set:html={character.css} />}
+  {character && <link rel="stylesheet" href="/css/codex-character-badges.css?v=1" />}
   <link rel="stylesheet" href="/css/tiantan.css?v=4" />
 </head>
 <body>
   {character ? <Fragment set:html={character.body} /> : <main style="max-width:720px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif"><nav><a href="/codex">设定集</a> / <a href={`/codex/${entry.season}`}>{season?.name || '返回目录'}</a></nav><h1>{entry.name}</h1><p>{CATEGORY_LABEL[entry.category]}</p><p>{entry.unlocked ? entry.summary || '资料待补充' : '未解锁'}</p></main>}
-<script is:inline>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.skill .body p').forEach(p=>{if(p.textContent.includes('Shena')){p.innerHTML=p.innerHTML.replace(/(Shena[^（]*yario)/,'<span class="tiantan">SheNa No GoMi, SaKaP, HaWe, SoMoRi No YaRiO Ko Yu, i MoTsuKa SheNa No ZaGiNo, i TaMe YoWaN, KaGaRi No MeZu YaRiO</span><br>')}})})</script></body>
+<script is:inline>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.skill .body p').forEach(p=>{if(p.textContent.includes('Shena')){p.innerHTML=p.innerHTML.replace(/(Shena[^（]*yario)/,'<span class="tiantan">SheNa No GoMi, SaKaP, HaWe, SoMoRi No YaRiO Ko Yu, i MoTsuKa SheNa No ZaGiNo, i TaMe YoWaN, KaGaRi No MeZu YaRiO</span><br>')}})})</script>{character && <script is:inline src="/js/codex-character-scroll.js?v=1" defer></script>}</body>
 </html>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="ice-title ice-desc">
+<title id="ice-title">冰属性 · 六棱雪晶</title><desc id="ice-desc">浅银蓝冰珠中六棱晶体对称展开，外有细小冰棱与霜晶。</desc>
+<defs>
+  <radialGradient id="ice-gem" cx="33%" cy="24%" r="83%">
+    <stop stop-color="#e1f9ff"/><stop offset=".31" stop-color="#a7d9eb"/><stop offset=".64" stop-color="#5d9cbd"/><stop offset=".91" stop-color="#315b7c"/><stop offset="1" stop-color="#244661"/>
+  </radialGradient>
+  <linearGradient id="ice-rim" x1=".15" y1="0" x2=".86" y2="1">
+    <stop stop-color="#f5ffff"/><stop offset=".28" stop-color="#c4eafa"/><stop offset=".54" stop-color="#6d9dbb"/><stop offset=".79" stop-color="#b2dceb"/><stop offset="1" stop-color="#e3f7ff"/>
+  </linearGradient>
+  <linearGradient id="ice-crest" x1=".15" y1="0" x2=".75" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#f0fdff"/><stop offset="1" stop-color="#c0edff"/></linearGradient>
+  <linearGradient id="ice-sheen" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ice-wind" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#d4f3ff" stop-opacity="0"/><stop offset=".48" stop-color="#b4e7fc" stop-opacity=".85"/><stop offset="1" stop-color="#f5ffff" stop-opacity=".06"/></linearGradient>
+  <clipPath id="ice-inside"><circle cx="128" cy="128" r="89"/></clipPath>
+  <g id="ice-blade">
+ <path d="M128 43 L138 60 L133 75 L146 65 L149 73 L133 88 L133 98 L143 89 L148 97 L133 111 L133 120 L123 120 L123 111 L108 97 L113 89 L123 98 L123 88 L107 73 L110 65 L123 75 L118 60 Z" fill="url(#ice-crest)" stroke="#e9fbff" stroke-width=".5" stroke-linejoin="round"/>
+ <path d="M128 43 L128 111 L133 115 L133 88 L149 73 L146 65 L133 75 L138 60 Z" fill="#a7d8ee" opacity=".6"/>
+ </g>
+<radialGradient id="ice-g-shade" cx="47%" cy="44%" r="55%"><stop offset=".62" stop-color="#123a5a" stop-opacity="0"/><stop offset=".9" stop-color="#123a5a" stop-opacity=".38"/><stop offset="1" stop-color="#123a5a" stop-opacity=".78"/></radialGradient>
+<radialGradient id="ice-g-caustic"><stop stop-color="#e4fbff" stop-opacity=".8"/><stop offset=".55" stop-color="#e4fbff" stop-opacity=".25"/><stop offset="1" stop-color="#e4fbff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ice-g-gloss" gradientUnits="userSpaceOnUse" x1="85" y1="42" x2="112" y2="100"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="ice-g-edge" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#e4fbff" stop-opacity=".15"/><stop offset=".65" stop-color="#e4fbff" stop-opacity=".05"/><stop offset="1" stop-color="#e4fbff" stop-opacity=".85"/></linearGradient>
+<filter id="ice-g-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<!-- Small faceted fragments & frost, kept separate from main crest -->
+<g stroke="#d6f5ff" stroke-width=".65" stroke-linejoin="round">
+ <path d="M43 40 L49 23 L60 45 L51 55 Z" fill="#b1deef"/><path d="M49 23 L51 55 L60 45 Z" fill="#75b2d2"/>
+ <path d="M218 72 L234 62 L229 84 L219 88 Z" fill="#cbefff"/><path d="M234 62 L219 88 L218 72 Z" fill="#89c3dc"/>
+ <path d="M25 176 L18 160 L36 168 L38 183 Z" fill="#c8ebf8"/><path d="M18 160 L38 183 L25 176 Z" fill="#82b6d1"/>
+ <path d="M204 203 L222 191 L218 215 L208 221 Z" fill="#c8ebf8"/><path d="M222 191 L208 221 L204 203 Z" fill="#8cbdd4"/>
+</g>
+<g fill="none" stroke="#e2f7ff" stroke-width="1.25" stroke-linecap="round" opacity=".82">
+ <path d="M102 19 V33 M96 22 L108 30 M96 30 L108 22 M53 210 V225 M46 214 L60 221 M46 221 L60 214 M236 138 V150 M230 141 L242 147 M230 147 L242 141"/>
+</g>
+<circle cx="128" cy="128" r="97" fill="#294a65" stroke="#dcf4ff" stroke-width="1.3"/>
+<circle cx="128" cy="128" r="94" fill="none" stroke="url(#ice-rim)" stroke-width="5"/>
+<circle cx="128" cy="128" r="89" fill="url(#ice-gem)" stroke="#f0fbff" stroke-opacity=".5" stroke-width="1"/>
+<circle cx="128" cy="128" r="90.4" fill="none" stroke="#123a5a" stroke-width="2" opacity=".7"/>
+<g clip-path="url(#ice-inside)"><circle cx="128" cy="128" r="89" fill="url(#ice-g-shade)"/>
+<ellipse cx="141" cy="192" rx="62" ry="30" transform="rotate(-22 141 192)" fill="url(#ice-g-caustic)" opacity=".75"/>
+  <!-- curved internal jade reflections -->
+  <!-- Six crystallographic branches with a hexagonal open center -->
+<g><use href="#ice-blade" transform="rotate(0 128 128)"/><use href="#ice-blade" transform="rotate(60 128 128)"/><use href="#ice-blade" transform="rotate(120 128 128)"/><use href="#ice-blade" transform="rotate(180 128 128)"/><use href="#ice-blade" transform="rotate(240 128 128)"/><use href="#ice-blade" transform="rotate(300 128 128)"/></g>
+<path d="M128 110 L143.6 119 L143.6 137 L128 146 L112.4 137 L112.4 119 Z M128 119 L120.2 123.5 L120.2 132.5 L128 137 L135.8 132.5 L135.8 123.5 Z" fill="url(#ice-crest)" fill-rule="evenodd" stroke="#effeff" stroke-width=".5"/>
+<g pointer-events="none">
+<path d="M49 112 C48 74 80 45 126 43 C156 42 181 53 194 72 C172 61 148 59 122 63 C85 70 62 88 49 112Z" fill="url(#ice-g-gloss)" opacity="1"/>
+<ellipse cx="80" cy="73" rx="13" ry="6.2" transform="rotate(-40 80 73)" fill="#fff" opacity="0.82" filter="url(#ice-g-blur)"/>
+<ellipse cx="79" cy="72" rx="7" ry="3" transform="rotate(-40 79 72)" fill="#fff" opacity="0.90"/>
+<circle cx="69" cy="86" r="1.9" fill="#fff" opacity="0.80"/>
+<circle cx="128" cy="128" r="86.6" fill="none" stroke="url(#ice-g-edge)" stroke-width="2.4"/>
+<path d="M172 204 Q198 186 208 157" fill="none" stroke="#e4fbff" stroke-width="3.6" stroke-linecap="round" opacity=".6" filter="url(#ice-g-blur)"/>
+</g></g>
+<g fill="#f6ffff" opacity=".92">
+  <path d="M32 115 L35 122 L42 125 L35 128 L32 135 L29 128 L22 125 L29 122Z"/>
+  <path d="M223 127 L225 132 L230 134 L225 136 L223 141 L221 136 L216 134 L221 132Z"/>
+</g>
+</svg>

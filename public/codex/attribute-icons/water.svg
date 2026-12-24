@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="water-title water-desc">
+<title id="water-title">水属性 · 水滴涟纹</title><desc id="water-desc">蓝色透明珠饰中，一枚圆润的水滴嵌着两重水波，周围轻盈的水滴与涟漪。</desc>
+<defs>
+  <radialGradient id="water-gem" cx="33%" cy="24%" r="83%">
+    <stop stop-color="#ccf1ff"/><stop offset=".31" stop-color="#5ebce2"/><stop offset=".64" stop-color="#266bb1"/><stop offset=".91" stop-color="#15396d"/><stop offset="1" stop-color="#132a55"/>
+  </radialGradient>
+  <linearGradient id="water-rim" x1=".15" y1="0" x2=".86" y2="1">
+    <stop stop-color="#e5faff"/><stop offset=".28" stop-color="#84d2ff"/><stop offset=".54" stop-color="#315d98"/><stop offset=".79" stop-color="#73b9ea"/><stop offset="1" stop-color="#c6eaff"/>
+  </linearGradient>
+  <linearGradient id="water-crest" x1=".15" y1="0" x2=".75" y2="1"><stop stop-color="#fcffff"/><stop offset=".6" stop-color="#e8f9ff"/><stop offset="1" stop-color="#a7dcff"/></linearGradient>
+  <linearGradient id="water-sheen" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="water-ember" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#95dcff" stop-opacity=".06"/><stop offset=".5" stop-color="#83cfff" stop-opacity=".9"/><stop offset="1" stop-color="#d3f9ff" stop-opacity=".2"/></linearGradient>
+  <clipPath id="water-inside"><circle cx="128" cy="128" r="89"/></clipPath>
+  <!-- A curved seal-like flame, with an original crescent of negative space at the heart. -->
+  <path id="water-flame" fill-rule="evenodd" d="M127 45 C126 70 89 97 77 128 C63 161 86 191 126 194 C166 197 194 167 181 133 C169 103 138 70 127 45 Z
+M84 141 C105 131 114 153 134 151 C151 150 164 137 174 130 C171 148 156 163 136 165 C115 167 102 149 84 141 Z
+M99 166 C116 174 128 179 147 175 C158 172 167 165 171 159 C164 177 143 184 128 183 C115 182 105 176 99 166 Z"/>
+<radialGradient id="water-g-shade" cx="47%" cy="44%" r="55%"><stop offset=".62" stop-color="#041a42" stop-opacity="0"/><stop offset=".9" stop-color="#041a42" stop-opacity=".38"/><stop offset="1" stop-color="#041a42" stop-opacity=".78"/></radialGradient>
+<radialGradient id="water-g-caustic"><stop stop-color="#a8ecff" stop-opacity=".8"/><stop offset=".55" stop-color="#a8ecff" stop-opacity=".25"/><stop offset="1" stop-color="#a8ecff" stop-opacity="0"/></radialGradient>
+<linearGradient id="water-g-gloss" gradientUnits="userSpaceOnUse" x1="85" y1="42" x2="112" y2="100"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="water-g-edge" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#a8ecff" stop-opacity=".15"/><stop offset=".65" stop-color="#a8ecff" stop-opacity=".05"/><stop offset="1" stop-color="#a8ecff" stop-opacity=".85"/></linearGradient>
+<filter id="water-g-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<!-- Low, gently spreading water rings and airborne droplets -->
+<g fill="none" stroke-linecap="round">
+ <path d="M31 168 C12 178 11 190 40 201 C83 219 173 230 222 198" stroke="#8dd7ff" stroke-width="2.2" opacity=".76"/>
+ <path d="M24 195 C48 219 99 229 155 230" stroke="#b7e8ff" stroke-width="1.25" opacity=".63"/>
+ <path d="M205 195 C224 186 234 173 226 164" stroke="#d3f6ff" stroke-width="1.7" opacity=".75"/>
+</g>
+<g fill="url(#water-ember)" stroke="#c5eeff" stroke-width=".7" opacity=".95">
+ <path d="M36 56 C35 64 24 71 25 79 C26 85 32 88 37 86 C44 83 44 76 41 70Z"/>
+ <path d="M219 58 C221 67 232 75 230 82 C228 89 219 89 215 84 C211 79 215 70 219 58Z"/>
+ <path d="M17 138 C17 143 10 150 11 155 C13 162 23 161 24 155 C25 151 19 143 17 138Z"/>
+ <circle cx="236" cy="128" r="3.2"/>
+</g>
+<circle cx="128" cy="128" r="97" fill="#122c55" stroke="#a9deff" stroke-width="1.3"/>
+<circle cx="128" cy="128" r="94" fill="none" stroke="url(#water-rim)" stroke-width="5"/>
+<circle cx="128" cy="128" r="89" fill="url(#water-gem)" stroke="#ddf4ff" stroke-opacity=".5" stroke-width="1"/>
+<circle cx="128" cy="128" r="90.4" fill="none" stroke="#041a42" stroke-width="2" opacity=".7"/>
+<g clip-path="url(#water-inside)"><circle cx="128" cy="128" r="89" fill="url(#water-g-shade)"/>
+<ellipse cx="141" cy="192" rx="62" ry="30" transform="rotate(-22 141 192)" fill="url(#water-g-caustic)" opacity=".75"/>
+  <use href="#water-flame" transform="translate(128 129.3) scale(.95) translate(-128 -128)" fill="#174781" opacity=".4" fill-rule="evenodd"/>
+  <use href="#water-flame" transform="translate(128 128) scale(.95) translate(-128 -128)" fill="url(#water-crest)" stroke="#e4f8ff" stroke-width=".24" stroke-linejoin="round" fill-rule="evenodd"/>
+<g pointer-events="none">
+<path d="M49 112 C48 74 80 45 126 43 C156 42 181 53 194 72 C172 61 148 59 122 63 C85 70 62 88 49 112Z" fill="url(#water-g-gloss)" opacity="1"/>
+<ellipse cx="80" cy="73" rx="13" ry="6.2" transform="rotate(-40 80 73)" fill="#fff" opacity="0.82" filter="url(#water-g-blur)"/>
+<ellipse cx="79" cy="72" rx="7" ry="3" transform="rotate(-40 79 72)" fill="#fff" opacity="0.90"/>
+<circle cx="69" cy="86" r="1.9" fill="#fff" opacity="0.80"/>
+<circle cx="128" cy="128" r="86.6" fill="none" stroke="url(#water-g-edge)" stroke-width="2.4"/>
+<path d="M172 204 Q198 186 208 157" fill="none" stroke="#a8ecff" stroke-width="3.6" stroke-linecap="round" opacity=".6" filter="url(#water-g-blur)"/>
+</g></g>
+<g fill="#e8faff" opacity=".9">
+  <path d="M26 101 L29 109 L35 112 L29 115 L26 122 L24 115 L18 112 L24 109Z"/>
+  <path d="M225 138 L227 143 L232 145 L227 148 L225 153 L223 148 L218 145 L223 143Z"/>
+</g>
+</svg>
