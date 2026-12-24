@@ -31,9 +31,9 @@ console.log('PASS: JSON-defined relic, authored terms, rank effects, real holder
 const css=readFileSync('dist/css/codex-ranks.css','utf8');
 assert(css.includes('[data-rank="EX∞超越！"][data-rank-effect="lightning"]'));
 assert(css.includes('radial-gradient(ellipse at 50% 45%,#343d83'));
-assert(css.includes('lightning-arcs.svg') && css.includes('rank-lightning-flare'));
+assert(!css.includes('lightning-arcs.svg') && !css.includes('rank-lightning-flare'));
 assert(css.includes('filter:brightness(1.5) saturate(1.13)'));
 assert(css.includes('[data-rank="EX∞超越！"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23'));
-assert(raw.includes('/css/codex-ranks.css?v=5'));
-assert(readFileSync('dist/codex/rank-effects/lightning-arcs.svg','utf8').includes('stroke="url(#arc)"'));
-console.log('PASS: scoped lightning-only plaque color, full-width forked arcs and existing dark style preserved');
+assert(raw.includes('/css/codex-ranks.css?v=6'));
+assert(page.includes('data-effect="lightning"') && !page.includes('lightning-arcs.svg'));
+console.log('PASS: scoped lightning-only plaque color, no static decorative arcs and existing dark style preserved');

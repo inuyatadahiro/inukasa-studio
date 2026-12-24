@@ -99,4 +99,4 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 运行 node scripts/test-codex-feather.mjs 检验 JSON 解析、雷属性超越材质、EX++、A-、单形态、双向真实链接及缺省内容。
 
 ## 雷属性超越牌可辨识度
-- EX∞ 的 lightning 配色不得沿用中性黑底；用独立紫蓝渐变、亮紫描边，保持白字可读，真实雷电 shader 持续存在，另将细长分叉电弧横向铺满铭牌（lightning-arcs.svg，CSS 闪烁，减少动态时静止），在 WebGL 与 CSS 降级都清晰。只作用于 data-rank-effect="lightning"，不可影响暗属性或 EX++ 扫光。
+- EX∞ 的 lightning 配色不得沿用中性黑底；用独立紫蓝渐变、亮紫描边，保持白字可读，真实雷电 shader 持续存在并适当提亮，保留 CSS 降级底光。按作者最新确认，移除横贯铭牌的辅助 SVG 电弧，不要添加持续点亮、围绕字体的装饰线。只作用于 data-rank-effect="lightning"，不可影响暗属性或 EX++ 扫光。

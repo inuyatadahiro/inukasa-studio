@@ -104,8 +104,7 @@
 @media(prefers-reduced-motion:reduce){#tip[data-rank="EX++"] .th .rk{animation:none}}
 
 /* EX∞ lightning: a luminous indigo field, not the neutral/dark plate.
-   Keep the genuine lightning shader. Fine forked arcs span the long badge
-   as a light foreground accent, even when its circular shader is cropped. */
+   Keep the genuine flowing lightning shader; no static decorative arc around the text. */
 [data-rank="EX∞超越！"][data-rank-effect="lightning"]{
  --infinity-bg:radial-gradient(ellipse at 50% 45%,#343d83 4%,#4a4a98 48%,#7651b6 100%);
  --infinity-border:#aaa4f4;--infinity-shadow:#645cd674;--infinity-text:#fff;
@@ -113,21 +112,4 @@
 }
 [data-rank="EX∞超越！"][data-rank-effect="lightning"] .codex-rank-fx-source .profile-badge-fx canvas{
  filter:brightness(1.5) saturate(1.13);
-}
-:is(.term[data-rank="EX∞超越！"][data-rank-effect="lightning"] .rk,#tip[data-rank="EX∞超越！"][data-rank-effect="lightning"] .rk,.equipment-quality[data-rank="EX∞超越！"][data-rank-effect="lightning"] b,.rkb[data-rank="EX∞超越！"][data-rank-effect="lightning"])::after{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
- background:url("/codex/rank-effects/lightning-arcs.svg") center/100% 100% no-repeat;
- filter:drop-shadow(0 0 2px #a6b7ff) drop-shadow(0 0 4px #6e83ff);
- opacity:.9;animation:rank-lightning-flare 2.65s linear infinite;
-}
-@keyframes rank-lightning-flare{
- 0%,100%{opacity:.82;transform:translateX(-1%)}
- 14%{opacity:1;transform:translateX(0)}
- 18%{opacity:.62}22%{opacity:1}
- 43%{opacity:.78;transform:translateX(1%)}
- 67%{opacity:1}71%{opacity:.68}75%{opacity:.96}
- 90%{opacity:.82;transform:translateX(-1%)}
-}
-@media(prefers-reduced-motion:reduce){
- :is(.term[data-rank="EX∞超越！"][data-rank-effect="lightning"] .rk,#tip[data-rank="EX∞超越！"][data-rank-effect="lightning"] .rk,.equipment-quality[data-rank="EX∞超越！"][data-rank-effect="lightning"] b,.rkb[data-rank="EX∞超越！"][data-rank-effect="lightning"])::after{animation:none;opacity:.9;transform:none}
 }
