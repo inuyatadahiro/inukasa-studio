@@ -13,7 +13,7 @@ assert(css.includes('prefers-reduced-motion:reduce') && css.includes('display:no
 const keys = ['dark','earth','fire','ice','light','lightning','minghui','none','psychic','space','water','wind'];
 assert.deepEqual(readdirSync('dist/codex/attribute-icons').filter(x=>x.endsWith('.svg')).sort(),keys.map(k=>k+'.svg'));
 
-for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1]]) {
+for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1],['s1-madagou',2]]) {
   const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');
   assert(html.includes('/css/codex-ranks.css'));
   assert.equal((html.match(/class="codex-element-fx profile-badge-fx"/g)||[]).length,count);
@@ -23,6 +23,21 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1]]) {
   assert.equal(renderers.length,1);
   assert(!renderers[0].includes("const layer = document.querySelector('.codex-element-fx')"));
   assert(renderers[0].includes('float dFrame = length(rel)'));
+  if (id==='s1-madagou') {
+    assert(/class="profile-attribute-group"/.test(html));
+    for (const key of ['wind','lightning']) {
+      assert(html.includes('class="profile-attribute" data-element="'+key+'"'));
+      assert(html.includes('class="codex-element-fx profile-badge-fx" data-effect="'+key+'"'));
+    }
+    assert((html.match(/class="codex-element-fx" data-effect="wind"/g)||[]).length===1);
+    assert(!html.includes('class="codex-element-fx" data-effect="lightning"'));
+    assert(html.includes('--character-accent:#596642'));
+    assert(html.includes('鹿儿岛的六牙白象·泯图劫预永随护行'));
+    assert(html.includes('侠貉流忍术') && html.includes('雷与火'));
+    assert(html.includes('侠貉流·香取隼流舞'));
+    assert(html.includes('狸猫') && html.includes('貉'));
+    assert(!html.includes('class="equipment-slot"'));
+  }
   if (id==='s1-tadataka' || id==='s1-xiaowu') {
     assert(html.includes('["年龄","14"]'), '忠孝与小武年龄均为 14');
   }
@@ -38,4 +53,4 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1]]) {
     assert(html.includes('href="/codex/entry/s1-ina-weapon/"'));
   }
 }
-console.log('PASS: 12 icons, shared EX++ sweep across terms/equipment/relic ranks, character+equipment FX instances, unique renderer, three profile builds');
+console.log('PASS: 12 icons, shared EX++ sweep across terms/equipment/relic ranks, character+equipment FX instances, unique renderer, four profile builds including dual elements');

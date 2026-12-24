@@ -87,3 +87,7 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - **输入语法**：品阶：EX∞超越！；品阶特效属性：火属性（或空间属性、暗属性等）。代码：材料数组 [名称, 用途, 'EX∞超越！', 'fire']；词条 {rank:'EX∞超越！', rankEffect:'space'}；神器整体品阶字段 quality:'EX∞超越！', qualityEffect:'dark'（多形态按 state.rankEffect 独立显示）。以上属性键使用本规范十二属性表；无属性明确用 none；未知则不指定。该材料为 ['永夜之灾兽原核','未知','EX∞超越！','dark']。
 - `getRankFxMarkup(rank,effect)` 使用指定的实际共享 renderer（所有十二模式），`LORE.rank(rank,effect)`、词条、tooltip 和角色武器槽复用；文字盖在效果之上，离屏暂停，减少动态效果时静止；暗色暗涡降级仅针对 dark，其他属性用对应预设色，绝不统一黑紫。EX++ 无论来源属性仍保留既定棱镜与扫光。
 - 构建后运行 node scripts/test-codex-akasha.mjs、node scripts/test-codex-relic.mjs、node scripts/test-character-badges.mjs；验证空间珠、未知等级、E-EX、超越等级的来源属性（十二属性参数回归、WebGL2 或 CSS 降级；当前永夜原核仍为暗）、无虚假切换，以及小武武器槽真链接。
+
+## 多属性人物
+- 人物属性可由作者明确提供多个；`effect` 始终是唯一主属性、控制立绘背光及独立登场；`secondaryElements` 为有序的附加属性键，仅分别生成共用属性珠，不能叠加第二个立绘边框或登场，也不能推断神器的属性。两个珠都保留各自粒子与标签，共用一次渲染脚本。
+- 间田刚（s1-madagou）：主风 wind，副雷 lightning，独立军绿色 military 主题；人物卡原文已经作者明确批准公开。神器正式档案待作者提供再登记并连接，不创建虚假链接。种族作者要求将狸猫划掉再显示貉，使用事实行可选第三项划线前缀。
