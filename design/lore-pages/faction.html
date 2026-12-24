@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>设定集｜势力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>/* 设定集通用样式：和纸冷白 / 墨蓝 / 绯樱 / 鎏金 / 青碧。所有设定页共用。 */
+:root{
+  --bg:#EDEFF6; --surface:#F8F9FD; --surface-2:#E3E7F3;
+  --ink:#1A1F3C; --muted:#586088; --line:#CED3E6;
+  --accent:#D6385F; --gold:#9C7522; --teal:#2A8782;
+  --hex-fill:rgba(214,56,95,.22); --shadow:0 18px 40px -22px rgba(26,31,60,.45);
+  --night-a:#2B3170; --night-b:#141840; --night-c:#0A0C26; --night-ink:#D5D9F5;
+  --r-E:#7C8399; --r-C:#2F8F62; --r-B:#2F73C9; --r-A:#8A47C8; --r-Ap:#C97514; --r-App:#D43A33;
+  --good:#2F8F62; --warn:#C97514; --bad:#D43A33;
+  --font-display:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  --font-body:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1023; --surface:#161A34; --surface-2:#1F2446;
+  --ink:#ECEEF9; --muted:#9BA3C9; --line:#2B3160;
+  --accent:#FF5F84; --gold:#E3BF6B; --teal:#5CD1C9;
+  --hex-fill:rgba(255,95,132,.26); --shadow:0 18px 40px -22px rgba(0,0,0,.8);
+  --night-a:#262C66; --night-b:#12163A; --night-c:#080A1F;
+  --r-E:#9AA1BB; --r-C:#55C58E; --r-B:#5EA2F5; --r-A:#BB82F2; --r-Ap:#F2A444; --r-App:#FF6B60;
+  --good:#55C58E; --warn:#F2A444; --bad:#FF6B60; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1023; --surface:#161A34; --surface-2:#1F2446;
+  --ink:#ECEEF9; --muted:#9BA3C9; --line:#2B3160;
+  --accent:#FF5F84; --gold:#E3BF6B; --teal:#5CD1C9;
+  --hex-fill:rgba(255,95,132,.26); --shadow:0 18px 40px -22px rgba(0,0,0,.8);
+  --night-a:#262C66; --night-b:#12163A; --night-c:#080A1F;
+  --r-E:#9AA1BB; --r-C:#55C58E; --r-B:#5EA2F5; --r-A:#BB82F2; --r-Ap:#F2A444; --r-App:#FF6B60;
+  --good:#55C58E; --warn:#F2A444; --bad:#FF6B60; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+button{font:inherit;color:inherit}
+a{color:inherit}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+
+/* 面包屑 */
+.crumb{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.crumb a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.crumb a:hover{color:var(--accent);border-color:var(--accent)}
+.crumb b{color:var(--ink);font-weight:500}
+
+/* 区块标题 */
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.sec-h h2{font-family:var(--font-display);font-weight:900;font-size:26px;line-height:1.2;display:flex;align-items:center;gap:12px}
+.sec-h h2::before{content:"";width:12px;height:12px;background:var(--accent);transform:rotate(45deg);flex:none}
+.sec-h small{color:var(--muted);font-size:13px}
+.sec-h .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);align-self:center;min-width:40px}
+
+/* 立绘 / 图片位 */
+.hero{display:flex;flex-direction:column;gap:24px;align-items:stretch}
+.portrait{position:relative;min-height:300px;width:100%;aspect-ratio:21/8;isolation:isolate;overflow:hidden;
+  clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,44px 100%,0 calc(100% - 44px));
+  background:linear-gradient(165deg,var(--surface-2),var(--surface) 55%,color-mix(in srgb,var(--accent) 16%,var(--surface)))}
+.portrait::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;
+  background:radial-gradient(circle at 1px 1px,var(--line) 1.3px,transparent 1.6px) 0 0/12px 12px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%)}
+.portrait.night{background:radial-gradient(ellipse at 50% 20%,var(--night-a),var(--night-b) 60%,var(--night-c));color:var(--night-ink)}
+.portrait.night::before{opacity:.25;background:radial-gradient(circle at 1px 1px,#8E98E8 1.2px,transparent 1.5px) 0 0/12px 12px}
+.ghost{position:absolute;right:24px;bottom:-18px;writing-mode:horizontal-tb;font-family:var(--font-display);font-weight:900;
+  font-size:clamp(76px,12vw,138px);line-height:1;letter-spacing:.08em;color:color-mix(in srgb,var(--ink) 6%,transparent);z-index:-1;user-select:none}
+.night .ghost{color:rgba(190,198,255,.08)}
+.portrait img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))}
+.slot{position:absolute;inset:34px;border:1.5px dashed color-mix(in srgb,var(--muted) 60%,transparent);
+  display:grid;place-content:center;text-align:center;gap:6px;color:var(--muted);font-size:13px;pointer-events:none}
+.night .slot{border-color:rgba(190,198,255,.35);color:#AEB6F0}
+.slot strong{font-family:var(--font-display);font-size:26px;color:var(--ink)}
+.night .slot strong{color:#fff}
+.seal{position:absolute;left:18px;bottom:18px;width:54px;height:54px;border:2px solid var(--accent);color:var(--accent);
+  display:grid;place-content:center;font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1.05;text-align:center;transform:rotate(-6deg);border-radius:4px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+
+/* 资料卡 */
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:30px 32px;position:relative;min-width:0;
+  clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}
+.titleline{display:flex;align-items:center;gap:12px;color:var(--gold);font-weight:500;font-size:14px;letter-spacing:.14em;flex-wrap:wrap}
+.titleline::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--gold),transparent);opacity:.6;min-width:20px}
+.name{font-family:var(--font-display);font-weight:900;font-size:clamp(40px,6.4vw,70px);line-height:1.1;margin:10px 0 0;letter-spacing:.04em;overflow-wrap:anywhere}
+.kana{color:var(--muted);letter-spacing:.3em;font-size:13px;margin-top:2px}
+.quote{margin:20px 0 0;padding-left:16px;border-left:3px solid var(--accent);font-family:var(--font-display);font-size:17px;line-height:1.8}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:24px 0 0}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.facts dt{color:var(--muted);flex:none}
+.facts dd{font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 12px;font-size:13px;font-weight:500;background:var(--surface-2);border:1px solid var(--line)}
+.tag.accent{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:var(--accent);color:var(--accent)}
+.tag.gold{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border-color:var(--gold);color:var(--gold)}
+.tag.teal{background:color-mix(in srgb,var(--teal) 14%,var(--surface));border-color:var(--teal);color:var(--teal)}
+.tag.link{text-decoration:none;cursor:pointer;justify-self:start}
+.tag.link:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 通用面板 */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);padding:24px;box-shadow:var(--shadow);min-width:0}
+.panel h3{font-size:16px;font-weight:700;margin-bottom:2px}
+.panel .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.btn{background:transparent;border:1px solid var(--line);padding:6px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+
+/* 数字块 */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:22px}
+.num{background:var(--surface-2);padding:12px 14px;border-left:3px solid var(--gold)}
+.num b{display:block;font-family:var(--font-display);font-weight:900;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.num span{font-size:12px;color:var(--muted)}
+
+/* 六边形 */
+.hexbox{display:flex;justify-content:center}
+svg.hex{width:100%;max-width:470px;height:auto;overflow:visible;touch-action:none}
+.hex .ring{fill:none;stroke:var(--line);stroke-width:1}
+.hex .axis{stroke:var(--line);stroke-width:1}
+.hex .shape{fill:var(--hex-fill);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.hex .dot{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.hex .lab{font-family:var(--font-body);font-size:14px;font-weight:700;fill:var(--ink)}
+.hex .val{font-family:var(--font-display);font-size:13px;font-weight:900;fill:var(--gold)}
+.hex .tick{font-size:9px;fill:var(--muted)}
+.hex .core{font-family:var(--font-display);font-weight:900;font-size:30px;fill:var(--accent);text-anchor:middle}
+.hex .core-s{font-size:10px;fill:var(--muted);text-anchor:middle}
+
+/* 词条 */
+.term{--c:var(--r-E);display:inline-flex;align-items:stretch;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));
+  cursor:help;padding:0;font-weight:700;font-size:14.5px;justify-self:start;max-width:100%}
+.term .rk{background:var(--c);color:#fff;min-width:2.9em;padding:3px 8px;display:grid;place-content:center;font-family:var(--font-display);font-weight:900;font-size:13px}
+.term .nm{padding:3px 12px 3px 10px;color:var(--ink);min-width:0;overflow-wrap:anywhere;text-align:left}
+.term:hover,.term:focus-visible{background:color-mix(in srgb,var(--c) 22%,var(--surface))}
+.term[data-rank="C"]{--c:var(--r-C)} .term[data-rank="B"]{--c:var(--r-B)} .term[data-rank="A"]{--c:var(--r-A)}
+.term[data-rank="A+"]{--c:var(--r-Ap)} .term[data-rank="A++"]{--c:var(--r-App)}
+.term[data-rank="EX"]{--c:var(--gold);border-image:linear-gradient(100deg,#E7B64A,#E8587F,#8F6BE8,#3FC1C9,#E7B64A) 1}
+.term[data-rank="A-"]{--c:var(--r-A)}
+.rkb[data-rank="A-"]{--rc:var(--r-A)}
+.term[data-rank="EX++"]{--c:var(--gold);border-image:linear-gradient(100deg,#E7B64A,#E8587F,#8F6BE8,#3FC1C9,#E7B64A) 1}
+.term[data-rank="EX"] .rk,.rkb[data-rank="EX"],.term[data-rank="EX++"] .rk,.rkb[data-rank="EX++"]{background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB,#D9A23A);background-size:300% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.rkb{display:inline-grid;place-content:center;min-width:2.6em;padding:1px 8px;font-family:var(--font-display);font-weight:900;font-size:13px;color:#fff;background:var(--rc,var(--r-E))}
+.rkb[data-rank="C"]{--rc:var(--r-C)} .rkb[data-rank="B"]{--rc:var(--r-B)} .rkb[data-rank="A"]{--rc:var(--r-A)}
+.rkb[data-rank="A+"]{--rc:var(--r-Ap)} .rkb[data-rank="A++"]{--rc:var(--r-App)}
+.plist{display:flex;flex-direction:column;gap:14px}
+.prow{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.prow:last-child{border-bottom:0;padding-bottom:0}
+.prow p{color:var(--muted);font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.legend i{font-style:normal;font-family:var(--font-display);font-weight:900;font-size:12px;color:#fff;padding:1px 7px;background:var(--c)}
+.legend .sep{opacity:.5}
+
+/* 提示框 */
+#tip{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 22px 50px -14px rgba(0,0,0,.55);padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#tip.on{opacity:1;transform:none}
+#tip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--r-E))}
+#tip .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tip .th b{font-size:16px}
+#tip .th .rk{background:var(--c);color:#fff;font-family:var(--font-display);font-weight:900;font-size:12px;padding:1px 8px}
+#tip .kind{color:var(--muted);font-size:12px;margin-left:auto}
+#tip p{margin-top:8px;font-size:13.5px;line-height:1.65}
+#tip ul{margin-top:10px;display:grid;gap:4px}
+#tip li{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+#tip li span:last-child{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+#tip .none{color:var(--muted);font-style:italic}
+
+/* 夜色陈列面板（地图、徽记等） */
+.night-box{background:radial-gradient(ellipse at 50% 20%,var(--night-a),var(--night-b) 60%,var(--night-c));color:var(--night-ink);border:1px solid rgba(160,170,255,.2)}
+
+/* 卡片网格 */
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mini{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.mini header{display:flex;align-items:center;gap:12px;padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.mini h3{font-family:var(--font-display);font-weight:900;font-size:17px;line-height:1.3}
+.mini .meta{font-size:12px;color:var(--muted)}
+.mini .body{padding:14px 18px 18px;display:grid;gap:10px;align-content:start;flex:1}
+.mini p{font-size:14px}
+.ico{width:44px;height:44px;flex:none;display:grid;place-content:center;font-family:var(--font-display);font-weight:900;font-size:20px;color:#fff;
+  background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#27307a));transform:rotate(45deg);margin:4px}
+.ico span{transform:rotate(-45deg)}
+.ico.gold{background:linear-gradient(140deg,var(--gold),#C45A3A)}
+.ico.teal{background:linear-gradient(140deg,var(--teal),#2F5FA8)}
+.bar{height:6px;background:var(--surface-2);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--accent),var(--gold))}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:13.5px}
+.kv .bar{width:100%}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-variant-numeric:tabular-nums}
+.text2{columns:2 320px;column-gap:40px}
+.text2 p{margin:0 0 10px;break-inside:avoid;font-size:14.5px}
+.bq{background:var(--surface);border:1px solid var(--line);padding:22px 26px;font-family:var(--font-display);font-size:17px;line-height:1.9;border-left:4px solid var(--accent)}
+.bq small{display:block;font-family:var(--font-body);font-size:13px;color:var(--muted);margin-top:6px}
+
+/* 导航（模板预览用） */
+.pagebar{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:var(--bg);margin-bottom:12px}
+.pagebar .btn{padding:7px 18px}
+
+@media (max-width:900px){
+  .hero,.duo{grid-template-columns:minmax(0,1fr)}
+  .portrait{min-height:220px;aspect-ratio:16/9}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .card{padding:22px 20px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .ghost{font-size:90px}
+}
+@media (prefers-reduced-motion:reduce){.term[data-rank="EX"] .rk,.rkb[data-rank="EX"]{animation:none}#tip{transition:none}}
+
+/* 滚动显现：只有脚本加了 .rv 才会先隐藏 */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+body{overflow-x:clip}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* 顶部阅读进度条 */
+.aprog{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none;background:transparent}
+.aprog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+
+/* 章节标题横扫显现 */
+.sec-h.wipe{clip-path:inset(0 0 0 0)}
+.rv.wipe:not(.in){opacity:1;transform:none;clip-path:inset(0 100% 0 0)}
+.rv.wipe{transition:clip-path .95s cubic-bezier(.6,0,.2,1)}
+
+/* 文本由虚入实 */
+.rv.blur:not(.in){opacity:0;transform:translateY(14px);filter:blur(7px)}
+.rv.blur{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter 1.1s ease}
+
+/* 横向滑入 */
+.rv.slide-r:not(.in){opacity:0;transform:translateX(28px)}
+.rv.slide-r{transition:opacity .7s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
+
+/* 横幅雾气漂移 + 扫光 */
+.amist{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.amist i{position:absolute;width:62%;height:95%;border-radius:50%;filter:blur(64px);background:rgba(var(--gl,214,56,95),.24);animation:gdrift 16s ease-in-out infinite alternate}
+.amist i:nth-child(1){left:-14%;bottom:-35%}
+.amist i:nth-child(2){left:32%;top:-35%;animation-duration:22s;animation-delay:-7s;background:rgba(120,140,255,.16)}
+.amist i:nth-child(3){right:-16%;bottom:-30%;animation-duration:19s;animation-delay:-11s}
+@keyframes gdrift{to{transform:translate(10%,-10%) scale(1.18)}}
+.gleam{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent 45%,rgba(255,255,255,.22) 50%,transparent 55%);mix-blend-mode:overlay;transform:translateX(-120%);animation:gleam 2.4s ease-in-out .6s both}
+@keyframes gleam{to{transform:translateX(120%)}}
+
+/* 首屏柔和入场 */
+.af-enter-h{animation:vrise .85s cubic-bezier(.2,.8,.2,1) both}
+.af-enter-c{animation:afade .85s cubic-bezier(.2,.8,.2,1) .14s both}
+@keyframes vrise{from{opacity:0;transform:translateY(-18px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes afade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* 下滑引导线 */
+.scroll-cue{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.26em;color:rgba(213,217,245,.72);position:absolute;right:26px;bottom:20px;z-index:2;pointer-events:none}
+.scroll-cue i{width:1px;height:22px;background:linear-gradient(#fff,transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .amist i,.gleam,.af-enter-h,.af-enter-c,.scroll-cue i{animation:none!important}
+  .rv.wipe,.rv.blur,.rv.slide-r{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important}
+}
+</style></head>
+<body><main id="app"></main>
+<script>/* 设定集通用脚本：词条、悬浮提示、六边形图、页面挂载。
+   每个设定页（pages/*.js）只负责自己的 data 和排版，通用部分都在这里。 */
+(function (root) {
+  'use strict';
+  const LORE = { pages: {}, terms: {}, RANKS: ['E', 'C', 'B', 'A', 'A+', 'A++', 'EX'] };
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  LORE.esc = esc;
+
+  /* ---------- 词条 ---------- */
+  LORE.registerTerms = obj => Object.assign(LORE.terms, obj);
+  LORE.term = key => {
+    const t = LORE.terms[key];
+    if (!t) return `<button class="term" type="button" data-term="${esc(key)}" data-rank="E"><span class="rk">?</span><span class="nm">${esc(key)}</span></button>`;
+    return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${t.rank}"><span class="rk">${t.rank}</span><span class="nm">${esc(t.name)}</span></button>`;
+  };
+  LORE.rank = r => `<span class="rkb" data-rank="${esc(r)}">${esc(r)}</span>`;
+  LORE.gradeOf = v => v >= 98 ? 'EX' : v >= 88 ? 'A++' : v >= 75 ? 'A+' : v >= 60 ? 'A' : v >= 40 ? 'B' : v >= 20 ? 'C' : 'E';
+  LORE.legend = () => {
+    const col = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App' };
+    return '<div class="legend">等级 ' + LORE.RANKS.map((r, i) => {
+      const st = r === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : `style="--c:var(${col[r]})"`;
+      return `<i ${st}>${r}</i>` + (i < LORE.RANKS.length - 1 ? '<span class="sep">&lt;</span>' : '');
+    }).join('') + '</div>';
+  };
+
+  /* ---------- 小部件 ---------- */
+  LORE.sec = (id, title, small, inner) =>
+    `<section aria-labelledby="h-${id}"><div class="sec-h"><h2 id="h-${id}">${esc(title)}</h2>${small ? `<small>${esc(small)}</small>` : ''}<span class="rule"></span></div>${inner}</section>`;
+  LORE.facts = arr => `<dl class="facts">${arr.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  LORE.crumb = arr => `<nav class="crumb" aria-label="面包屑">${arr.map((x, i) => i === arr.length - 1 ? `<b>${esc(x)}</b>` : `<a href="#">${esc(x)}</a><span>/</span>`).join('')}</nav>`;
+  LORE.tags = (arr, cls = '') => arr.map(t => `<span class="tag ${cls}">${esc(t)}</span>`).join('');
+  LORE.slot = (label, hint) => `<div class="slot"><strong>${esc(label)}</strong><span>${hint}</span></div>`;
+  LORE.nums = arr => `<div class="nums">${arr.map(([k, v]) => `<div class="num"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
+  LORE.link = (text, cls = '') => `<a class="tag link ${cls}" href="#">${esc(text)}</a>`;
+
+  /* ---------- 悬浮提示（全局只绑一次） ---------- */
+  function ensureTip() {
+    if (document.getElementById('tip')) return;
+    const tip = document.createElement('div');
+    tip.id = 'tip'; tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    const colorVar = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App', EX: '--gold' };
+    const show = el => {
+      const key = el.dataset.term, t = LORE.terms[key], rank = t ? t.rank : 'E';
+      tip.style.setProperty('--c', `var(${colorVar[rank]})`);
+      tip.innerHTML = t ? `
+        <div class="th"><b>${esc(t.name)}</b><span class="rk" ${rank === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${esc(rank)}</span><span class="kind">${esc(t.kind || '')}</span></div>
+        <p>${esc(t.desc || '')}</p>
+        ${t.effects && t.effects.length ? `<ul>${t.effects.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>` : ''}`
+        : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;
+      const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      const x = Math.min(Math.max(12, r.left), window.innerWidth - tw - 12);
+      let y = r.bottom + 10;
+      if (y + th > window.innerHeight - 12) y = Math.max(12, r.top - th - 10);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+    };
+    const hide = () => tip.classList.remove('on');
+    document.addEventListener('mouseover', e => { const t = e.target.closest('.term'); if (t) show(t); });
+    document.addEventListener('mouseout', e => { if (e.target.closest('.term')) hide(); });
+    document.addEventListener('focusin', e => { const t = e.target.closest('.term'); if (t) show(t); });
+    document.addEventListener('focusout', e => { if (e.target.closest('.term')) hide(); });
+    document.addEventListener('click', e => { const t = e.target.closest('.term'); t ? show(t) : hide(); });
+    window.addEventListener('scroll', hide, { passive: true });
+  }
+
+  /* ---------- 动效工具 ---------- */
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  LORE.reduce = reduce;
+  LORE._off = [];
+  LORE.onCleanup = f => LORE._off.push(f);
+  /* 滚动 / 缩放时按帧回调 */
+  LORE.frame = function (fn) {
+    let t = false;
+    const run = () => { t = false; fn(); }, on = () => { if (!t) { t = true; requestAnimationFrame(run); } };
+    addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+    fn();
+    const off = () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
+    LORE.onCleanup(off); return off;
+  };
+  /* 进入视口时加 .in（元素先加 .rv，默认可见，只有 JS 生效时才先隐藏） */
+  LORE.reveal = function (root, sel, cls) {
+    if (reduce() || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1, rootMargin: '0px 0px -6% 0px' });
+    root.querySelectorAll(sel).forEach(el => {
+      if (el.classList.contains('rv')) return;
+      const i = [...el.parentNode.children].indexOf(el);
+      el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms');
+      el.classList.add('rv'); if (cls) el.classList.add(cls);
+      io.observe(el);
+    });
+    LORE.onCleanup(() => io.disconnect());
+  };
+  /* 数字滚动：保留前后缀，只滚动数字 */
+  LORE.count = function (el, text, ms) {
+    text = String(text); const m = text.match(/-?\d[\d,]*\.?\d*/);
+    if (!m || reduce()) { el.textContent = text; return; }
+    const raw = m[0], target = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, comma = raw.includes(',');
+    const pre = text.slice(0, m.index), post = text.slice(m.index + raw.length), id = (el._c = (el._c || 0) + 1), t0 = performance.now(), dur = ms || 1100;
+    (function step(t) {
+      if (el._c !== id) return;
+      const k = Math.min(1, (t - t0) / dur), v = target * (1 - Math.pow(1 - k, 3));
+      let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      el.textContent = pre + s + post; if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  };
+  /* 元素进入视口时触发一次 */
+  LORE.once = function (els, fn) {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), { threshold: .35 });
+    els.forEach(e => io.observe(e)); LORE.onCleanup(() => io.disconnect());
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  LORE.clamp = clamp;
+  LORE.ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const AUTO = '.sec-h, .panel, .mini, .day, .side, .bq, .truth, .org, .hist li, .evl li, .tl li, .num, .vs, .chain';
+
+  /* ---------- 挂载 ---------- */
+  LORE.mount = function (name, container, data) {
+    LORE._off.forEach(f => { try { f(); } catch (e) {} }); LORE._off = [];
+    ensureTip();
+    const page = LORE.pages[name];
+    data = data || page.data;
+    if (page.terms) LORE.registerTerms(page.terms);
+    if (data.terms) LORE.registerTerms(data.terms);
+    document.title = (data.name || page.label) + '｜设定集';
+    let st = document.getElementById('page-css');
+    if (!st) { st = document.createElement('style'); st.id = 'page-css'; document.head.appendChild(st); }
+    st.textContent = page.css || '';
+    container.innerHTML = page.html(data);
+    if (page.init) page.init(container, data);
+    let prog = document.querySelector('.aprog');
+    if (!prog) { prog = document.createElement('div'); prog.className = 'aprog'; prog.setAttribute('aria-hidden', 'true'); prog.innerHTML = '<i></i>'; document.body.prepend(prog); }
+    const progBar = prog.querySelector('i');
+    LORE.frame(() => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      progBar.style.transform = `scaleX(${h > 0 ? clamp(scrollY / h, 0, 1) : 0})`;
+    });
+    if (!page.noReveal) LORE.reveal(container, AUTO);
+    if (!reduce()) {
+      const gh = [...container.querySelectorAll('.ghost')];
+      if (gh.length) LORE.frame(() => gh.forEach(g => g.style.transform = `translateY(${Math.min(scrollY, 900) * .12}px)`));
+    }
+  };
+  root.LORE = LORE;
+})(window);
+</script>
+<script>/* 占位插画：器物剪影、家纹、地图。正式使用时用你自己的图片替换即可。 */
+(function (LORE) {
+  'use strict';
+  const f = n => +(+n).toFixed(1);
+  let UID = 0;
+  const nid = () => 'a' + (++UID) + '_';
+  const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const metal = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+
+  /* ---------- 器物 ---------- */
+  const WEAPONS = {
+    blade(u) {
+      let ito = '';
+      for (let y = 302; y < 384; y += 11) ito += `<path d="M111 ${y}L129 ${y + 11}M129 ${y}L111 ${y + 11}" stroke="#F0CF7A" stroke-width="1.6" opacity=".9"/>`;
+      let ham = 'M114 268';
+      for (let i = 0; i < 12; i++) ham += `Q${f(113 + (i % 2 ? 2 : -1))} ${f(268 - i * 17 - 8)} ${f(115 + (i % 2 ? 1 : 3))} ${f(268 - i * 17 - 17)}`;
+      return `<defs>${metal(u + 'b', '#8E9AC8', '#D8DEF5', '#6F7AA8')}${metal(u + 'g', '#8A5A14', '#F4D27A', '#A06A1C')}
+        <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4C0F26"/><stop offset=".5" stop-color="#A1213F"/><stop offset="1" stop-color="#4C0F26"/></linearGradient></defs>
+        <path d="M122 14C131 70 135 180 129 272L111 272C118 180 113 70 122 14Z" fill="url(#${u}b)" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+        <path d="M121 30C124 100 124 190 120 270" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none"/>
+        <path d="${ham}" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" fill="none"/>
+        <rect x="108" y="270" width="24" height="12" rx="2" fill="url(#${u}g)"/>
+        <ellipse cx="120" cy="292" rx="38" ry="10" fill="url(#${u}g)" stroke="#6B440E" stroke-width="1"/>
+        <ellipse cx="120" cy="292" rx="22" ry="5" fill="#2A1A08" opacity=".75"/>
+        ${[-28, -14, 14, 28].map(x => `<circle cx="${120 + x}" cy="292" r="2.4" fill="#2A1A08" opacity=".8"/>`).join('')}
+        <rect x="109" y="300" width="22" height="86" rx="5" fill="url(#${u}r)"/>${ito}
+        <ellipse cx="120" cy="390" rx="14" ry="7" fill="url(#${u}g)" stroke="#6B440E" stroke-width="1"/>
+        <path d="M120 392C112 404 128 408 120 420" stroke="#E6A5B8" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    },
+    bow(u) {
+      let wraps = '';
+      for (let i = 0; i < 4; i++) wraps += `<path d="M${f(150 - i * 0)} ${f(205 + i * 9)}l16 -3" stroke="#F0CF7A" stroke-width="2.2"/>`;
+      return `<defs><linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A2B12"/><stop offset=".5" stop-color="#C98A4B"/><stop offset="1" stop-color="#6B3516"/></linearGradient>
+        ${metal(u + 'b', '#8E9AC8', '#D8DEF5', '#6F7AA8')}</defs>
+        <path d="M120 16C214 110 216 312 120 408" fill="none" stroke="url(#${u}w)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M120 16C214 110 216 312 120 408" fill="none" stroke="#F4D9A8" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" transform="translate(-2 0)"/>
+        <g>${[70, 130, 290, 350].map(y => `<path d="M${f(120 + 70 * Math.sin((y - 16) / 392 * Math.PI) * 1.05 - 6)} ${y}l10 0" stroke="#A1213F" stroke-width="3.2" opacity=".9"/>`).join('')}</g>
+        <path d="M168 205l22 -2M168 214l22 -2M168 223l22 -2M168 232l22 -2" stroke="#F0CF7A" stroke-width="2.4"/>
+        <path d="M120 16L52 212L120 408" fill="none" stroke="#EDE7FF" stroke-opacity=".85" stroke-width="1.4"/>
+        <path d="M52 212H214" stroke="#9AA6D8" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M52 212L66 204M52 212L66 220M60 212L72 205M60 212L72 219" stroke="#E6A5B8" stroke-width="2.4" fill="none"/>
+        <path d="M214 212L196 202L196 222Z" fill="url(#${u}b)" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>`;
+    },
+    beads(u) {
+      let s = `<defs><radialGradient id="${u}p" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#F8E9FF"/><stop offset=".35" stop-color="#B17CE6"/><stop offset="1" stop-color="#2D1257"/></radialGradient>
+        <radialGradient id="${u}g" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".5" stop-color="#E4B24F"/><stop offset="1" stop-color="#7A4C0E"/></radialGradient></defs>`;
+      const N = 18, cx = 120, cy = 168, R = 96;
+      s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#EDE7FF" stroke-opacity=".35" stroke-width="1"/>`;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2 + Math.PI / 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+        if (i === 0) continue;
+        const spacer = i % 6 === 0;
+        s += `<circle cx="${f(x)}" cy="${f(y)}" r="${spacer ? 9 : 13}" fill="url(#${u}${spacer ? 'g' : 'p'})" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>`;
+        if (!spacer) s += `<circle cx="${f(x - 4)}" cy="${f(y - 5)}" r="2.6" fill="#fff" opacity=".6"/>`;
+      }
+      s += `<circle cx="${cx}" cy="${cy + R}" r="19" fill="url(#${u}g)" stroke="#6B440E" stroke-width="1.2"/>
+        <circle cx="${cx}" cy="${cy + R}" r="9" fill="none" stroke="#6B440E" stroke-width="1.6"/><circle cx="${cx}" cy="${cy + R}" r="3.2" fill="#6B440E"/>
+        <path d="M${cx} ${cy + R + 19}V${cy + R + 70}" stroke="#C93A64" stroke-width="3.2"/>
+        <ellipse cx="${cx}" cy="${cy + R + 80}" rx="8" ry="10" fill="url(#${u}g)"/>`;
+      for (let k = -4; k <= 4; k++) s += `<path d="M${cx + k * 2.2} ${cy + R + 88}L${cx + k * 4} ${cy + R + 130}" stroke="#C93A64" stroke-width="2.2" stroke-linecap="round"/>`;
+      return s;
+    },
+    spear(u) {
+      return `<defs>${metal(u + 'b', '#8E9AC8', '#D8DEF5', '#6F7AA8')}${metal(u + 'g', '#8A5A14', '#F4D27A', '#A06A1C')}</defs>
+        <path d="M120 12C140 50 142 100 134 138L106 138C98 100 100 50 120 12Z" fill="url(#${u}b)" stroke="#fff" stroke-opacity=".5"/>
+        <path d="M120 24V136" stroke="#fff" stroke-opacity=".55"/>
+        <rect x="104" y="138" width="32" height="12" rx="3" fill="url(#${u}g)"/>
+        <rect x="116" y="150" width="8" height="262" fill="#2B2150"/><rect x="116" y="150" width="3" height="262" fill="#fff" opacity=".12"/>
+        ${[190, 260, 330].map(y => `<rect x="114" y="${y}" width="12" height="6" fill="url(#${u}g)"/>`).join('')}
+        <path d="M120 152C96 170 90 200 96 230M120 152C144 170 150 200 144 230M120 152C112 176 110 206 114 236M120 152C128 176 130 206 126 236" stroke="#C93A64" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    }
+  };
+  LORE.weaponArt = function (kind, cls) {
+    const u = nid();
+    const body = (WEAPONS[kind] || WEAPONS.blade)(u);
+    return `<svg class="${cls || ''}" viewBox="0 0 240 430" role="img" aria-label="器物占位图" style="height:100%;max-width:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">${body}</svg>`;
+  };
+
+  /* ---------- 家纹 ---------- */
+  LORE.crest = function (style, n, cls) {
+    const u = nid();
+    let g = '';
+    const gold = `url(#${u}g)`;
+    n = n || 6;
+    if (style === 'tomoe') {
+      for (let i = 0; i < 3; i++) g += `<g transform="rotate(${i * 120} 100 100)"><path d="M100 100C100 60 130 44 148 58C128 56 118 74 124 96C120 106 108 108 100 100Z" fill="${gold}"/><circle cx="100" cy="60" r="0"/></g>`;
+      g = `<circle cx="100" cy="100" r="64" fill="none" stroke="${gold}" stroke-width="3"/>` + g.replace(/<circle[^>]*r="0"\/>/g, '');
+    } else if (style === 'moon') {
+      g = `<circle cx="100" cy="100" r="62" fill="${gold}"/><circle cx="118" cy="88" r="52" fill="#141840"/>` +
+        `<path transform="translate(144 58)" d="M0 -13C1 -4 4 -1 13 0C4 1 1 4 0 13C-1 4 -4 1 -13 0C-4 -1 -1 -4 0 -13Z" fill="#fff"/>`;
+    } else { /* petal */
+      for (let i = 0; i < n; i++) g += `<ellipse cx="100" cy="56" rx="15" ry="34" fill="${gold}" transform="rotate(${i * 360 / n} 100 100)" stroke="#6B440E" stroke-width="1"/>`;
+      g += `<circle cx="100" cy="100" r="12" fill="#141840" stroke="${gold}" stroke-width="3"/>`;
+    }
+    return `<svg class="${cls || ''}" viewBox="0 0 200 200" role="img" aria-label="家纹占位图"><defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#E7B64A"/><stop offset="1" stop-color="#9A6A18"/></linearGradient></defs>
+      <circle cx="100" cy="100" r="92" fill="none" stroke="${gold}" stroke-width="2.5"/><circle cx="100" cy="100" r="85" fill="none" stroke="${gold}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 4"/>${g}</svg>`;
+  };
+
+  /* ---------- 地图 ---------- */
+  LORE.mapSVG = function (opt) {
+    const { seed = 7, pois = [], cls = '' } = opt, rand = rng(seed), W = 400, H = 300, cx = 200, cy = 150, u = nid();
+    const p1 = rand() * 6, p2 = rand() * 6, p3 = rand() * 6;
+    const rad = th => 1 + .17 * Math.sin(2 * th + p1) + .12 * Math.sin(3 * th + p2) + .07 * Math.sin(5 * th + p3);
+    const land = k => { let d = ''; for (let i = 0; i < 72; i++) { const th = i / 72 * Math.PI * 2, r = rad(th) * k; d += (i ? 'L' : 'M') + f(cx + Math.cos(th) * 150 * r) + ' ' + f(cy + Math.sin(th) * 100 * r); } return d + 'Z'; };
+    const inside = (x, y, k = .7) => { const dx = (x - cx) / 150, dy = (y - cy) / 100, th = Math.atan2(dy, dx); return Math.hypot(dx, dy) < rad(th) * k; };
+    const pick = (n, k) => { const a = []; let t = 0; while (a.length < n && t++ < 400) { const x = 40 + rand() * 320, y = 30 + rand() * 240; if (inside(x, y, k)) a.push([x, y]); } return a; };
+    let s = `<defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22357A"/><stop offset="1" stop-color="#0E1842"/></linearGradient>
+      <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0EAD2"/><stop offset="1" stop-color="#CFC49B"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#${u}s)"/>`;
+    for (let x = 0; x <= W; x += 40) s += `<path d="M${x} 0V${H}" stroke="#8E98E8" stroke-opacity=".12"/>`;
+    for (let y = 0; y <= H; y += 40) s += `<path d="M0 ${y}H${W}" stroke="#8E98E8" stroke-opacity=".12"/>`;
+    s += `<path d="${land(1.06)}" fill="none" stroke="#9FB0FF" stroke-opacity=".35" stroke-width="5"/>`;
+    s += `<path d="${land(1)}" fill="url(#${u}l)" stroke="#6B5E33" stroke-width="1.6" stroke-linejoin="round"/>`;
+    [.84, .68, .52].forEach(k => { s += `<path d="${land(k)}" fill="none" stroke="#8C7F52" stroke-opacity=".4" stroke-width="1"/>`; });
+    pick(26, .85).forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="#4F9A5E" opacity=".75"/>`; });
+    pick(7, .55).forEach(([x, y]) => { s += `<path d="M${f(x - 9)} ${f(y + 6)}L${f(x)} ${f(y - 9)}L${f(x + 9)} ${f(y + 6)}Z M${f(x + 3)} ${f(y + 6)}L${f(x + 11)} ${f(y - 3)}L${f(x + 19)} ${f(y + 6)}Z" fill="#8C7F52" opacity=".8"/>`; });
+    const lk = pick(1, .4)[0];
+    if (lk) {
+      s += `<ellipse cx="${f(lk[0])}" cy="${f(lk[1])}" rx="26" ry="13" fill="#5E86D9" stroke="#3F5FB0" stroke-width="1.2" transform="rotate(${f(rand() * 60 - 30)} ${f(lk[0])} ${f(lk[1])})"/>`;
+      const th = rand() * 6.28;
+      s += `<path d="M${f(lk[0])} ${f(lk[1])}C${f(lk[0] + Math.cos(th) * 40)} ${f(lk[1] + 30)} ${f(cx + Math.cos(th) * 100)} ${f(cy + 40)} ${f(cx + Math.cos(th) * 150 * rad(th))} ${f(cy + Math.sin(th) * 100 * rad(th))}" fill="none" stroke="#5E86D9" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    pois.forEach((p, i) => {
+      const x = p.x / 100 * W, y = p.y / 100 * H;
+      s += `<g class="poi" data-i="${i}" tabindex="0" role="button" aria-label="${LORE.esc(p.name)}" style="cursor:pointer">
+        <path d="M${f(x)} ${f(y + 3)}l-9 -16a11 11 0 1 1 18 0z" fill="${p.color || '#D6385F'}" stroke="#fff" stroke-width="1.4"/>
+        <text x="${f(x)}" y="${f(y - 9)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">${i + 1}</text></g>`;
+    });
+    s += `<g transform="translate(352 252)" opacity=".85"><circle r="20" fill="none" stroke="#C8D0FF" stroke-opacity=".6"/><path d="M0 -17L5 0L0 17L-5 0Z" fill="#E7B64A"/><path d="M-17 0L0 -4L17 0L0 4Z" fill="#C8D0FF" opacity=".7"/><text y="-23" text-anchor="middle" font-size="9" fill="#C8D0FF" font-family="sans-serif">北</text></g>`;
+    s += `<g transform="translate(18 282)" font-family="sans-serif" font-size="9" fill="#C8D0FF"><path d="M0 0H60M0 -3V3M30 -2V2M60 -3V3" stroke="#C8D0FF"/><text x="66" y="3">50 里</text></g>`;
+    return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="地图占位图">${s}</svg>`;
+  };
+})(window.LORE);
+</script>
+<script>/* 势力页：家纹、势力评估、组织架构、核心成员、势力关系图、领地与沿革。 */
+(function (LORE) {
+  'use strict';
+  const { esc } = LORE;
+
+  /* ============ 数据区：以后只改这里（示例内容） ============ */
+  const DATA = {
+    name: '赤备众', kana: 'あかぞなえしゅう', epithet: '近江国最古老的武家军团',
+    ghost: '赤备', seal: '备', image: '', crest: 'petal', crestPetals: 8,
+    types: ['武家', '军团'], align: '秩序 · 善', influence: 'A+', status: '存续',
+    motto: '赤衣所至，无人退后。',
+    mottoFrom: '赤备众军规第一条',
+    facts: [
+      ['首领', LORE.link('不知火 凛')], ['总部', LORE.link('伊吹山 · 近江城')],
+      ['成立', '天启元年'], ['规模', '约 3,200 人'],
+      ['阵营', '秩序 · 善'], ['当前状态', '存续']
+    ],
+    stats: [{ n: '军事', v: 92 }, { n: '经济', v: 48 }, { n: '情报', v: 55 }, { n: '信仰', v: 62 }, { n: '民心', v: 78 }, { n: '技术', v: 66 }],
+    strengths: ['山地作战经验丰富', '士兵忠诚度极高', '持有神器「绯雾丸」'],
+    weaknesses: ['补给线过长', '缺少海上力量', '首领年轻，威望不足'],
+    tree: {
+      name: '赤备大将', role: '不知火 凛', count: '1', children: [
+        { name: '先锋队', role: '朱堂 久之', count: '800', children: [{ name: '突击组', role: '', count: '300' }, { name: '斥候组', role: '', count: '200' }] },
+        { name: '守山队', role: '山岸 源三', count: '1,400', children: [{ name: '关隘守备', role: '', count: '900' }, { name: '山道巡检', role: '', count: '500' }] },
+        { name: '辎重与医', role: '菖蒲', count: '1,000', children: [{ name: '粮道司', role: '', count: '600' }, { name: '药方所', role: '', count: '120' }] }
+      ]
+    },
+    members: [
+      { name: '不知火 凛', role: '赤备大将', rank: 'EX', note: '第四十一任大将，持有「绯雾丸」。' },
+      { name: '朱堂 久之', role: '先锋队长', rank: 'A+', note: '朱堂兼光的曾孙，擅长长枪。' },
+      { name: '山岸 源三', role: '守山队长', rank: 'A', note: '三十年没有离开过伊吹山。' },
+      { name: '菖蒲', role: '辎重与医总管', rank: 'B', note: '会在每次出征前给每个人一包药。' }
+    ],
+    relations: [
+      { name: '朝廷', type: '从属', level: 3, note: '天启四十年起直属' },
+      { name: '比叡僧众', type: '宿怨', level: 2, note: '赤月之变后断绝往来' },
+      { name: '越后弓众', type: '同盟', level: 2, note: '互换粮草与人质' },
+      { name: '近江守旧部', type: '敌对', level: 3, note: '仍在山下活动' },
+      { name: '山下商会', type: '中立', level: 1, note: '只做买卖' }
+    ],
+    territory: [
+      ['伊吹山 · 近江城', '本据', '常驻 2,000'], ['东坡关', '关隘', '常驻 600'], ['雾隐湖北岸', '属地', '常驻 300'], ['山下粮仓', '据点', '常驻 150']
+    ],
+    history: [
+      ['天启元年', '朱堂兼光接手绯雾丸，创立赤备众。'],
+      ['天启十七年', '兼光去世，大将位空缺，刀被封入神社。'],
+      ['天启三十年', '与越后弓众结盟。'],
+      ['天启四十年', '赤月之变，直属于朝廷。'],
+      ['天启四十一年', '凛继任第四十一任大将。']
+    ],
+    traitsKeys: ['bushi', 'sangaku', 'sekibi'],
+    doctrine: '赤备的红不是为了好看。红衣一旦染了血，就看不出来了，所以每一个人都可以放心地继续往前走。',
+    doctrineFrom: '朱堂兼光语',
+    terms: {
+      bushi: { name: '武家', rank: 'A', kind: '势力词条', desc: '成员世代以武为业，纪律严明。', effects: [['成员战斗力', '+15%'], ['叛逃率', '极低']] },
+      sangaku: { name: '山岳作战', rank: 'B', kind: '势力词条', desc: '在山地、林地作战时有额外加成。', effects: [['山地移动速度', '+20%'], ['伏击成功率', '+25%']] },
+      sekibi: { name: '赤备之誓', rank: 'A+', kind: '势力词条', desc: '成员在大将面前宣过誓，不会背叛。', effects: [['士气下限', '60']] }
+    }
+  };
+
+  const REL = { 同盟: ['--good', '同盟'], 敌对: ['--bad', '敌对'], 中立: ['--muted', '中立'], 从属: ['--r-B', '从属'], 宿怨: ['--r-A', '宿怨'] };
+
+  function tree(n, root) {
+    return `<li><div class="orgn${root ? ' root' : ''}"><b>${esc(n.name)}</b>${n.role ? `<span>${esc(n.role)}</span>` : ''}<em>${esc(n.count)} 人</em></div>` +
+      (n.children ? `<ul>${n.children.map(c => tree(c)).join('')}</ul>` : '') + '</li>';
+  }
+  function relGraph(d) {
+    const cx = 200, cy = 150, rx = 140, ry = 96, N = d.relations.length;
+    let s = '';
+    d.relations.forEach((r, i) => {
+      const a = (-90 + i * 360 / N) * Math.PI / 180, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, c = `var(${REL[r.type][0]})`;
+      s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="${r.level * 1.8}" ${r.type === '中立' || r.type === '宿怨' ? 'stroke-dasharray="6 5"' : ''} stroke-linecap="round" opacity=".8"/>`;
+      const lw = r.name.length * 13 + 22;
+      s += `<g><rect x="${(x - lw / 2).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="${lw}" height="28" fill="var(--surface)" stroke="${c}" stroke-width="1.6"/>
+        <text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(r.name)}</text></g>`;
+    });
+    s += `<circle cx="${cx}" cy="${cy}" r="38" fill="var(--ink)"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="var(--font-display)" font-weight="900" font-size="17" fill="var(--bg)">${esc(d.name)}</text>`;
+    return `<svg viewBox="-20 0 440 300" style="width:100%;height:auto" role="img" aria-label="势力关系图">${s}</svg>`;
+  }
+
+  function html(d) {
+    return `
+    <div class="wrap">
+      ${LORE.crumb(['设定集', '势力', d.name])}
+      <section class="hero" aria-label="势力资料">
+        <div class="portrait night">
+          <div class="ghost" aria-hidden="true">${esc(d.ghost)}</div>
+          ${d.image ? `<img class="art" style="object-fit:contain;padding:48px" src="${esc(d.image)}" alt="${esc(d.name)}家纹">` :
+            `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px"><div class="crestwrap">${LORE.crest(d.crest, d.crestPetals)}</div></div>`}
+          <div class="seal" aria-hidden="true">${esc(d.seal)}</div>
+        </div>
+        <div class="card">
+          <div class="titleline">${LORE.tags(d.types, 'gold')}${esc(d.epithet)}</div>
+          <h1 class="name">${esc(d.name)}</h1>
+          <div class="kana">${esc(d.kana)}</div>
+          <div class="chips">${LORE.rank(d.influence)}<span class="tag">影响力</span><span class="tag teal">${esc(d.status)}</span></div>
+          <p class="quote">「${esc(d.motto)}」<small style="display:block;font-family:var(--font-body);font-size:12px;color:var(--muted)">${esc(d.mottoFrom)}</small></p>
+          ${LORE.facts(d.facts)}
+        </div>
+      </section>
+
+      ${LORE.sec('eval', '势力评估', '优势、弱点与势力词条', `
+        <div class="panel">
+            <h3>优势与弱点</h3><p class="sub">写作时可以拿来制造冲突</p>
+            <div class="sw"><div><h4>优势</h4>${d.strengths.map(x => `<p><i class="g"></i>${esc(x)}</p>`).join('')}</div>
+            <div><h4>弱点</h4>${d.weaknesses.map(x => `<p><i class="b"></i>${esc(x)}</p>`).join('')}</div></div>
+            <h3 style="margin-top:20px">势力词条</h3><p class="sub">鼠标移上去看详情</p>
+            <div class="plist">${d.traitsKeys.map(k => `<div class="prow">${LORE.term(k)}</div>`).join('')}</div>
+            ${LORE.legend()}
+        </div>`)}
+
+      ${LORE.sec('org', '组织架构', '', `<div class="org"><ul class="orgt">${tree(d.tree, true)}</ul></div>`)}
+
+      ${LORE.sec('mem', '核心成员', '词条等级表示个人实力', `<div class="grid g4">${d.members.map(m => `
+        <article class="mini"><div class="mav"><span>${esc(m.name[0])}</span></div>
+        <div class="body" style="text-align:center;justify-items:center"><h3 style="font-family:var(--font-display);font-weight:900;font-size:18px">${esc(m.name)}</h3>
+        <div class="chips" style="margin:0;justify-content:center">${LORE.rank(m.rank)}<span class="tag">${esc(m.role)}</span></div><p style="color:var(--muted);font-size:13.5px">${esc(m.note)}</p></div></article>`).join('')}</div>`)}
+
+      ${LORE.sec('rel', '势力关系', '线越粗关系越深，虚线表示不稳定', `
+        <div class="duo"><div class="panel">${relGraph(d)}</div>
+        <div class="panel"><div class="plist">${d.relations.map(r => `<div class="prow" style="grid-template-columns:auto 1fr;align-items:center;gap:12px"><span class="tag" style="border-color:var(${REL[r.type][0]});color:var(${REL[r.type][0]})">${esc(r.type)}</span><div><b>${esc(r.name)}</b><p>${esc(r.note)}</p></div></div>`).join('')}</div></div></div>`)}
+
+      ${LORE.sec('land', '领地', '', `<div class="panel"><div class="plist">${d.territory.map(([n, t, g]) => `<div class="prow" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px">${LORE.link(n)}<span class="tag gold">${esc(t)}</span><span style="color:var(--muted);font-size:13px">${esc(g)}</span></div>`).join('')}</div></div>`)}
+
+      ${LORE.sec('his', '沿革', '横向滚动', `<ol class="hist">${d.history.map(([y, t]) => `<li><b>${esc(y)}</b><p>${esc(t)}</p></li>`).join('')}</ol>`)}
+
+      <div class="bq">${esc(d.doctrine)}<small>${esc(d.doctrineFrom)}</small></div>
+    </div>`;
+  }
+  LORE.pages.faction = { label: '势力', data: DATA, html, css: `
+    .crestwrap{width:min(100%,220px);filter:drop-shadow(0 10px 28px rgba(231,182,74,.35))}
+    .sw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .sw h4{font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:500}
+    .sw p{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:6px}
+    .sw i{width:8px;height:8px;margin-top:9px;flex:none;transform:rotate(45deg)}
+    .sw i.g{background:var(--good)}.sw i.b{background:var(--bad)}
+    .org{overflow-x:auto;padding:10px 4px 20px}
+    .orgt,.orgt ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;position:relative}
+    .orgt ul{padding-top:22px}
+    .orgt li{position:relative;padding:22px 10px 0;display:flex;flex-direction:column;align-items:center}
+    .orgt>li{padding-top:0}
+    .orgt li::before,.orgt li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--line)}
+    .orgt li::after{right:auto;left:50%;border-left:2px solid var(--line)}
+    .orgt>li::before,.orgt>li::after{display:none}
+    .orgt li:only-child::before,.orgt li:only-child::after{display:none}
+    .orgt li:only-child{padding-top:0}
+    .orgt li:first-child::before,.orgt li:last-child::after{border:0 none}
+    .orgt li:last-child::before{border-right:2px solid var(--line)}
+    .orgt ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid var(--line);height:22px}
+    .orgn{background:var(--surface);border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:120px;box-shadow:var(--shadow)}
+    .orgn b{display:block;font-family:var(--font-display);font-size:15px}
+    .orgn span{display:block;font-size:12.5px;color:var(--accent)}
+    .orgn em{font-style:normal;font-size:12px;color:var(--muted)}
+    .orgn.root{background:var(--ink);color:var(--bg)}.orgn.root span{color:#FFC9D4}.orgn.root em{color:inherit;opacity:.7}
+    .mav{height:110px;display:grid;place-content:center;background:linear-gradient(150deg,var(--night-a),var(--night-c));position:relative}
+    .mav span{width:68px;height:68px;border-radius:50%;display:grid;place-content:center;font-family:var(--font-display);font-weight:900;font-size:30px;color:#fff;background:linear-gradient(140deg,var(--accent),#6B2A9A);border:3px solid rgba(255,255,255,.65)}
+    .hist{list-style:none;margin:0;padding:6px 0 18px;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;position:relative}
+    .hist li{flex:0 0 240px;scroll-snap-align:start;padding:34px 20px 0 0;position:relative}
+    .hist li::before{content:"";position:absolute;top:10px;left:0;right:0;height:2px;background:var(--line)}
+    .hist li::after{content:"";position:absolute;top:4px;left:0;width:12px;height:12px;background:var(--accent);transform:rotate(45deg)}
+    .hist b{font-family:var(--font-display);font-size:17px;color:var(--gold)}
+    .hist p{font-size:14px;margin-top:2px}
+    @media (max-width:560px){.sw{grid-template-columns:1fr}}
+  ` };
+})(window.LORE);
+</script>
+<script>LORE.mount('faction',document.getElementById('app'));</script></body></html>
