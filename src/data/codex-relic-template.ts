@@ -10,13 +10,37 @@ import loreArt from './codex-lore/art.js?raw';
 import artifactLayout from './codex-lore/artifact-layout.js?raw';
 import inaWeaponData from './codex-lore/ina-weapon-data.js?raw';
 import akashaWeaponData from './codex-lore/akasha-weapon-data.js?raw';
+import featherArtifact from './codex-lore/s1-haishihagiri-weapon.json';
 import type { CharacterElement } from './codex-character-effects';
+
+/** New artifacts can be pure JSON, with authored links and shared term references.
+ * Older curated JS snapshots remain compatible with the same layout.
+ */
+function jsonArtifactScript(record: {entry: {name:string,summary?:string},states: unknown[],terms: Record<string,{desc:string}>}) {
+  const json = JSON.stringify(record).replace(/</g,'\\u003c');
+  return `(function(LORE){
+    const record=${json};
+    const terms=record.terms;
+    const states=record.states.map(state=>({
+      ...state,
+      name:state.name??record.entry.name,
+      epithet:state.epithet??record.entry.summary??'',
+      rank:state.rank??window.CODEX_LORE_CONTEXT.currentQuality,
+      rankNote:state.rankNote??window.CODEX_LORE_CONTEXT.qualityNote,
+      facts:state.facts.map(([label,value])=>[label,typeof value==='object'&&value?.link?LORE.link(value.link):value]),
+      passives:state.passives??(state.traitKeys??[]).map(term=>({term,note:terms[term].desc}))
+    }));
+    window.CODEX_RELIC_DATA={states,terms};
+  })(window.LORE);`;
+}
 
 const publishedArtifactData: Record<string,{data:string, elements: CharacterElement[]}> = {
   // Author confirmed full text and both forms for this entry, 2026-12-24.
   's1-ina-weapon': {data:inaWeaponData,elements:['fire','none']},
   // Full source approved 2026-12-25 JST.
   's1-akasha-weapon': {data:akashaWeaponData,elements:['space']},
+  // Author approved the full JSON record, 2026-12-25 JST.
+  's1-haishihagiri-weapon': {data:jsonArtifactScript(featherArtifact),elements:featherArtifact.elements as CharacterElement[]},
 };
 const script = (code: string) => '<script>' + code.replace(/<\/script/gi,'<\\/script') + '</script>';
 

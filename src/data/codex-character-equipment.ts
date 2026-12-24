@@ -7,6 +7,7 @@ type Equipment = { relicId: string; element?: CharacterElement };
 const characterEquipment: Record<string, readonly Equipment[]> = {
   's1-tadataka': [{ relicId: 's1-ina-weapon', element: 'fire' }],
   's1-xiaowu': [{ relicId: 's1-akasha-weapon', element: 'space' }],
+  's1-madagou': [{ relicId: 's1-haishihagiri-weapon', element: 'lightning' }],
 };
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 

@@ -1,0 +1,120 @@
+{
+  "entry": {
+    "id": "s1-haishihagiri-weapon",
+    "season": "s1",
+    "category": "relic",
+    "name": "茈鸣·灰鸷羽切",
+    "quality": "EX++",
+    "alias": [
+      "シメイ·ハイシハギリ"
+    ],
+    "summary": "间田刚从山魁得到的垫桌脚的神器，拔刀时雷光紫色且发出如同鸷鸟的嗡鸣声而得名。",
+    "unlocked": true,
+    "tags": [
+      "神器",
+      "雷",
+      "忍刀"
+    ]
+  },
+  "elements": [
+    "lightning"
+  ],
+  "states": [
+    {
+      "key": "current",
+      "stateTag": "当前状态",
+      "label": "忍刀",
+      "element": "lightning",
+      "seal": "鸷",
+      "ghost": "灰鸷羽切",
+      "glow": "139,92,246",
+      "kana": "シメイ·ハイシハギリ",
+      "aliases": [],
+      "image": "",
+      "artist": "",
+      "facts": [
+        [
+          "铸造者",
+          "未知"
+        ],
+        [
+          "产地",
+          "东之国伊津地区锻造（疑似）"
+        ],
+        [
+          "材质",
+          "雷之灾兽的残骸"
+        ],
+        [
+          "现持有者",
+          {
+            "link": "间田刚"
+          }
+        ]
+      ],
+      "specs": [
+        [
+          "尺寸",
+          "86cm",
+          false
+        ],
+        [
+          "类型",
+          "忍刀",
+          false
+        ],
+        [
+          "外观",
+          "直刃短刀 尾部没有任何装饰 拔刀时会有如同鸷鸟振翅般的嗡鸣声。刀身裹挟着紫色的雷电。",
+          false
+        ]
+      ],
+      "traitKeys": [
+        "parjanya",
+        "indra"
+      ],
+      "materials": [
+        [
+          "合金（疑似）",
+          "锻造",
+          "A+"
+        ],
+        [
+          "雷之灾兽的原核",
+          "锻造",
+          "EX∞超越！",
+          "lightning"
+        ]
+      ],
+      "materialsSubtitle": "构成神器的材料",
+      "legend": [],
+      "timelineSubtitle": "传承记录",
+      "timeline": [
+        {
+          "name": "海大（见川海）",
+          "role": "当成剁蒜刀用来垫桌脚",
+          "cls": "gold"
+        },
+        {
+          "name": "间田刚",
+          "role": "传承",
+          "cls": "accent"
+        }
+      ]
+    }
+  ],
+  "terms": {
+    "parjanya": {
+      "name": "帕尔贾尼耶的恩赐",
+      "rank": "EX++",
+      "kind": "附带词条",
+      "desc": "刀身可以反弹雷电，或者引导不属于自己的雷电进行传导。"
+    },
+    "indra": {
+      "name": "因陀罗之刃",
+      "rank": "A-",
+      "kind": "附带词条",
+      "desc": "使用者可以和自己的雷电残留（最多滞留3-5秒）进行换位"
+    }
+  }
+}

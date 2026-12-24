@@ -13,7 +13,7 @@ assert(css.includes('prefers-reduced-motion:reduce') && css.includes('display:no
 const keys = ['dark','earth','fire','ice','light','lightning','minghui','none','psychic','space','water','wind'];
 assert.deepEqual(readdirSync('dist/codex/attribute-icons').filter(x=>x.endsWith('.svg')).sort(),keys.map(k=>k+'.svg'));
 
-for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1],['s1-madagou',2]]) {
+for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1],['s1-madagou',3]]) {
   const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');
   assert(html.includes('/css/codex-ranks.css'));
   assert.equal((html.match(/class="codex-element-fx profile-badge-fx"/g)||[]).length,count);
@@ -36,7 +36,9 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1],['s1-m
     assert(html.includes('侠貉流忍术') && html.includes('雷与火'));
     assert(html.includes('侠貉流·香取隼流舞'));
     assert(html.includes('狸猫') && html.includes('貉'));
-    assert(!html.includes('class="equipment-slot"'));
+    assert(html.includes('href="/codex/entry/s1-haishihagiri-weapon/"'));
+    assert(/class="equipment-quality" data-rank="EX\+\+"/.test(html));
+    assert(/class="profile-attribute equipment-attribute" data-element="lightning"/.test(html));
   }
   if (id==='s1-tadataka' || id==='s1-xiaowu') {
     assert(html.includes('["年龄","14"]'), '忠孝与小武年龄均为 14');

@@ -59,10 +59,10 @@
 
           <p class="quote af-lead">${esc(d.epithet)}</p>
 
-          <div class="af-alias">
+          ${d.aliases?.length ? `<div class="af-alias">
             <span class="af-alias-l">别称</span>
             ${LORE.tags(d.aliases)}
-          </div>
+          </div>` : ''}
 
           ${LORE.facts(d.facts)}
         </div>

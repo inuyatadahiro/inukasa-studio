@@ -4,6 +4,7 @@
  * 时间线随季变化：主角会长大，所以每季有自己的年份。
  */
 
+import featherArtifact from './codex-lore/s1-haishihagiri-weapon.json';
 import type { CharacterElement } from './codex-character-effects';
 
 export type CodexCategory = 'character' | 'event' | 'relic' | 'place' | 'faction';
@@ -60,6 +61,7 @@ export const entries: CodexEntry[] = [
   { id: 's1-madagou', season: 's1', category: 'character', name: '间田刚', alias: ['マダゴウ','侠貉流创始人'], summary: '山魁的神秘忍者少年，对自己的种族有着莫名的维护欲。', unlocked: true, tags: ['人物','风','雷','山魁'] },
   { id: 's1-runa', season: 's1', category: 'character', name: '露露琪亚', alias: ['ルーナ', '灰烬教派的女祭司'], summary: '灰烬教派的女祭司。', unlocked: true, tags: ['人物', '精神', '北之国', '灰烬教派'] },
   { id: 's1-ina-weapon', season: 's1', category: 'relic', name: '伊那真炎（伊那正铭）', quality: 'EX++', alias: ['伊那真炎', '伊那正铭'], summary: '忠孝的武器。详细设定待补充。', unlocked: true, tags: ['神器', '武器'] },
+  featherArtifact.entry as CodexEntry,
   { id: 's1-akasha-weapon', season: 's1', category: 'relic', name: '无界·虚空万藏（Ākāśagarbha）', quality: 'EX—未知', qualityNote: '无法判定的阶级', alias: ['无界·虚空万藏','Ākāśagarbha','アーカーシャ・ガルバ','佛珠'], summary: '见川拓在北之国拓森城战死时由马基里佩戴。现在被小武拥有。', unlocked: true, tags: ['神器','空间','佛珠'] },
 ];
 
