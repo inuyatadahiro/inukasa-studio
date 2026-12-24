@@ -97,3 +97,6 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 茈鸣·灰鸷羽切（s1-haishihagiri-weapon）作者于 2026-12-25 日本时间明确批准全文公开。普通品阶 EX++、独立雷属性；雷之灾兽的原核为 EX∞超越！并明确使用 lightning。持有者间田刚，传承海大（见川海）→间田刚，铸造传说和立绘暂缺。
 - 从此新神器可在 `src/data/codex-lore/<id>.json` 保存纯数据：entry 为唯一目录/品质/摘要来源，elements 为形态属性列表，states 为形态，terms 为词条。单形态的 name、epithet、rank 从 entry/统一上下文导出；facts 可用显式 {link:"人物名"}，traitKeys 引用词条自动呈现 desc，未登记名只保留文本。现有 JS 档案兼容同一个 artifact-layout.js，绝不为新条目复制页面或渲染器。后续可逐步迁移旧条目，保持 URL 与视觉不变。
 - 运行 node scripts/test-codex-feather.mjs 检验 JSON 解析、雷属性超越材质、EX++、A-、单形态、双向真实链接及缺省内容。
+
+## 雷属性超越牌可辨识度
+- EX∞ 的 lightning 配色不得沿用中性黑底；用独立紫蓝渐变、亮紫描边，保持白字可读，真实雷电 shader 持续存在，另将细长分叉电弧横向铺满铭牌（lightning-arcs.svg，CSS 闪烁，减少动态时静止），在 WebGL 与 CSS 降级都清晰。只作用于 data-rank-effect="lightning"，不可影响暗属性或 EX++ 扫光。

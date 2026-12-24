@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 44" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="arc" x1="0" y1="0" x2="160" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c4a6ff"/><stop offset=".42" stop-color="#e8f9ff"/>
+      <stop offset=".73" stop-color="#a7dcff"/><stop offset="1" stop-color="#ddc5ff"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#8b69ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" opacity=".36">
+    <path d="M-3 20 11 12 19 14 25 7 34 10 42 4 50 8 62 3 75 7 86 2 95 7 108 3 122 8 132 4 143 12 163 6"/>
+    <path d="M-5 37 12 31 21 37 34 32 41 39 52 35 63 43 76 35 91 40 104 33 113 36 128 28 137 33 145 25 163 29"/>
+  </g>
+  <g stroke="url(#arc)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-3 20 11 12 19 14 25 7 34 10 42 4 50 8 62 3 75 7 86 2 95 7 108 3 122 8 132 4 143 12 163 6"/>
+    <path d="M-5 37 12 31 21 37 34 32 41 39 52 35 63 43 76 35 91 40 104 33 113 36 128 28 137 33 145 25 163 29"/>
+  </g>
+  <g stroke="#dcf3ff" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" opacity=".86">
+    <path d="M25 7 27 16 38 18 43 24 51 22M19 14 11 20 14 28 5 33M75 7 69 12 78 17 83 15M122 8 116 15 123 20 117 26M143 12 150 18 145 25"/>
+    <path d="M34 32 28 24 36 21M76 35 82 29 75 24M104 33 99 26 107 23M128 28 132 21 142 19"/>
+  </g>
+</svg>
