@@ -1,0 +1,48 @@
+/* EX++: a separate prismatic tier, not a recolored ordinary rank.
+   Animated spectrum runs through the border and rank badge; no layout movement. */
+:root{
+ --ex-prism:linear-gradient(105deg,#a84b52 0%,#b86f24 12%,#28805d 27%,#177f9c 40%,#5162c9 53%,#9951bd 66%,#c04985 79%,#b86f24 91%,#a84b52 100%);
+ --explus-prism:linear-gradient(110deg,#8b318a 0%,#b34363 9%,#bd8023 18%,#2a9972 29%,#147eab 40%,#6057d7 51%,#9c43b7 62%,#c23d72 73%,#bf8026 84%,#288b83 93%,#8b318a 100%);
+}
+.term[data-rank="EX"],.term[data-rank="EX++"],.equipment-quality[data-rank="EX"],.equipment-quality[data-rank="EX++"]{
+ --c:var(--gold);border:1px solid transparent;border-image:none;
+ background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--ex-prism) border-box;
+ background-size:100% 100%,300% 100%;animation:codexPrismBorder 5s linear infinite;
+}
+.term[data-rank="EX"] .rk,#tip[data-rank="EX"] .rk,.equipment-quality[data-rank="EX"] b,.rkb[data-rank="EX"]{
+ background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite;
+ text-shadow:0 1px 2px #201336a0;
+}
+.term[data-rank="EX++"],.equipment-quality[data-rank="EX++"]{
+ --c:#9764c7; border:1px solid transparent;
+ background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--explus-prism) border-box;
+ background-size:100% 100%,300% 100%;animation:codexPrismBorder 3.6s linear infinite;
+ box-shadow:0 0 0 1px rgba(171,118,228,.12),0 0 9px rgba(142,100,232,.22);
+}
+.term[data-rank="EX++"] .rk,#tip[data-rank="EX++"] .rk,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite;
+ text-shadow:0 1px 3px rgba(23,12,55,.88),0 0 5px rgba(255,255,255,.32);
+}
+.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(118deg,transparent 24%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.44) 48%,rgba(255,255,255,.78) 51%,rgba(255,255,255,.13) 58%,transparent 72%);
+ transform:translateX(-115%);animation:codexPrismGlint 2.8s ease-in-out infinite;
+ mix-blend-mode:screen;
+}
+.term[data-rank="EX++"] .nm{
+ background:linear-gradient(110deg,transparent 12%,rgba(175,130,231,.09) 50%,transparent 88%);
+ background-size:200% 100%;animation:codexPrismBadge 4.8s linear infinite;
+}
+#tip[data-rank="EX++"]::before{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
+#tip[data-rank="EX"]::before{background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite}
+@keyframes codexPrismBorder{from{background-position:0 0,0 0}to{background-position:0 0,150% 0}}
+@keyframes codexPrismBadge{from{background-position:0 0}to{background-position:150% 0}}
+@keyframes codexPrismGlint{0%,24%{transform:translateX(-115%);opacity:0}30%{opacity:1}64%{transform:translateX(115%);opacity:.85}70%,100%{transform:translateX(115%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.term[data-rank="EX"],.term[data-rank="EX++"],.term[data-rank="EX"] .rk,.term[data-rank="EX++"] .rk,.term[data-rank="EX++"] .nm,#tip[data-rank="EX"] .rk,#tip[data-rank="EX++"] .rk,#tip[data-rank="EX"]::before,#tip[data-rank="EX++"]::before,.equipment-quality[data-rank="EX"],.equipment-quality[data-rank="EX++"],.equipment-quality[data-rank="EX"] b,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{animation:none}.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{display:none}}
+
+.equipment-quality[data-rank="EX"] b,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{color:#fff}
+
+.rkb[data-rank="EX"],.rkb[data-rank="EX++"]{color:#fff;display:inline-block;padding:3px 9px;font-weight:900;line-height:1.35}
+.rkb[data-rank="EX++"]{box-shadow:0 0 0 1px rgba(171,118,228,.12),0 0 9px rgba(142,100,232,.22)}
+@media(prefers-reduced-motion:reduce){.rkb[data-rank="EX"],.rkb[data-rank="EX++"]{animation:none!important}.rkb[data-rank="EX++"]::after{display:none}}

@@ -2,19 +2,26 @@
 import { getCharacterEffect, elementPresets, type CharacterElement } from './codex-character-effects';
 import { getCharacterRevealScript } from './codex-character-reveals';
 
-export function getCharacterBadge(key: CharacterElement) {
+/** This markup is shared by character portraits and equipment. Never emit a bare attribute SVG. */
+export function getCharacterBadgeMarkup(key: CharacterElement, variant: 'character'|'equipment' = 'character') {
   const preset = elementPresets[key];
   const label = key === 'none' ? '无属性' : preset.label + '属性';
   const palette = preset.palette.map((color,i)=>'--fx-'+(i+1)+':'+color).join(';');
-  // A second instance of the V6 backlight alone; circular signed-distance field
-  // replaces the two-cut portrait frame geometry. The portrait reveal stays untouched.
+  const variantClass = variant === 'equipment' ? ' equipment-attribute' : '';
+  return `<div class="profile-attribute${variantClass}" data-element="${key}" style="${palette}"><div class="profile-orb"><div class="profile-orb-fx-mask" aria-hidden="true"><div class="profile-orb-fx-source"><div class="codex-element-fx profile-badge-fx" data-effect="${key}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></div></div></div><span class="profile-fallback-particles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img src="/codex/attribute-icons/${key}.svg" alt="" width="96" height="96" /></div><strong class="profile-attribute-label">${label}</strong></div>`;
+}
+
+export function getCharacterBadge(key: CharacterElement) {
+  // One shared renderer program for every small orb; each layer gets its own
+  // uniforms and visibility/reduced-motion lifecycle. The portrait stays independent.
   const script = getCharacterEffect(key).script
     .replace(getCharacterRevealScript(), '')
-    .replace("document.querySelector('.codex-element-fx')", "document.querySelector('.profile-badge-fx')")
+    .replace('(() => {', "document.querySelectorAll('.profile-badge-fx').forEach(layer => {")
+    .replace("  const layer = document.querySelector('.codex-element-fx');\n", '')
     .replaceAll('float dFrame = sdGemFrame(rel, halfFrame, 44.0, 0.0);',
-      'float dFrame = length(rel) - min(halfFrame.x,halfFrame.y)*0.91;');
-  const badge = `<div class="profile-attribute" data-element="${key}" style="${palette}"><div class="profile-orb"><div class="profile-orb-fx-mask" aria-hidden="true"><div class="profile-orb-fx-source"><div class="codex-element-fx profile-badge-fx" data-effect="${key}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></div></div></div><span class="profile-fallback-particles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img src="/codex/attribute-icons/${key}.svg" alt="" width="96" height="96" /></div><strong class="profile-attribute-label">${label}</strong></div>`;
-  return { badge, script };
+      'float dFrame = length(rel) - min(halfFrame.x,halfFrame.y)*0.91;')
+    .replace(/\}\)\(\);\s*$/, '});');
+  return { badge: getCharacterBadgeMarkup(key), script };
 }
 
 export function applyCharacterBadgeLayout(body: string, badge: string) {

@@ -1,16 +1,19 @@
 ---
 name: codex-character-effects
-description: 为犬笠工作室《大愿陟遐》设定集新增角色，按属性调用十二种共享边框和登场动效，严禁复制详情页或重画立绘。
+description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器、统一属性珠、品质等级和十二种共享边框及登场动效；严禁复制详情页、重画立绘或重复制造视觉组件。
 ---
 
-# 人物设定集 · 十二属性与登场管线
+# 人物与神器设定集 · 十二属性、品质与登场管线
 
 ## 唯一入口
 - `src/data/codex-character-profiles.ts`：按季登记原始人物资料、词条、立绘、画师署名；`effect` 是唯一权威属性键，`theme` 可独立覆盖。
 - `src/data/codex-character-effects.ts`：elementPresets、getCharacterEffect(key)、主题、边框生命周期与 CSS 降级。
 - `src/data/codex-character-shaders.ts`：12套背光 GLSL，按 u_mode 选择；原十套作为编译失败的兼容备用。
 - `src/data/codex-character-reveals.ts`：独立前景登场库，revealPresets、characterRevealLayer、getCharacterRevealScript；不与背光共用着色器程序。
-- `src/data/codex-character-template.ts`：共用详情模板，调用 getCharacterEffect(profile.effect)，无需单独接动画。
+- `src/data/codex-character-template.ts`：共用详情模板，调用 getCharacterEffect(profile.effect)、getCharacterBadge 和 renderCharacterEquipment，无需单独接动画。
+- `src/data/codex-character-badges.ts`：唯一属性珠组件 getCharacterBadgeMarkup(key, 'character' | 'equipment')；`public/codex/attribute-icons/<effect>.svg` 是作者精修的十二种矢量资产，`public/css/codex-character-badges.css` 统一小珠样式；共用圆形背光渲染器按所有珠子实例挂载。
+- `src/data/codex-character-equipment.ts`：角色的武器／神器关联及独立武器属性；品质读 `src/data/codex.ts` 对应神器的 `quality`，不要复制品阶数据。
+- `public/css/codex-ranks.css`：全设定集 EX／EX++ 等级视觉规范唯一实现，人物词条、提示框、武器品质及未来神器详情 `.rkb[data-rank]` 引用同一文件。
 - `src/data/codex.ts`：列表、搜索、季别与词条注册；`src/pages/codex/entry/[id].astro`：详情路由。
 - `/codex/effects-preview`：主站同一管线，属性切换、重播及状态诊断。
 - 实验源：`inuyatadahiro/inuyatadahiro.github.io/character/effects-lab/index.html` V7.3（blob b50f1d4d4daf91193fd65bf68c9da02d6ac645e5），保持独立，不整页复制。
@@ -39,7 +42,7 @@ description: 为犬笠工作室《大愿陟遐》设定集新增角色，按属�
 3. codex.ts 注册相同 ID、季别、category: 'character'、解锁状态；复用详情路由和列表搜索。
 4. getCharacterEffect(profile.effect) 自动提供背光和十二属性登场；无需复制 renderer 或按人物写 shader。自动在首度进入视口、立绘加载后播放一次；预览页可重播。未完成登场、减少动态效果、离屏、隐藏、渲染失败均直接显示立绘。
 5. 保留原44px右上/左下切角，背光 z-index 1，立绘 z-index 2，前景登场 z-index 3；不带入八角框、倾斜、60秒自动重播或实验控件。火幕裁切到原双切角；火星可在外侧飞散。精神 Canvas2D 虹膜纹理缓存、圆管局部光照、噪声溶解共享遮罩。
-6. 测试深浅色、无立绘、窄屏、Safari/WebGL2、CSS降级、首次非透明像素、离屏与减少动态效果。运行 npm run build 检查现有两位角色及预览页。未运行实机或构建须明确披露。
+6. 测试深浅色、无立绘、窄屏、Safari/WebGL2、CSS降级、首次非透明像素、离屏与减少动态效果。运行 npm run build 检查已录入角色、神器链接及预览页。未运行实机或构建须明确披露。
 
 ## 维护
 - 背光从实验 V7.3 适配副切角18→0；保持 safeRamp 修复。V6 背光着色器编译失败时，旧模式仍用旧 shader、10/11 用 CSS 降级。
@@ -51,3 +54,14 @@ description: 为犬笠工作室《大愿陟遐》设定集新增角色，按属�
 - 特殊词条等级 `EX++`、`E-` 按作者原文显示，不降级、不更改六维能力等级标尺；未指定等级时 rank 留空，隐藏空等级标签。保留乱码、遮蔽文字、问号与古天坛语，技能描述支持原文换行。
 
 - 词条 EX 与 EX++ 共用独立动态虹彩样式；EX++ 加强棱镜流光、扫光及外缘光晕，详情提示框同步。支持减少动态效果。露露琪亚的战略家等级为 A+（作者补充）。
+
+## 属性珠 · 角色与武器必须一致
+- 不允许只插入裸 SVG。姓名旁的角色属性珠与武器槽右侧的武器属性珠都使用 `getCharacterBadgeMarkup`；右侧武器珠仅调整大小，必须保留精修 SVG、底部对应属性背光、动态粒子及属性名称。属性键取自角色 `effect` 或独立武器 `element`，不能自动把人物属性当成武器设定。
+- 复用 V6 真实的属性背光着色器：将边框距离场转换为圆形，使用柔和下半区遮罩，后方能量托起珠子。保留 WebGL2 不可用时的 CSS 底光与备用粒子；离屏暂停、减少动态效果时静止。不要增加第二套登场动画，不能把整张立绘边框硬缩进武器珠。
+- 共享圆珠脚本在角色模板中只注入一次，遍历 `.profile-badge-fx` 实例，分别管理各自属性、画布和生命周期；立绘原始背光及登场独立。新武器或神器页应复用这一组件，不另画珠子或写重复 shader。
+- 武器槽整张卡片链接真实、已录入的神器词条；品质从神器 `quality` 共享读取，避免重复录入导致不一致。未录入武器不显示占位卡，不擅自创造名字、属性、品质或链接。当前忠孝的伊那真炎（伊那正铭）品质 EX++、火属性珠底部用火焰背光。
+
+## EX++ 完整视觉验收（适用于所有设定页面和品阶位置）
+- EX++ 不是单纯渐变颜色：必须同时具备独立棱镜虹彩、循环扫光（白色斜向亮带从左向右穿过品质标记，`codexPrismGlint`，周期 2.8s）和适度外缘光晕。以露露琪亚「契约？」EX++ 的现有表现为对照，不能省略伪元素扫光。EX 与 EX++ 区分，普通等级不套用 EX++；减少动态效果时停掉虹彩运动和扫光，保留静态辨识。
+- 使用共享 `public/css/codex-ranks.css`：`.term[data-rank] .rk`（天赋）、`#tip[data-rank] .rk`（提示框）、`.equipment-quality[data-rank] b`（武器品阶）、`.rkb[data-rank]`（神器详情/未来其他设定卡）统一由同一组选择器和 `--explus-prism`、`codexPrismBorder`、`codexPrismBadge`、`codexPrismGlint` 控制。新页面加载共享样式后不要覆盖扫光，也不要复制一份局部虹彩 CSS。
+- 每次修改品阶或属性珠，构建完成后运行 `node scripts/test-character-badges.mjs`，并在浏览器检验忠孝武器 EX++ 和露露琪亚「契约？」天赋的 `::after` 均有 `codexPrismGlint`；两者具有同样周期、渐变、色彩、运动方向。检查忠孝人物珠与武器珠均存在 `.profile-badge-fx` 实例、武器为 fire，WebGL2 或 CSS 降级均可见底部能量，且只有一个小珠共享渲染脚本。实测链接、窄屏布局与减少动态效果；不得只验证文本。

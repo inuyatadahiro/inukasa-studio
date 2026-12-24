@@ -58,7 +58,16 @@ body:has(.profile-wrap){overflow-x:clip}
 .equipment-quality{display:inline-flex;align-items:stretch;flex:none;white-space:nowrap;background:var(--surface-2);border:1px solid var(--line);line-height:1.4;vertical-align:middle}
 .equipment-quality small{padding:3px 7px;font-size:12px;color:var(--muted);align-self:center}
 .equipment-quality b{font-family:var(--font-display);font-size:14px;font-weight:900;padding:3px 9px;color:var(--ink);background:var(--surface-2)}
-.equipment-quality[data-rank="EX++"]{border-color:transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--explus-prism) border-box;background-size:100% 100%,300% 100%;animation:codexPrismBorder 3.6s linear infinite;box-shadow:0 0 9px rgba(142,100,232,.20)}
-.equipment-quality[data-rank="EX++"] b{color:#fff;background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite;text-shadow:0 1px 3px rgba(23,12,55,.88)}
 @media(max-width:640px){.equipment-name-line{gap:5px 8px}.equipment-quality b{font-size:13px}.equipment-quality small{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.equipment-quality,.equipment-quality b{animation:none!important}}
+/* Equipment uses the full shared attribute orb; only its scale is different. */
+.profile-equipment .equipment-attribute{width:96px;align-self:center}
+.equipment-attribute .profile-orb{width:90px;height:70px}
+.equipment-attribute .profile-orb img{width:78px;height:78px}
+.equipment-attribute .profile-orb-fx-source{transform:translate(-50%,-50%) scale(.36)}
+.equipment-attribute .profile-attribute-label{font-size:12px}
+@media(max-width:640px){
+ .profile-equipment .equipment-attribute{width:70px}
+ .equipment-attribute .profile-orb{width:70px;height:58px}
+ .equipment-attribute .profile-orb img{width:64px;height:64px}
+ .equipment-attribute .profile-orb-fx-source{transform:translate(-50%,-50%) scale(.30)}
+}
