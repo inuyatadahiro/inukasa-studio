@@ -26,7 +26,7 @@ export function renderCodexRelic(entry: CodexEntry) {
       if (!links[name]) links[name]='/codex/entry/'+encodeURIComponent(record.id)+'/';
     }
   }
-  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',badges:entry.id==='s1-ina-weapon'?{fire:getCharacterBadgeMarkup('fire','equipment')}:{}}).replace(/</g,'\\u003c');
+  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',badges:entry.id==='s1-ina-weapon'?{fire:getCharacterBadgeMarkup('fire','equipment'),none:getCharacterBadgeMarkup('none','equipment')}:{}}).replace(/</g,'\\u003c');
   const body = '<main id="app"></main>' +
     script('window.CODEX_LORE_CONTEXT='+context+';') +
     script(loreRuntime) + script(loreArt) + script(data) + script(artifactLayout) +

@@ -54,6 +54,7 @@
       key: 'origin',
       tabLabel: '伊那正铭',
       stateTag: '原始状态',
+      element: 'none',
       label: '打刀',
       rank: 'A-',
       seal: '铭',

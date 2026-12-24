@@ -27,7 +27,10 @@ for(const state of states){
  assert(timeline.indexOf('>千子</b>')<timeline.indexOf('>祸斗的嗔火</b>'));
  assert(!page.includes('af-rel-grid'));
  assert.equal(page.includes('data-element="fire"'),state.key==='current');
- assert.equal(page.includes('profile-badge-fx'),state.key==='current');
+ assert(page.includes('profile-badge-fx'));
+ assert.equal(page.includes('data-element="none"'),state.key==='origin');
+ assert(page.includes('data-effect="'+state.element+'"'));
+ assert(page.includes('/codex/attribute-icons/'+state.element+'.svg'));
  assert(page.includes('data-rank="'+state.rank+'"'));
 }
 assert(html.includes('/css/codex-character-badges.css'));

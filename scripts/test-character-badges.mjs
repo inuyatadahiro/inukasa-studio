@@ -23,6 +23,9 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',1],['s1-runa',1]]) {
   assert.equal(renderers.length,1);
   assert(!renderers[0].includes("const layer = document.querySelector('.codex-element-fx')"));
   assert(renderers[0].includes('float dFrame = length(rel)'));
+  if (id==='s1-tadataka' || id==='s1-xiaowu') {
+    assert(html.includes('["年龄","14"]'), '忠孝与小武年龄均为 14');
+  }
   if (id==='s1-tadataka') {
     assert(/class="equipment-quality" data-rank="EX\+\+"/.test(html));
     assert(/class="profile-attribute equipment-attribute" data-element="fire"[\s\S]*?class="codex-element-fx profile-badge-fx" data-effect="fire"/.test(html));
