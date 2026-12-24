@@ -4,6 +4,8 @@
  * 时间线随季变化：主角会长大，所以每季有自己的年份。
  */
 
+import type { CharacterElement } from './codex-character-effects';
+
 export type CodexCategory = 'character' | 'event' | 'relic' | 'place' | 'faction';
 
 export type CodexEntry = {
@@ -21,6 +23,8 @@ export type CodexEntry = {
   /** 神器当前状态的品质（可选，与角色等级独立） */
   quality?: string;
   qualityNote?: string;
+  /** EX∞ quality visual only; explicit authored source attribute, separate from item/holder. */
+  qualityEffect?: CharacterElement;
   /** 额外标签，搜索用 */
   tags?: string[];
 };

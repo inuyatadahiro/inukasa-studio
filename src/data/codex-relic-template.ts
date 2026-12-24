@@ -3,7 +3,7 @@
  */
 import { entries, type CodexEntry } from './codex';
 import { getCharacterBadge, getCharacterBadgeMarkup, getRankFxMarkup } from './codex-character-badges';
-import { characterEffectCss } from './codex-character-effects';
+import { characterEffectCss, elementPresets } from './codex-character-effects';
 import loreCss from './codex-lore/lore.css?raw';
 import loreRuntime from './codex-lore/lore.js?raw';
 import loreArt from './codex-lore/art.js?raw';
@@ -32,7 +32,8 @@ export function renderCodexRelic(entry: CodexEntry) {
       if (!links[name]) links[name]='/codex/entry/'+encodeURIComponent(record.id)+'/';
     }
   }
-  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',qualityNote:entry.qualityNote||'',badges,rankFx:{'EX∞超越！':getRankFxMarkup('EX∞超越！')}}).replace(/</g,'\\u003c');
+  const rankFx = Object.fromEntries((Object.keys(elementPresets) as CharacterElement[]).map(effect=>[effect,getRankFxMarkup('EX∞超越！',effect)]));
+  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',qualityNote:entry.qualityNote||'',qualityEffect:entry.qualityEffect||'',badges,rankFx}).replace(/</g,'\\u003c');
   const body = '<main id="app"></main>' +
     script('window.CODEX_LORE_CONTEXT='+context+';') +
     script(loreRuntime) + script(loreArt) + script(data) + script(artifactLayout) +

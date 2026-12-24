@@ -83,5 +83,7 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 单形态神器不生成伪切换按钮；多形态才显示可交互切换。外文原名和日文读音按作者给出的文字独立呈现。每个已确认神器在 codex.ts 登记单一 ID、品质及可选 qualityNote，独立数据脚本在 codex-lore/；codex-relic-template.ts 注册其数据及属性键，复用同一 artifact-layout.js。持有者的武器槽用真实已解锁 ID、独立神器属性及品质，人物与神器互链。
 - 无界·虚空万藏（Ākāśagarbha）全文由作者在 2026-12-25 00:30 JST 明确批准公开。id s1-akasha-weapon；小武持有，空间属性，品阶 EX—未知，说明「无法判定的阶级」。三条词条、两项材料和见川拓／马基里／小武三节点按作者原稿呈现。铸造与传说暂无，立绘、画师暂无。
 - 特殊品阶不能一概套 EX++：E-EX 保持从左侧 E 灰色向右侧 EX 镭射彩渐变，亮带限于彩色区；EX—未知 表现为 EX 光谱逐步收束至不确定的墨灰色，另列「无法判定的阶级」说明；E- 原样灰色显示，保留问号正文。
-- EX∞超越！不是彩虹阶级：只使用黑紫色暗属性动态效果，调用 getRankFxMarkup(rank) 提供真实 dark mode 的共享背光画布及 CSS 暗涡降级，而不使用棱镜渐变。神器材料、词条和 tooltip 复用 rankContent，角色武器槽复用同一 markup；文字置于动效上层，离屏暂停，挂载和清理统一由 mountCodexAttributeBadges 管理。未来遇到此特殊品质仍按相同规范，不复制 shader。EX++ 保留既定棱镜和扫光。
-- 构建后运行 node scripts/test-codex-akasha.mjs、node scripts/test-codex-relic.mjs、node scripts/test-character-badges.mjs；验证空间珠、未知等级、E-EX、暗属性材质等级（WebGL2 或 CSS 降级）、无虚假切换，以及小武武器槽真链接。
+- EX∞超越！是独立超越阶级，不是暗属性阶级。品质与来源属性分离，按作者给出的材料/灾兽来源属性使用相应十二属性动态背光，不使用常规棱镜镭射。永夜之灾兽原核明确是 dark；其他材料可为 fire、space 或其他属性，绝不可默认暗、自动继承持有者或神器属性。若作者尚未提供来源属性，保留中性阶级牌，无属性动效不等于无属性键 none。
+- **输入语法**：品阶：EX∞超越！；品阶特效属性：火属性（或空间属性、暗属性等）。代码：材料数组 [名称, 用途, 'EX∞超越！', 'fire']；词条 {rank:'EX∞超越！', rankEffect:'space'}；神器整体品阶字段 quality:'EX∞超越！', qualityEffect:'dark'（多形态按 state.rankEffect 独立显示）。以上属性键使用本规范十二属性表；无属性明确用 none；未知则不指定。该材料为 ['永夜之灾兽原核','未知','EX∞超越！','dark']。
+- `getRankFxMarkup(rank,effect)` 使用指定的实际共享 renderer（所有十二模式），`LORE.rank(rank,effect)`、词条、tooltip 和角色武器槽复用；文字盖在效果之上，离屏暂停，减少动态效果时静止；暗色暗涡降级仅针对 dark，其他属性用对应预设色，绝不统一黑紫。EX++ 无论来源属性仍保留既定棱镜与扫光。
+- 构建后运行 node scripts/test-codex-akasha.mjs、node scripts/test-codex-relic.mjs、node scripts/test-character-badges.mjs；验证空间珠、未知等级、E-EX、超越等级的来源属性（十二属性参数回归、WebGL2 或 CSS 降级；当前永夜原核仍为暗）、无虚假切换，以及小武武器槽真链接。

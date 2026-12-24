@@ -12,10 +12,12 @@ export function getCharacterBadgeMarkup(key: CharacterElement, variant: 'charact
 }
 
 /** Special ranks may reuse a genuine attribute renderer, without an attribute icon. */
-export function getRankFxMarkup(rank: string) {
-  if (rank !== 'EX∞超越！') return '';
-  const palette = elementPresets.dark.palette.map((color,i)=>'--fx-'+(i+1)+':'+color).join(';');
-  return `<span class="codex-rank-dark-source" aria-hidden="true"><span class="codex-element-fx profile-badge-fx" data-effect="dark" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></span></span>`;
+export function getRankFxMarkup(rank: string, effect?: CharacterElement) {
+  // EX∞ is a tier, not an element. Never infer an element from the tier, item, or holder.
+  if (rank !== 'EX∞超越！' || !effect || !Object.prototype.hasOwnProperty.call(elementPresets,effect)) return '';
+  const palette = elementPresets[effect].palette.map((color,i)=>'--fx-'+(i+1)+':'+color).join(';');
+  const variant = effect === 'dark' ? ' codex-rank-dark-source' : '';
+  return `<span class="codex-rank-fx-source${variant}" aria-hidden="true"><span class="codex-element-fx profile-badge-fx" data-effect="${effect}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></span></span>`;
 }
 
 export function getCharacterBadge(key: CharacterElement, autoMount = true) {

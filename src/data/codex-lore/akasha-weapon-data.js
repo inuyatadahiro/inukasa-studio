@@ -46,7 +46,7 @@
     ],
     passives: Object.entries(TERMS).map(([term, value]) => ({term, note:value.desc})),
     materials: [
-      ['永夜之灾兽原核','未知','EX∞超越！'],
+      ['永夜之灾兽原核','未知','EX∞超越！','dark'],
       ['宝树劫波的树干','未知','EX++']
     ],
     materialsSubtitle: '构成神器的材料',

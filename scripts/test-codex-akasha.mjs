@@ -27,7 +27,19 @@ assert(ctx.LORE.term('shilun').includes('data-rank="E-EX"'));
 assert(ctx.LORE.term('unknownVision').includes('¿¿¿视界???'));
 assert(page.includes('¿¿¿未知???'));
 const css=readFileSync('dist/css/codex-ranks.css','utf8');
-assert(css.includes('--rank-range-spectrum')&&css.includes('rank-dark-vortex')&&css.includes('.codex-rank-dark-source .profile-badge-fx canvas'));
+assert(css.includes('--rank-range-spectrum')&&css.includes('rank-dark-vortex')&&css.includes('.codex-rank-fx-source .profile-badge-fx canvas'));
 assert(scripts.some(s=>s.includes('root.querySelectorAll(\'.profile-badge-fx\')')&&s.includes('float dFrame = length(rel)')));
 assert.equal((page.match(/data-effect="dark"/g)||[]).length,1);
+assert.equal(d.materials[0][3],'dark');
+assert(page.includes('data-rank="EX∞超越！" data-rank-effect="dark"'));
+const effects=['dark','fire','space','lightning','wind','water','earth','ice','light','psychic','minghui','none'];
+for (const effect of effects) {
+ const rank=ctx.LORE.rank('EX∞超越！',effect);
+ assert(rank.includes('data-rank-effect="'+effect+'"') && rank.includes('data-effect="'+effect+'"'));
+ assert.equal(rank.includes('codex-rank-dark-source'),effect==='dark');
+ ctx.LORE.registerTerms({testInfinity:{name:'测试',rank:'EX∞超越！',rankEffect:effect}});
+ assert(ctx.LORE.term('testInfinity').includes('data-effect="'+effect+'"'));
+}
+for(const effect of [undefined,'unknown','toString']) assert(!ctx.LORE.rank('EX∞超越！',effect).includes('profile-badge-fx'));
+assert(!ctx.LORE.rank('EX++','fire').includes('profile-badge-fx'));
 console.log('PASS: single artifact form, authored data, real holder link, special ranks, shared dark FX renderer');

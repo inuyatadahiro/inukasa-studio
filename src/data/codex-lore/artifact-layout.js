@@ -54,7 +54,7 @@
 
           <div class="af-title-row">
             ${d.romanName || d.kana ? `<div class="af-title-copy"><h1 class="name">${esc(d.displayName || d.name)}</h1>${d.romanName ? `<div class="af-roman">${esc(d.romanName)}</div>` : ''}${d.kana ? `<div class="af-kana" lang="ja">${esc(d.kana)}</div>` : ''}</div>` : `<h1 class="name">${esc(d.name)}</h1>`}
-            <div class="af-rank-block"><div class="af-rank-pill">${LORE.rank(d.rank)}<span>品阶</span></div>${d.rankNote ? `<small class="af-rank-note">${esc(d.rankNote)}</small>` : ''}</div>
+            <div class="af-rank-block"><div class="af-rank-pill">${LORE.rank(d.rank,d.rankEffect ?? (activeKey === 'current' ? window.CODEX_LORE_CONTEXT.qualityEffect : undefined))}<span>品阶</span></div>${d.rankNote ? `<small class="af-rank-note">${esc(d.rankNote)}</small>` : ''}</div>
           </div>
 
           <p class="quote af-lead">${esc(d.epithet)}</p>
@@ -97,13 +97,13 @@
             <h3>所用素材</h3>
             <p class="sub">${esc(d.materialsSubtitle || '构成刀身与觉醒形态的材料')}</p>
             <div class="af-mats">
-              ${d.materials.map(([n, c, r]) => `
+              ${d.materials.map(([n, c, r, effect]) => `
                 <div class="af-mat-row">
                   <div class="af-mat-main">
                     <b>${esc(n)}</b>
                     <span>${esc(c)}</span>
                   </div>
-                  ${r ? LORE.rank(r) : ''}
+                  ${r ? LORE.rank(r,effect) : ''}
                 </div>`).join('')}
             </div>
           </div>

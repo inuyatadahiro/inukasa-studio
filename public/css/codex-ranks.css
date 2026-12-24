@@ -70,29 +70,35 @@
 #tip[data-rank="E-EX"]::before{background:var(--rank-range-spectrum)}
 #tip[data-rank="EX—未知"]::before{background:var(--rank-unknown-spectrum)}
 .equipment-rank-note{font-size:12px;color:var(--muted);line-height:1.4}
-.term[data-rank="EX∞超越！"],.equipment-quality[data-rank="EX∞超越！"]{--c:#533463;border:1px solid #76518e;box-shadow:0 0 7px #4d25694d}
+/* EX∞ has no fixed element; default neutral only, an explicit source sets the visual. */
+[data-rank="EX∞超越！"]{--infinity-bg:linear-gradient(115deg,#3b414e,#20242d);--infinity-border:#78818e;--infinity-shadow:#1f24364d;--infinity-text:#f7f8fc;--infinity-tip:linear-gradient(#454b58,#262c37)}
+[data-rank="EX∞超越！"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);--infinity-border:#8258a4;--infinity-shadow:#4f2b6d50;--infinity-text:#f7ebff;--infinity-tip:linear-gradient(#1d0e2e,#78428e,#190c23)}
+.term[data-rank="EX∞超越！"],.equipment-quality[data-rank="EX∞超越！"]{--c:var(--infinity-border);border:1px solid var(--infinity-border);box-shadow:0 0 7px var(--infinity-shadow)}
 :is(.term[data-rank="EX∞超越！"] .rk,#tip[data-rank="EX∞超越！"] .rk,.equipment-quality[data-rank="EX∞超越！"] b,.rkb[data-rank="EX∞超越！"]){
- position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#f7ebff;background:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);border:1px solid #8258a4;text-shadow:0 1px 3px #090510,0 0 6px #180720;box-shadow:0 0 12px #4f2b6d50;min-height:24px
+ position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:var(--infinity-text);background:var(--infinity-bg);border:1px solid var(--infinity-border);text-shadow:0 1px 3px #090510,0 0 6px #180720;box-shadow:0 0 12px var(--infinity-shadow);min-height:24px
 }
 .rkb[data-rank="EX∞超越！"]{padding:4px 10px}
-.codex-rank-dark-source{position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%) scale(.77);z-index:0;pointer-events:none}
-.codex-rank-dark-source .profile-badge-fx canvas{clip-path:none!important}
-.codex-rank-dark-source .profile-badge-fx .fx-fallback{inset:0}
-.codex-rank-dark-source .profile-badge-fx[data-renderer="webgl2"] .fx-fallback{opacity:0}
+.codex-rank-fx-source{position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%) scale(.77);z-index:0;pointer-events:none}
+.codex-rank-fx-source .profile-badge-fx canvas{clip-path:none!important}
+.codex-rank-fx-source .profile-badge-fx .fx-fallback{inset:0}
+.codex-rank-fx-source .profile-badge-fx[data-renderer="webgl2"] .fx-fallback{opacity:0}
+.codex-rank-fx-source:not(.codex-rank-dark-source) .profile-badge-fx .fx-fallback::before{inset:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at 50% 48%,transparent 12%,var(--fx-1) 25%,var(--fx-2) 40%,transparent 70%);filter:blur(3px);animation:rank-element-breathe 2.6s ease-in-out infinite}
+.codex-rank-fx-source:not(.codex-rank-dark-source) .profile-badge-fx .fx-fallback::after{inset:12px;width:auto;height:auto;border-radius:50%;background:radial-gradient(ellipse,transparent 18%,var(--fx-3) 32%,transparent 65%);animation:rank-element-breathe 3.3s ease-in-out infinite reverse}
+@keyframes rank-element-breathe{0%,100%{opacity:.56;transform:scale(.9) rotate(-15deg)}50%{opacity:.9;transform:scale(1.12) rotate(15deg)}}
 .codex-rank-dark-source .profile-badge-fx .fx-fallback::before{inset:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at center,#090412 0 20%,transparent 27% 40%,#9b5fb8a6 46%,#581f7270 53%,transparent 68%),conic-gradient(from 55deg,transparent,#48215a80,transparent,#a448727d,transparent);filter:blur(2px);animation:rank-dark-vortex 4s linear infinite}
 .codex-rank-dark-source .profile-badge-fx .fx-fallback::after{inset:15px;width:auto;height:auto;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,transparent 28%,#c4536d6b 47%,transparent 62%);animation:rank-dark-vortex 5s linear infinite reverse}
 .rank-fx-text{position:relative;z-index:2}
-#tip[data-rank="EX∞超越！"]::before{background:linear-gradient(#1d0e2e,#78428e,#190c23)}
+#tip[data-rank="EX∞超越！"]::before{background:var(--infinity-tip)}
 @keyframes rank-dark-vortex{from{transform:rotate(0deg) scale(.95)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(.95)}}
 @media(prefers-reduced-motion:reduce){
  :is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after,
  :is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{animation:none;opacity:.2}
- .codex-rank-dark-source .profile-badge-fx .fx-fallback::before,.codex-rank-dark-source .profile-badge-fx .fx-fallback::after{animation:none}
+ .codex-rank-fx-source .profile-badge-fx .fx-fallback::before,.codex-rank-fx-source .profile-badge-fx .fx-fallback::after{animation:none!important}
 }
 
 /* Lore tooltip uses #tip .th .rk; outrank that base color without changing its layout. */
 #tip[data-rank="E-EX"] .th .rk{background:var(--rank-range-spectrum)}
 #tip[data-rank="EX—未知"] .th .rk{background:var(--rank-unknown-spectrum)}
-#tip[data-rank="EX∞超越！"] .th .rk{background:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%)}
+#tip[data-rank="EX∞超越！"] .th .rk{background:var(--infinity-bg)}
 #tip[data-rank="EX++"] .th .rk{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
 @media(prefers-reduced-motion:reduce){#tip[data-rank="EX++"] .th .rk{animation:none}}
