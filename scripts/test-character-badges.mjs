@@ -19,7 +19,7 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',1],['s1-runa',1]]) {
   assert.equal((html.match(/class="codex-element-fx profile-badge-fx"/g)||[]).length,count);
   const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim());
   for (const code of inline) new Script(code);
-  const renderers=inline.filter(x=>x.includes("document.querySelectorAll('.profile-badge-fx')"));
+  const renderers=inline.filter(x=>x.includes("root.querySelectorAll('.profile-badge-fx')"));
   assert.equal(renderers.length,1);
   assert(!renderers[0].includes("const layer = document.querySelector('.codex-element-fx')"));
   assert(renderers[0].includes('float dFrame = length(rel)'));

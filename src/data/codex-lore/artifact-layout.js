@@ -24,6 +24,7 @@
       ${LORE.crumb(['设定集', '神器', d.name])}
 
       <section class="hero" aria-label="神器资料">
+        <div class="af-portrait-col">
         <div class="portrait night af-enter-h">
           <div class="amist" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="gleam" aria-hidden="true"></div>
@@ -32,12 +33,15 @@
           <div class="seal" aria-hidden="true">${esc(d.seal)}</div>
           <div class="scroll-cue" aria-hidden="true"><i></i>向下滑动</div>
         </div>
+        <div class="artist-credit">画师：${esc(d.artist || '暂时没有预约画师，请等待后续更新')}</div>
+        </div>
 
         <div class="card af-hero-card af-enter-c">
           <div class="af-topbar">
-            <div class="titleline" style="flex:1;min-width:180px">
+            <div class="titleline af-status-line">
               <span class="tag gold">${esc(d.label)}</span>
               <span class="tag${activeKey === 'current' ? ' accent' : ''}">${esc(d.stateTag)}</span>
+              ${d.element ? window.CODEX_LORE_CONTEXT.badges?.[d.element] || '' : ''}
             </div>
             <div class="af-seg" role="tablist" aria-label="切换器物形态">
               ${STATES.map((s, i) => `
@@ -105,20 +109,24 @@
           </div>
         </div>`)}
 
-      ${LORE.sec('rel', '相关设定', '与本器物关联的人物、灾兽与势力', `
-        <div class="af-rel-grid">
-          ${d.related.map(r => `
-            <a class="af-rel-card${r.cls ? ' ' + r.cls : ''}" ${LORE.entryHref(r.name) ? 'href="' + esc(LORE.entryHref(r.name)) + '"' : 'aria-disabled="true"'}>
-              <span class="af-rel-kind">${esc(r.kind)}</span>
-              <b class="af-rel-name">${esc(r.name)}</b>
-              ${r.sub ? `<span class="af-rel-sub">${esc(r.sub)}</span>` : ''}
-              <i class="af-rel-ar" aria-hidden="true">↗</i>
-            </a>`).join('')}
-        </div>`)}
+      ${LORE.sec('rel', '持有者', '传承与觉醒', `
+        <ol class="af-timeline" aria-label="器物传承时间线">
+          ${(d.timeline || []).map((r, i) => `
+            <li class="af-timeline-step ${esc(r.cls || '')}">
+              <span class="af-timeline-marker" aria-hidden="true"></span>
+              <div class="af-timeline-content">
+                ${LORE.entryHref(r.name) ? `<a class="af-timeline-name" href="${esc(LORE.entryHref(r.name))}">${esc(r.name)} <span aria-hidden="true">↗</span></a>` : `<b class="af-timeline-name">${esc(r.name)}</b>`}
+                <span class="af-timeline-role">${esc(r.role)}</span>
+              </div>
+              ${i < d.timeline.length - 1 ? '<span class="af-timeline-arrow" aria-hidden="true">↓</span>' : ''}
+            </li>`).join('')}
+        </ol>`)}
     </div>`;
   }
 
   function init(root, d) {
+    // The shared badge renderer is remounted and disposed with the form.
+    window.mountCodexAttributeBadges?.(root, LORE.onCleanup);
     // 切换状态
     root.querySelectorAll('[data-state-idx]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -132,7 +140,7 @@
     LORE.reveal(root, '.sec-h', 'wipe');
     LORE.reveal(root, '.af-story p', 'blur');
     LORE.reveal(root, '.af-spec-row, .af-mat-row', 'slide-r');
-    LORE.reveal(root, '.panel, .af-story, .af-rel-card');
+    LORE.reveal(root, '.panel, .af-story, .af-timeline-step');
 
     // 数字滚动（例如全长 105 cm）
     LORE.once([...root.querySelectorAll('.af-spec-num')], el => LORE.count(el, el.textContent, 900));
@@ -147,6 +155,10 @@
     html,
     init,
     css: `
+      .af-portrait-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+      .af-portrait-col .artist-credit{align-self:flex-end;max-width:100%;margin:0;box-sizing:border-box}
+      .af-status-line{flex:1;min-width:0;gap:10px}
+      .af-status-line .equipment-attribute{flex:none}
       .af-hero-card{display:flex;flex-direction:column;gap:0}
       .af-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
       .af-seg{display:inline-flex;border:1px solid var(--line);background:var(--surface-2);padding:3px;gap:3px}
@@ -190,17 +202,19 @@
       .af-mat-main b{font-family:var(--font-display);font-size:15.5px;color:var(--ink)}
       .af-mat-main span{font-size:12.5px;color:var(--muted)}
 
-      .af-rel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-      .af-rel-card{position:relative;display:grid;gap:4px;align-content:start;padding:16px 34px 16px 18px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line);box-shadow:var(--shadow);text-decoration:none;transition:border-color .18s,transform .18s}
-      .af-rel-card.accent{border-top-color:var(--accent)}
-      .af-rel-card.gold{border-top-color:var(--gold)}
-      .af-rel-card.teal{border-top-color:var(--teal)}
-      .af-rel-card:hover{border-color:var(--accent);transform:translateY(-3px)}
-      .af-rel-kind{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
-      .af-rel-name{font-family:var(--font-display);font-weight:900;font-size:16.5px;color:var(--ink);line-height:1.35}
-      .af-rel-sub{font-size:12.5px;color:var(--muted)}
-      .af-rel-ar{position:absolute;top:14px;right:14px;font-style:normal;font-size:13px;color:var(--muted);opacity:.65;transition:transform .18s,color .18s,opacity .18s}
-      .af-rel-card:hover .af-rel-ar{color:var(--accent);opacity:1;transform:translate(2px,-2px)}
+      .af-timeline{list-style:none;margin:0;padding:clamp(20px,4vw,38px) clamp(18px,5vw,52px);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+      .af-timeline-step{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:clamp(14px,3vw,26px);align-items:center;min-height:65px;padding:8px 0 34px}
+      .af-timeline-step:last-child{padding-bottom:8px}
+      .af-timeline-step:not(:last-child)::before{content:"";position:absolute;left:9px;top:29px;bottom:-29px;width:1px;background:linear-gradient(var(--line),var(--gold));opacity:.8}
+      .af-timeline-marker{position:relative;z-index:1;width:15px;height:15px;margin-left:2px;background:var(--surface);border:2px solid var(--gold);transform:rotate(45deg);box-shadow:0 0 0 4px var(--surface)}
+      .af-timeline-step.accent .af-timeline-marker{border-color:var(--accent);background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 38%,transparent)}
+      .af-timeline-content{display:flex;justify-content:space-between;align-items:baseline;gap:10px 24px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+      .af-timeline-name{font-family:var(--font-display);font-size:clamp(19px,3.5vw,25px);font-weight:900;line-height:1.35;color:var(--ink);text-decoration:none}
+      a.af-timeline-name:hover,a.af-timeline-name:focus-visible{color:var(--accent);text-decoration:underline}
+      .af-timeline-name span{font-size:12px;color:var(--muted);font-family:var(--font-body)}
+      .af-timeline-role{color:var(--muted);font-size:14px;letter-spacing:.06em}
+      .af-timeline-step.accent .af-timeline-name,.af-timeline-step.accent .af-timeline-role{color:var(--accent)}
+      .af-timeline-arrow{position:absolute;bottom:0;left:2px;z-index:1;background:var(--surface);color:var(--gold);width:16px;text-align:center;font-size:17px;line-height:20px}
 
       @media (max-width:860px){
         .af-duo,.af-forge{grid-template-columns:minmax(0,1fr)}
@@ -209,7 +223,7 @@
       }
       @media (max-width:560px){
         .af-spec-row{grid-template-columns:minmax(0,1fr);gap:2px}
-        .af-rel-grid{grid-template-columns:minmax(0,1fr)}
+        .af-timeline-content{gap:4px 10px}.af-timeline-role{font-size:13px}
       }
     `
   };

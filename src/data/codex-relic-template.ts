@@ -2,6 +2,8 @@
  * Design folder remains independent; future unpublished drafts are not automatically published.
  */
 import { entries, type CodexEntry } from './codex';
+import { getCharacterBadge, getCharacterBadgeMarkup } from './codex-character-badges';
+import { characterEffectCss } from './codex-character-effects';
 import loreCss from './codex-lore/lore.css?raw';
 import loreRuntime from './codex-lore/lore.js?raw';
 import loreArt from './codex-lore/art.js?raw';
@@ -24,10 +26,11 @@ export function renderCodexRelic(entry: CodexEntry) {
       if (!links[name]) links[name]='/codex/entry/'+encodeURIComponent(record.id)+'/';
     }
   }
-  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||''}).replace(/</g,'\\u003c');
+  const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',badges:entry.id==='s1-ina-weapon'?{fire:getCharacterBadgeMarkup('fire','equipment')}:{}}).replace(/</g,'\\u003c');
   const body = '<main id="app"></main>' +
     script('window.CODEX_LORE_CONTEXT='+context+';') +
     script(loreRuntime) + script(loreArt) + script(data) + script(artifactLayout) +
+    script(getCharacterBadge('fire', false).script) +
     script("LORE.mount('artifact',document.getElementById('app'));");
-  return { css:loreCss, body };
+  return { css:loreCss + "\n" + characterEffectCss, body };
 }
