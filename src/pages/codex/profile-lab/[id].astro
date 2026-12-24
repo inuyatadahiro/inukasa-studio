@@ -26,9 +26,9 @@ const badgeFxScript = getCharacterEffect(key).script
   .replace(getCharacterRevealScript(), '')
   .replace("document.querySelector('.codex-element-fx')", "document.querySelector('.lab-badge-fx')")
   .replaceAll('float dFrame = sdGemFrame(rel, halfFrame, 44.0, 0.0);','float dFrame = length(rel) - min(halfFrame.x,halfFrame.y)*0.91;');
-const badge = `<div class="lab-attribute" data-element="${key}" style="${palette}"><div class="lab-orb"><div class="lab-orb-fx-mask" aria-hidden="true"><div class="lab-orb-fx-source"><div class="codex-element-fx lab-badge-fx" data-effect="${key}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></div></div></div><img src="/codex/profile-lab-assets/${key}.svg" alt="" width="96" height="96" /></div><strong class="lab-attribute-label">${sample.label}</strong></div>`;
+const badge = `<div class="lab-attribute" data-element="${key}" style="${palette}"><div class="lab-orb"><div class="lab-orb-fx-mask" aria-hidden="true"><div class="lab-orb-fx-source"><div class="codex-element-fx lab-badge-fx" data-effect="${key}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></div></div></div><span class="lab-fallback-particles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img src="/codex/profile-lab-assets/${key}.svg" alt="" width="96" height="96" /></div><strong class="lab-attribute-label">${sample.label}</strong></div>`;
 const identity = '<div class="lab-identity"><div class="lab-identity-name"><h1 class="name" id="cname"></h1><div class="kana" id="ckana"></div></div>'+badge+'</div>';
-const body = character.body.replace('<div class="wrap">','<div class="wrap lab-wrap">'+toolbar).replace(/<h1 class="name" id="cname"><\/h1>\s*<div class="kana" id="ckana"><\/div>/,identity);
+const body = character.body.replace('<div class="wrap">','<div class="wrap lab-wrap">'+toolbar).replace('<div class="portrait-wrap"', '<div class="lab-portrait-col"><div class="portrait-wrap"').replace('<div class="card">','</div><div class="card">').replace(/<h1 class="name" id="cname"><\/h1>\s*<div class="kana" id="ckana"><\/div>/,identity);
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -43,7 +43,7 @@ const body = character.body.replace('<div class="wrap">','<div class="wrap lab-w
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" />
   <style is:inline set:html={character.css} />
   <link rel="stylesheet" href="/css/tiantan.css?v=4" />
-  <link rel="stylesheet" href="/codex/profile-lab-assets/lab.css?v=2" />
+  <link rel="stylesheet" href="/codex/profile-lab-assets/lab.css?v=2.1" />
 </head>
 <body>
   <Fragment set:html={body} />
