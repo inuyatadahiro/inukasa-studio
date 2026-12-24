@@ -89,3 +89,10 @@
  :is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{animation:none;opacity:.2}
  .codex-rank-dark-source .profile-badge-fx .fx-fallback::before,.codex-rank-dark-source .profile-badge-fx .fx-fallback::after{animation:none}
 }
+
+/* Lore tooltip uses #tip .th .rk; outrank that base color without changing its layout. */
+#tip[data-rank="E-EX"] .th .rk{background:var(--rank-range-spectrum)}
+#tip[data-rank="EX—未知"] .th .rk{background:var(--rank-unknown-spectrum)}
+#tip[data-rank="EX∞超越！"] .th .rk{background:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%)}
+#tip[data-rank="EX++"] .th .rk{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
+@media(prefers-reduced-motion:reduce){#tip[data-rank="EX++"] .th .rk{animation:none}}
