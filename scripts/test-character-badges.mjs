@@ -13,7 +13,7 @@ assert(css.includes('prefers-reduced-motion:reduce') && css.includes('display:no
 const keys = ['dark','earth','fire','ice','light','lightning','minghui','none','psychic','space','water','wind'];
 assert.deepEqual(readdirSync('dist/codex/attribute-icons').filter(x=>x.endsWith('.svg')).sort(),keys.map(k=>k+'.svg'));
 
-for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',1],['s1-runa',1]]) {
+for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',2],['s1-runa',1]]) {
   const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');
   assert(html.includes('/css/codex-ranks.css'));
   assert.equal((html.match(/class="codex-element-fx profile-badge-fx"/g)||[]).length,count);
@@ -25,6 +25,12 @@ for (const [id,count] of [['s1-tadataka',2],['s1-xiaowu',1],['s1-runa',1]]) {
   assert(renderers[0].includes('float dFrame = length(rel)'));
   if (id==='s1-tadataka' || id==='s1-xiaowu') {
     assert(html.includes('["年龄","14"]'), '忠孝与小武年龄均为 14');
+  }
+  if (id==='s1-xiaowu') {
+    assert(html.includes('href="/codex/entry/s1-akasha-weapon/"'));
+    assert(/class="equipment-quality" data-rank="EX—未知"/.test(html));
+    assert(html.includes('无法判定的阶级'));
+    assert(/class="profile-attribute equipment-attribute" data-element="space"/.test(html));
   }
   if (id==='s1-tadataka') {
     assert(/class="equipment-quality" data-rank="EX\+\+"/.test(html));

@@ -8,12 +8,16 @@
 
   /* ---------- 词条 ---------- */
   LORE.registerTerms = obj => Object.assign(LORE.terms, obj);
+  const rankContent = rank => {
+    const fx = window.CODEX_LORE_CONTEXT?.rankFx?.[rank];
+    return fx ? fx + `<span class="rank-fx-text">${esc(rank)}</span>` : esc(rank);
+  };
   LORE.term = key => {
     const t = LORE.terms[key];
     if (!t) return `<button class="term" type="button" data-term="${esc(key)}" data-rank="E"><span class="rk">?</span><span class="nm">${esc(key)}</span></button>`;
-    return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${t.rank}"><span class="rk">${t.rank}</span><span class="nm">${esc(t.name)}</span></button>`;
+    return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${esc(t.rank)}"><span class="rk">${rankContent(t.rank)}</span><span class="nm">${esc(t.name)}</span></button>`;
   };
-  LORE.rank = r => `<span class="rkb" data-rank="${esc(r)}">${esc(r)}</span>`;
+  LORE.rank = r => `<span class="rkb" data-rank="${esc(r)}">${rankContent(r)}</span>`;
   LORE.gradeOf = v => v >= 98 ? 'EX' : v >= 88 ? 'A++' : v >= 75 ? 'A+' : v >= 60 ? 'A' : v >= 40 ? 'B' : v >= 20 ? 'C' : 'E';
   LORE.legend = () => {
     const col = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App' };
@@ -41,11 +45,15 @@
     tip.id = 'tip'; tip.setAttribute('role', 'tooltip');
     document.body.appendChild(tip);
     const colorVar = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App', EX: '--gold' };
+    let tipCleanup = [];
+    const cleanTip = () => { tipCleanup.forEach(f => f()); tipCleanup = []; };
     const show = el => {
+      cleanTip();
       const key = el.dataset.term, t = LORE.terms[key], rank = t ? t.rank : 'E';
-      tip.style.setProperty('--c', `var(${colorVar[rank]})`);
+      tip.dataset.rank = rank;
+      tip.style.setProperty('--c', `var(${colorVar[rank] || '--r-E'})`);
       tip.innerHTML = t ? `
-        <div class="th"><b>${esc(t.name)}</b><span class="rk" ${rank === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${esc(rank)}</span><span class="kind">${esc(t.kind || '')}</span></div>
+        <div class="th"><b>${esc(t.name)}</b><span class="rk" ${rank === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${rankContent(rank)}</span><span class="kind">${esc(t.kind || '')}</span></div>
         <p>${esc(t.desc || '')}</p>
         ${t.effects && t.effects.length ? `<ul>${t.effects.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>` : ''}`
         : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;
@@ -54,8 +62,9 @@
       let y = r.bottom + 10;
       if (y + th > window.innerHeight - 12) y = Math.max(12, r.top - th - 10);
       tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+      window.mountCodexAttributeBadges?.(tip, f=>tipCleanup.push(f));
     };
-    const hide = () => tip.classList.remove('on');
+    const hide = () => {tip.classList.remove('on'); cleanTip();};
     document.addEventListener('mouseover', e => { const t = e.target.closest('.term'); if (t) show(t); });
     document.addEventListener('mouseout', e => { if (e.target.closest('.term')) hide(); });
     document.addEventListener('focusin', e => { const t = e.target.closest('.term'); if (t) show(t); });

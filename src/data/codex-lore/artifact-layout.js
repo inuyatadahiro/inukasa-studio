@@ -1,4 +1,4 @@
-/* 神器页：伊那真炎 / 伊那正铭（去游戏化数值，保留优化排版与滚动/视差/雾气/扫光动态效果）。 */
+/* 神器共用页（去游戏化数值，保留优化排版与滚动/视差/雾气/扫光动态效果）。 */
 (function (LORE) {
   'use strict';
   const { esc } = LORE;
@@ -15,8 +15,8 @@
             ${p.origin ? `<p class="af-origin">${esc(p.origin)}</p>` : ''}
           </div>`).join('')}</div>`
       : `<div class="af-empty">
-          <b>未觉醒</b>
-          <p>原始状态「伊那正铭」尚未附着火之灾兽·祸斗的嗔火。</p>
+          <b>${esc(d.emptyPassiveTitle || (d.key === 'origin' ? '未觉醒' : '暂无资料'))}</b>
+          <p>${esc(d.emptyPassiveText || (d.key === 'origin' && d.name === '伊那正铭' ? '原始状态「伊那正铭」尚未附着火之灾兽·祸斗的嗔火。' : '附带词条尚未录入。'))}</p>
         </div>`;
 
     return `
@@ -30,7 +30,7 @@
           <div class="gleam" aria-hidden="true"></div>
           <div class="ghost" aria-hidden="true">${esc(d.ghost)}</div>
           ${d.image ? `<img class="art" src="${esc(d.image)}" alt="${esc(d.name)}">` : ''}
-          <div class="seal" aria-hidden="true">${esc(d.seal)}</div>
+          ${d.seal ? `<div class="seal" aria-hidden="true">${esc(d.seal)}</div>` : ''}
           <div class="scroll-cue" aria-hidden="true"><i></i>向下滑动</div>
         </div>
         <div class="artist-credit">画师：${esc(d.artist || '暂时没有预约画师，请等待后续更新')}</div>
@@ -43,18 +43,18 @@
               <span class="tag${activeKey === 'current' ? ' accent' : ''}">${esc(d.stateTag)}</span>
               ${d.element ? window.CODEX_LORE_CONTEXT.badges?.[d.element] || '' : ''}
             </div>
-            <div class="af-seg" role="tablist" aria-label="切换器物形态">
+            ${STATES.length > 1 ? `<div class="af-seg" role="tablist" aria-label="切换器物形态">
               ${STATES.map((s, i) => `
                 <button type="button" class="af-seg-btn${s.key === activeKey ? ' on' : ''}" role="tab" aria-selected="${s.key === activeKey}" data-state-idx="${i}">
                   <span>${esc(s.stateTag)}</span>
                   <b>${esc(s.tabLabel)}</b>
                 </button>`).join('')}
-            </div>
+            </div>` : ''}
           </div>
 
           <div class="af-title-row">
-            <h1 class="name">${esc(d.name)}</h1>
-            <div class="af-rank-pill">${LORE.rank(d.rank)}<span>品阶</span></div>
+            ${d.romanName || d.kana ? `<div class="af-title-copy"><h1 class="name">${esc(d.displayName || d.name)}</h1>${d.romanName ? `<div class="af-roman">${esc(d.romanName)}</div>` : ''}${d.kana ? `<div class="af-kana" lang="ja">${esc(d.kana)}</div>` : ''}</div>` : `<h1 class="name">${esc(d.name)}</h1>`}
+            <div class="af-rank-block"><div class="af-rank-pill">${LORE.rank(d.rank)}<span>品阶</span></div>${d.rankNote ? `<small class="af-rank-note">${esc(d.rankNote)}</small>` : ''}</div>
           </div>
 
           <p class="quote af-lead">${esc(d.epithet)}</p>
@@ -83,7 +83,7 @@
           </div>
           <div class="panel af-trait-panel">
             <h3>附带词条</h3>
-            <p class="sub">${d.passives && d.passives.length ? '鼠标移至词条上可查看完整说明' : '原始形态'}</p>
+            <p class="sub">${d.passives && d.passives.length ? '点击或悬停词条查看完整说明' : '原始形态'}</p>
             ${passiveHTML}
           </div>
         </div>`)}
@@ -91,11 +91,11 @@
       ${LORE.sec('forge', '铸造与传说', '', `
         <div class="af-forge">
           <div class="bq af-story">
-            ${d.legend.map(p => `<p>${esc(p)}</p>`).join('')}
+            ${d.legend?.length ? d.legend.map(p => `<p>${esc(p)}</p>`).join('') : '<p class="af-empty-lore">铸造与传说暂无资料，敬请期待后续更新。</p>'}
           </div>
           <div class="panel">
             <h3>所用素材</h3>
-            <p class="sub">构成刀身与觉醒形态的材料</p>
+            <p class="sub">${esc(d.materialsSubtitle || '构成刀身与觉醒形态的材料')}</p>
             <div class="af-mats">
               ${d.materials.map(([n, c, r]) => `
                 <div class="af-mat-row">
@@ -109,7 +109,7 @@
           </div>
         </div>`)}
 
-      ${LORE.sec('rel', '持有者', '传承与觉醒', `
+      ${LORE.sec('rel', '持有者', d.timelineSubtitle || '传承与觉醒', `
         <ol class="af-timeline" aria-label="器物传承时间线">
           ${(d.timeline || []).map((r, i) => `
             <li class="af-timeline-step ${esc(r.cls || '')}">
@@ -171,6 +171,13 @@
 
       .af-title-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
       .af-title-row .name{margin:0}
+      .af-title-copy{min-width:0}
+      .af-title-copy .name{font-size:clamp(32px,5.5vw,60px);letter-spacing:.025em}
+      .af-roman{font-family:var(--font-display);font-size:clamp(16px,2.4vw,23px);color:var(--muted);margin-top:4px}
+      .af-kana{font-size:13px;color:var(--muted);letter-spacing:.06em;margin-top:3px}
+      .af-rank-block{display:grid;justify-items:start;gap:5px;max-width:100%}
+      .af-rank-note{color:var(--muted);font-size:12px}
+      .af-empty-lore{color:var(--muted);font-style:italic}
       .af-rank-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--muted)}
       .af-lead{margin-top:16px;font-size:16px;line-height:1.75}
       .af-alias{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -198,7 +205,7 @@
       .af-story p{font-size:15.5px;line-height:1.95}
       .af-mats{display:grid;gap:12px}
       .af-mat-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--surface-2);border-left:3px solid var(--gold)}
-      .af-mat-main{display:grid;gap:2px}
+      .af-mat-main{display:grid;gap:2px;min-width:0}.af-mat-row .rkb{flex:none;max-width:100%}
       .af-mat-main b{font-family:var(--font-display);font-size:15.5px;color:var(--ink)}
       .af-mat-main span{font-size:12.5px;color:var(--muted)}
 
@@ -223,6 +230,7 @@
       }
       @media (max-width:560px){
         .af-spec-row{grid-template-columns:minmax(0,1fr);gap:2px}
+        .af-mat-row{flex-wrap:wrap;gap:8px}.af-title-row{gap:10px}
         .af-timeline-content{gap:4px 10px}.af-timeline-role{font-size:13px}
       }
     `

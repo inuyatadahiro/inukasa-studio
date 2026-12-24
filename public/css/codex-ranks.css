@@ -46,3 +46,46 @@
 .rkb[data-rank="EX"],.rkb[data-rank="EX++"]{color:#fff;display:inline-block;padding:3px 9px;font-weight:900;line-height:1.35}
 .rkb[data-rank="EX++"]{box-shadow:0 0 0 1px rgba(171,118,228,.12),0 0 9px rgba(142,100,232,.22)}
 @media(prefers-reduced-motion:reduce){.rkb[data-rank="EX"],.rkb[data-rank="EX++"]{animation:none!important}.rkb[data-rank="EX++"]::after{display:none}}
+
+/* Special grades: keep rank semantics separate from the element assigned to an artifact. */
+:root{
+ --rank-range-spectrum:linear-gradient(108deg,#676d79 0%,#7c818d 26%,#a09aa9 38%,#a44d86 48%,#a57526 61%,#2b9292 74%,#6761cb 87%,#ad537e 100%);
+ --rank-unknown-spectrum:linear-gradient(105deg,#a3467f 0%,#b87c32 13%,#3e91a1 24%,#7461bf 34%,#555468 49%,#353744 66%,#272932 100%);
+}
+.term[data-rank="E-EX"],.equipment-quality[data-rank="E-EX"]{--c:#818594;border-color:#85818f;box-shadow:0 0 7px #7779ad35}
+.term[data-rank="EX—未知"],.equipment-quality[data-rank="EX—未知"]{--c:#626471;border-color:#6a6e7c}
+:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"]){
+ position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#fff;background:var(--rank-range-spectrum);text-shadow:0 1px 3px #252239b0
+}
+:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after{
+ content:"";position:absolute;inset:0 0 0 43%;pointer-events:none;background:linear-gradient(115deg,transparent 10%,#ffffff8c 48%,transparent 88%);mix-blend-mode:screen;animation:rank-range-prism 2.9s ease-in-out infinite
+}
+@keyframes rank-range-prism{0%,15%,100%{opacity:.08;translate:-12% 0}48%{opacity:.82;translate:7% 0}76%{opacity:.18;translate:12% 0}}
+:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"]){
+ position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#fff;background:var(--rank-unknown-spectrum);text-shadow:0 1px 3px #151524;
+}
+:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{
+ content:"";position:absolute;inset:0 60% 0 0;pointer-events:none;background:linear-gradient(112deg,transparent,#e9edff91,transparent);mix-blend-mode:screen;animation:rank-range-prism 3.4s ease-in-out infinite
+}
+#tip[data-rank="E-EX"]::before{background:var(--rank-range-spectrum)}
+#tip[data-rank="EX—未知"]::before{background:var(--rank-unknown-spectrum)}
+.equipment-rank-note{font-size:12px;color:var(--muted);line-height:1.4}
+.term[data-rank="EX∞超越！"],.equipment-quality[data-rank="EX∞超越！"]{--c:#533463;border:1px solid #76518e;box-shadow:0 0 7px #4d25694d}
+:is(.term[data-rank="EX∞超越！"] .rk,#tip[data-rank="EX∞超越！"] .rk,.equipment-quality[data-rank="EX∞超越！"] b,.rkb[data-rank="EX∞超越！"]){
+ position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#f7ebff;background:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);border:1px solid #8258a4;text-shadow:0 1px 3px #090510,0 0 6px #180720;box-shadow:0 0 12px #4f2b6d50;min-height:24px
+}
+.rkb[data-rank="EX∞超越！"]{padding:4px 10px}
+.codex-rank-dark-source{position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%) scale(.77);z-index:0;pointer-events:none}
+.codex-rank-dark-source .profile-badge-fx canvas{clip-path:none!important}
+.codex-rank-dark-source .profile-badge-fx .fx-fallback{inset:0}
+.codex-rank-dark-source .profile-badge-fx[data-renderer="webgl2"] .fx-fallback{opacity:0}
+.codex-rank-dark-source .profile-badge-fx .fx-fallback::before{inset:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at center,#090412 0 20%,transparent 27% 40%,#9b5fb8a6 46%,#581f7270 53%,transparent 68%),conic-gradient(from 55deg,transparent,#48215a80,transparent,#a448727d,transparent);filter:blur(2px);animation:rank-dark-vortex 4s linear infinite}
+.codex-rank-dark-source .profile-badge-fx .fx-fallback::after{inset:15px;width:auto;height:auto;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,transparent 28%,#c4536d6b 47%,transparent 62%);animation:rank-dark-vortex 5s linear infinite reverse}
+.rank-fx-text{position:relative;z-index:2}
+#tip[data-rank="EX∞超越！"]::before{background:linear-gradient(#1d0e2e,#78428e,#190c23)}
+@keyframes rank-dark-vortex{from{transform:rotate(0deg) scale(.95)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(.95)}}
+@media(prefers-reduced-motion:reduce){
+ :is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after,
+ :is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{animation:none;opacity:.2}
+ .codex-rank-dark-source .profile-badge-fx .fx-fallback::before,.codex-rank-dark-source .profile-badge-fx .fx-fallback::after{animation:none}
+}

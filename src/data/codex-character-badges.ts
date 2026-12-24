@@ -11,6 +11,13 @@ export function getCharacterBadgeMarkup(key: CharacterElement, variant: 'charact
   return `<div class="profile-attribute${variantClass}" data-element="${key}" style="${palette}"><div class="profile-orb"><div class="profile-orb-fx-mask" aria-hidden="true"><div class="profile-orb-fx-source"><div class="codex-element-fx profile-badge-fx" data-effect="${key}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></div></div></div><span class="profile-fallback-particles" aria-hidden="true"><i></i><i></i><i></i><i></i>${key === 'none' ? '<i></i><i></i><i></i><i></i>' : ''}</span><img src="/codex/attribute-icons/${key}.svg" alt="" width="96" height="96" /></div><strong class="profile-attribute-label">${label}</strong></div>`;
 }
 
+/** Special ranks may reuse a genuine attribute renderer, without an attribute icon. */
+export function getRankFxMarkup(rank: string) {
+  if (rank !== 'EX∞超越！') return '';
+  const palette = elementPresets.dark.palette.map((color,i)=>'--fx-'+(i+1)+':'+color).join(';');
+  return `<span class="codex-rank-dark-source" aria-hidden="true"><span class="codex-element-fx profile-badge-fx" data-effect="dark" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></span></span>`;
+}
+
 export function getCharacterBadge(key: CharacterElement, autoMount = true) {
   // One shared renderer program for every small orb; each layer gets its own
   // uniforms and visibility/reduced-motion lifecycle. The portrait stays independent.
