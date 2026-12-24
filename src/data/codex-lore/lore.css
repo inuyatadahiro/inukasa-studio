@@ -220,9 +220,12 @@ body{overflow-x:clip}
 .aprog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 
 /* 章节标题横扫显现 */
-.sec-h.wipe{clip-path:inset(0 0 0 0)}
-.rv.wipe:not(.in){opacity:1;transform:none;clip-path:inset(0 100% 0 0)}
-.rv.wipe{transition:clip-path .95s cubic-bezier(.6,0,.2,1)}
+/* Keep the observed section heading un-clipped until it enters the viewport.
+   A fully clipped target cannot intersect, so the original wipe never started. */
+.sec-h.wipe{clip-path:none}
+.rv.wipe:not(.in){opacity:0;transform:none;clip-path:none}
+.rv.wipe.in{opacity:1;transform:none;animation:lore-heading-wipe .95s cubic-bezier(.6,0,.2,1) both}
+@keyframes lore-heading-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
 /* 文本由虚入实 */
 .rv.blur:not(.in){opacity:0;transform:translateY(14px);filter:blur(7px)}
@@ -255,7 +258,7 @@ body{overflow-x:clip}
 
 @media (prefers-reduced-motion:reduce){
   .amist i,.gleam,.af-enter-h,.af-enter-c,.scroll-cue i{animation:none!important}
-  .rv.wipe,.rv.blur,.rv.slide-r{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important}
+  .rv.wipe,.rv.blur,.rv.slide-r{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important;animation:none!important}
 }
 
 /* Production routing: the author’s original layout, with unavailable related entries deliberately not clickable. */
