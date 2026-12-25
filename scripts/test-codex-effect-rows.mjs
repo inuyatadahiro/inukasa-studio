@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {elementTextScript} from '../src/data/codex-element-text.mjs';
+
+const profileSource=readFileSync('src/data/codex-character-profiles.ts','utf8');
+const profiles=JSON.parse(profileSource.slice(profileSource.indexOf(' = {')+3,profileSource.lastIndexOf('}')+1));
+const readLegacy=id=>runInNewContext(profiles[id].source+';({CHARACTER,TERMS})');
+const readJson=id=>{
+  const rec=JSON.parse(readFileSync('src/data/codex-character/'+id+'.json','utf8'));
+  return {CHARACTER:rec.character,TERMS:rec.terms};
+};
+const plain=x=>JSON.parse(JSON.stringify(x));
+const m=readLegacy('s1-madagou'),t=readLegacy('s1-tadataka'),x=readLegacy('s1-xiaowu'),r=readLegacy('s1-runa'),p=readJson('s1-palu'),w=readJson('s1-wuqing');
+assert.deepEqual(plain(m.TERMS.reckless.effects),[['幸运','+10'],['闪避率','-2%']]);
+assert.deepEqual(plain(m.TERMS.scarf.effects),[['移动速度','+5%（低生命时翻倍）'],['暴击率','+5%（低生命时翻倍）']]);
+assert.equal(m.TERMS.shinobi.effects.length,5);
+assert.match(m.TERMS.shinobi.effects[2][1],/1\.5 点毒属性元素精通/);
+assert.match(m.TERMS.shinobi.effects[3][0],/≤100/);
+assert.deepEqual(plain(m.TERMS.elephant.effects.slice(0,2)),[['初始雷属性元素精通','+20 点'],['额外生命值','+53 点']]);
+assert.match(m.TERMS.elephant.effects[2][1],/1 点 \/ 3 秒/);
+assert.match(m.TERMS.elephant.effects[4][1],/团本不可触发/);
+assert.deepEqual(plain(m.TERMS.sankai.effects),[]);
+assert.deepEqual(plain(m.TERMS.mixed.effects),[]);
+assert.deepEqual(plain(m.CHARACTER.skills.find(s=>s.ico==='印').effects),[['投掷范围','600 码'],['苦无数量','5 枚'],['麻痹（目标已减速时）','0.5 秒'],['物理伤害（按天赋转换）','250%']]);
+assert.deepEqual(plain(m.CHARACTER.skills.find(s=>s.ico==='隼').effects),[['第二段释放窗口（首段命中后）','10 秒']]);
+assert.equal(m.CHARACTER.skills.find(s=>s.ico==='玉').effects,undefined);
+assert.deepEqual(plain(t.TERMS.chinhi.effects.at(-1)),['每点暴击率追加火焰元素精通','3 点']);
+assert.deepEqual(plain(t.TERMS.kagu.effects),[['每 500 点生命值','攻击力 +10']]);
+assert.deepEqual(plain(x.TERMS.unlucky.effects.at(-1)),['负面效果持续时间','+2%（负面效果）']);
+assert.deepEqual(plain(r.TERMS.strategist.effects),[['移动速度','+10%'],['攻击速度','+10%']]);
+assert.deepEqual(plain(r.TERMS.contractq.effects),[]);
+assert.deepEqual(plain(p.TERMS['luck-child'].effects),[['幸运','+15'],['闪避率','+5%']]);
+assert.deepEqual(plain(p.TERMS.gil.effects),[]);
+assert.deepEqual(w.TERMS.kiai.effects,[['架势冷却时间','0 秒'],['架势分支','4 种']]);
+assert.equal(w.CHARACTER.skills[0].effects,undefined);
+const template=readFileSync('src/data/codex-character-template.ts','utf8');
+const runtime=JSON.parse(template.match(/const runtime = ("(?:\\.|[^"\\])*");/)[1]);
+const renderer=runtime.slice(runtime.indexOf('function renderEffectRows('),runtime.indexOf('function renderSkills('));
+const render=runInNewContext(elementTextScript+renderer+';renderEffectRows');
+const markup=render(plain(m.TERMS.reckless.effects));
+assert.equal((markup.match(/<li>/g)||[]).length,2);
+assert.match(markup,/data-skill-icon="luck"/);
+assert.match(markup,/data-skill-icon="dodge"/);
+assert.match(markup,/\+10/);
+assert.match(markup,/-2%/);
+assert.equal(render([]),'');
+assert.equal(render(undefined),'');
+assert.match(render([['<script>','&']]),/&lt;script&gt;/);
+assert.equal((runtime.match(/renderEffectRows\(t.effects\)/g)||[]).length,2,'both tooltip variants use same renderer');
+assert.match(runtime,/renderEffectRows\(s.effects\)/);
+for(const id of [...Object.keys(profiles),'s1-palu','s1-wuqing']){
+ const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');
+ assert.match(html,/codex-effect-rows/);
+ assert.match(html,/renderEffectRows/);
+}
+console.log('PASS: six character records, authored numeric rows, no unknown-field invention, consistent tooltip and skill rendering');
