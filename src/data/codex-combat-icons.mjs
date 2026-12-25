@@ -1,4 +1,4 @@
-// V2 SVG registry: 36 author-supplied assets plus 3 studio supplements. ID is the filename stem.
+// V2 SVG registry: 36 author-supplied assets plus 4 studio supplements. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -11,7 +11,8 @@ export const combatIconRegistry = {
   crit: {label:'暴击率',aliases:['暴击伤害','暴击','暴伤']},
   status_resist: {label:'异常抗性',aliases:['异常状态抗性','状态异常抗性']},
   poise: {label:'抗打断',aliases:['抗打断能力','抗打断值']},
-  mastery: {label:'元素精通',aliases:['元素自适应力','元素自适应']},
+  mastery: {label:'元素精通',aliases:[]},
+  adaptability: {label:'元素自适应力',aliases:['元素自适应']},
   luck: {label:'幸运',aliases:['幸运值']},
   dodge: {label:'闪避',aliases:['闪避率','闪避值']},
   true_damage: {label:'真实伤害',aliases:['真伤']},
