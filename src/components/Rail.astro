@@ -2,6 +2,7 @@
 import Book3D from './Book3D.astro';
 import VinylDrawer from './VinylDrawer.astro';
 import { shelfBooks } from '../data/books.ts';
+import { worldMapNav } from '../data/world-map-nav.ts';
 
 /* 开书动画活数据（封面/书脊/季章文案），桥接时注入 */
 const bookData = Object.fromEntries(
@@ -50,6 +51,13 @@ const bookData = Object.fromEntries(
       </svg>
       <span class="rail__label">设定集</span>
     </a>
+
+    {worldMapNav.published && (
+      <a class:list={['rail__item', Astro.url.pathname.startsWith(worldMapNav.href) && 'is-active']} href={worldMapNav.href} aria-label={worldMapNav.title}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={worldMapNav.icon} />
+        <span class="rail__label">{worldMapNav.title}</span>
+      </a>
+    )}
 
     <a class="rail__item" href="#about" data-spy="about">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
