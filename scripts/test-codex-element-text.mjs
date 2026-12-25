@@ -18,7 +18,7 @@ assert.equal(markup('元素攻击力，物理攻击力，火属性，火抗性')
 assert.equal(markup('元素伤害、物理伤害'),damage('元素伤害','elemental')+'、'+span(damage('物理伤害','physical'),'physical'));
 assert.equal(markup('元素攻击'),damage('元素攻击','elemental'));
 assert.match(elementTextCss,/width:min\(1em,16px\)/);
-for(const type of ['passive','active','ultimate','special','physical','elemental']){
+for(const type of ['passive','active','ultimate','special','physical','elemental','hidden-passive']){
  const svg=readFileSync('public/codex/skill-icons/'+type+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
@@ -29,6 +29,14 @@ const pure=[...elementTextCss.matchAll(/data-element-text="pure"\]\{--element-te
 assert.equal(pure[0],'185bbf');assert.equal(pure[1],'85d9ff');assert.ok(contrast(pure[0],'f3f5fa')>=4.5);assert.ok(contrast(pure[1],'161a34')>=4.5);
 const physical=[...elementTextCss.matchAll(/data-element-text="physical"\]\{--element-text-color:#([0-9a-f]{6})\}/g)].map(x=>x[1]);
 assert.equal(physical[0],'59646e');assert.equal(physical[1],'e0e7ef');assert.ok(contrast(physical[0],'f3f5fa')>=4.5);assert.ok(contrast(physical[1],'161a34')>=4.5);
+// Exercise the actual shared template's classification and button builder without a browser.
+const profileTemplate=readFileSync('src/data/codex-character-template.ts','utf8');
+const runtimeSource=JSON.parse(profileTemplate.match(/const runtime = ("(?:\\.|[^"\\\\])*");/)[1]);
+const hiddenRuntime=runtimeSource.slice(runtimeSource.indexOf('function hiddenPassive('),runtimeSource.indexOf('function renderPassives('));
+const hiddenTest=runInNewContext('const CHARACTER={passives:[{term:"hotei"},{term:"normal"},{term:"override"},{term:"optout"}]}; const TERMS={hotei:{name:"布袋尊的恩宠",kind:"特殊能力",rank:"EX"},normal:{name:"EX++恩宠",kind:"天赋",rank:"EX++"},override:{name:"额外",kind:"天赋",rank:"A",hiddenPassive:true},optout:{name:"特殊",kind:"特殊能力",rank:"A",hiddenPassive:false},notPassive:{name:"非被动",kind:"特殊能力",rank:"EX"}}; const PROFILE={compactTerms:false};const rankFor=t=>({attrs:"",content:t.rank}); const elementTextMarkup=s=>s;const esc=s=>s;'+hiddenRuntime+';({hotei:termBtn("hotei"),normal:termBtn("normal"),override:termBtn("override"),optout:termBtn("optout"),notPassive:termBtn("notPassive")})');
+assert.match(hiddenTest.hotei,/data-skill-icon="hidden-passive"/);
+assert.match(hiddenTest.override,/data-skill-icon="hidden-passive"/);
+for(const key of ['normal','optout','notPassive'])assert.doesNotMatch(hiddenTest[key],/data-skill-icon="hidden-passive"/);
 for(const id of ['s1-tadataka','s1-madagou','s1-shizhu-weapon','s1-palu']){
  const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');assert.match(html,/const elementTextMarkup/);assert.match(html,/data-element-text="pure"/);
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Script(m[1]);

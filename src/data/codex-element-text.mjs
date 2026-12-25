@@ -56,7 +56,7 @@ const palette = {
 const rules = i=>Object.entries(palette).map(([key,colors])=>'.codex-element-text[data-element-text="'+key+'"]{--element-text-color:'+colors[i]+'}').join('\n');
 const skillIconCss = `
 .codex-skill-icon{display:inline-block;flex:none;width:1em;height:1em;background-color:currentColor;-webkit-mask:var(--skill-icon) center/contain no-repeat;mask:var(--skill-icon) center/contain no-repeat}
-`+['passive','active','ultimate','special','physical','elemental'].map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/skill-icons/'+key+'.svg")}').join('\n')+`
+`+['passive','active','ultimate','special','physical','elemental','hidden-passive'].map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/skill-icons/'+key+'.svg")}').join('\n')+`
 .codex-inline-damage{white-space:nowrap}
 .codex-inline-damage .codex-skill-icon{width:min(1em,16px);height:min(1em,16px);vertical-align:-.12em;margin-inline-end:.22em}
 @media(forced-colors:active){.codex-skill-icon{forced-color-adjust:none;background-color:CanvasText}}
