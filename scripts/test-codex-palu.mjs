@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { glitchMarkup } from '../src/data/codex-character-glitch.mjs';
+const d=JSON.parse(fs.readFileSync('src/data/codex-character/s1-palu.json','utf8'));
+assert.equal(d.entry.id,'s1-palu');
+assert.equal(d.effect,'none');
+assert.deepEqual(d.character.stats.map(x=>x.v),[8,12,67,18,72,66]);
+assert.deepEqual(Object.values(d.terms).map(x=>x.rank),['EX','EX—未知','A++','E-','EX—未知']);
+assert.equal(d.character.skills[0].name,'说话');
+assert.equal(d.weapon,null);
+for (const text of [d.character.alternateName,d.character.facts[1][1],d.character.bio[0]]) {
+ const html=glitchMarkup(text);
+ assert.match(html,/codex-glitch-glyph/);
+ assert.doesNotMatch(html,/[\u0300-\u036f\u0483-\u0489]/u);
+ assert.ok(html.length<6000, 'decorations remain bounded regardless of mark count');
+}
+assert.equal(glitchMarkup('Āka\u0301śagarbha'),'Āka\u0301śagarbha');
+assert.equal(glitchMarkup('<img>'),'&lt;img&gt;');
+assert.equal(glitchMarkup('████'),'████');
+assert.equal(glitchMarkup('A'+'\u0301'.repeat(200)),glitchMarkup('A'+'\u0301'.repeat(20)));
+const html=fs.readFileSync('dist/codex/entry/s1-palu/index.html','utf8');
+assert.match(html,/data-effect="none"/);
+assert.match(html,/--character-accent:#6096AA/);
+assert.match(html,/const glitchMarkup/);
+assert.match(html,/codex-alternate-name/);
+assert.match(html,/葡萄藤的垂枝/);
+assert.match(html,/EX—未知/);
+assert.match(html,/效果待补充/);
+assert.match(html,/说话/);
+console.log('Palu data, safe glitch renderer and generated route pass');
