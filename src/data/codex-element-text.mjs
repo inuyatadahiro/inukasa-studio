@@ -17,7 +17,9 @@ export function elementTextMarkup(value) {
   const list='(?:'+names+')(?:[ \\t]*(?:与|和|、|＋|\\+|/)[ \\t]*(?:'+names+'))+';
   const masteryList='元素精通[ \\t]*[（(]'+list+'[）)]';
   const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short,'gu');
+  // Physical damage is a damage class, not the none element; only explicit mechanical uses are colored.
+  const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical,'gu');
   const mark=(word,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+esc(word)+'</span>';
   const nameRe=new RegExp('^(?:'+names+')','u'), listRe=new RegExp(names,'gu');
   const markList=(part)=>{
@@ -34,6 +36,8 @@ export function elementTextMarkup(value) {
     result+=esc(text.slice(start,m.index));
     const term=m[0];
     if(term.startsWith('元素精通')||term.startsWith('取'))result+=markList(term);
+    else if(term==='视为物理')result+='视为'+mark('物理','physical');
+    else if(term.startsWith('物理'))result+=mark(term,'physical');
     else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
     start=m.index+term.length;
   }
@@ -44,7 +48,7 @@ const palette = {
   water:['#1266a2','#80c8ff'],ice:['#116b83','#9de9ff'],light:['#8d6206','#ffe08b'],
   dark:['#59338e','#d4a7ff'],space:['#5146a5','#aebdff'],earth:['#835327','#e9bc84'],
   psychic:['#8f3975','#f0a9db'],none:['#5f687b','#c4c9dd'],minghui:['#4d536e','#d3d6ef'],
-  ming:['#735d31','#fff1c3'],hui:['#57436c','#c6b3e8'],pure:['#185bbf','#85d9ff'],poison:['#49721d','#b8e888']
+  ming:['#735d31','#fff1c3'],hui:['#57436c','#c6b3e8'],pure:['#185bbf','#85d9ff'],poison:['#49721d','#b8e888'],physical:['#59646e','#e0e7ef']
 };
 const rules = i=>Object.entries(palette).map(([key,colors])=>'.codex-element-text[data-element-text="'+key+'"]{--element-text-color:'+colors[i]+'}').join('\n');
 export const elementTextCss = '.codex-element-text{color:var(--element-text-color,currentColor);font-weight:600}\n'+rules(0)
