@@ -1,4 +1,4 @@
-// V2 SVG registry: 36 author-supplied assets plus 4 studio supplements. ID is the filename stem.
+// V3 SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -6,7 +6,7 @@ export const combatIconRegistry = {
   def: {label:'防御力',aliases:[]},
   resistance: {label:'物理／魔法抗性',aliases:['物理/魔法抗性','物理与魔法抗性','物理抗性','魔法抗性','元素抗性']},
   attack_speed: {label:'攻击速度',aliases:['攻速']},
-  cast_speed: {label:'释放速度',aliases:['施法速度','技能释放速度']},
+  cast_speed: {label:'释放速度',aliases:['施法速度','施放速度','技能释放速度','技能施放速度']},
   move_speed: {label:'移动速度',aliases:['移速']},
   crit: {label:'暴击率',aliases:['暴击伤害','暴击','暴伤']},
   status_resist: {label:'异常抗性',aliases:['异常状态抗性','状态异常抗性']},
@@ -41,6 +41,18 @@ export const combatIconRegistry = {
   super_armor: {label:'霸体',aliases:['霸体状态']},
   rend: {label:'撕裂',aliases:['撕裂状态']},
   brutal_kill: {label:'残忍击杀',aliases:[]},
+  triple_speed: {label:'三速',aliases:[]},
+  accuracy: {label:'命中率',aliases:['命中值']},
+  spirit: {label:'精神力',aliases:[]},
+  cooldown: {label:'冷却时间',aliases:['技能冷却时间','CD']},
+  healing: {label:'生命值回复',aliases:['生命值恢复','生命回复','生命恢复','回复生命值','恢复生命值']},
+  armor_break: {label:'护甲削弱',aliases:['削弱护甲','护甲降低','降低护甲']},
+  knockup: {label:'击飞',aliases:['击飞状态']},
+  special_attack: {label:'特攻',aliases:[]},
+  load: {label:'负重上限',aliases:[]},
+  debuff_duration: {label:'负面效果持续时间',aliases:['负面效果的持续时间']},
+  attack_range: {label:'攻击范围',aliases:['投掷范围']},
+  reflect: {label:'伤害反弹',aliases:['反弹伤害']},
 };
 export const combatIconLookup = Object.fromEntries(Object.entries(combatIconRegistry).flatMap(([id, {label, aliases}])=>[label,...aliases].map(term=>[term,id])));
-export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
