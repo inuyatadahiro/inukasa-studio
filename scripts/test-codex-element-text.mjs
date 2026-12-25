@@ -25,7 +25,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,54);
+assert.equal(Object.keys(combatIconRegistry).length,59);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
@@ -48,7 +48,7 @@ assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','cri
 assert.equal(markup('无敌、豁免、传导伤害、恐惧、畏惧'),combat('无敌','invincible')+'、'+combat('豁免','immunity')+'、'+combat('传导伤害','conducted')+'、'+combat('恐惧','fear')+'、'+combat('畏惧','dread'));
 // V3: common aliases, semantic boundaries and original terminology.
 assert.equal(markup('三速 +5%，移动速度 +10%，攻击速度 +10%，施放速度 +4%'),combat('三速','triple_speed')+' +5%，'+combat('移动速度','move_speed')+' +10%，'+combat('攻击速度','attack_speed')+' +10%，'+combat('施放速度','cast_speed')+' +4%');
-assert.equal(markup('CD0 秒，架势冷却时间 0 秒，ABCD），精神属性与精神力'),combat('CD','cooldown')+'0 秒，架势'+combat('冷却时间','cooldown')+' 0 秒，ABCD），'+span('精神属性','psychic')+'与'+combat('精神力','spirit'));
+assert.equal(markup('CD0 秒，架势冷却时间 0 秒，ABCD），精神属性与精神力'),combat('CD','cooldown')+'0 秒，'+combat('架势','multi_skill')+combat('冷却时间','cooldown')+' 0 秒，ABCD），'+span('精神属性','psychic')+'与'+combat('精神力','spirit'));
 assert.equal(markup('生命值回复、生命值、护甲削弱、负面效果的持续时间、投掷范围'),combat('生命值回复','healing')+'、'+combat('生命值','hp')+'、'+combat('护甲削弱','armor_weaken')+'、'+combat('负面效果的持续时间','debuff_duration')+'、'+combat('投掷范围','attack_range'));
 assert.equal(markup('雷电反弹、伤害反弹、反弹雷电'), '雷电反弹、'+combat('伤害反弹','reflect')+'、反弹雷电');
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("命中率、精神力、三速")'),combat('命中率','accuracy')+'、'+combat('精神力','spirit')+'、'+combat('三速','triple_speed'));
@@ -57,6 +57,10 @@ assert.equal(markup('所有物理伤害永久削弱敌人 2% 护甲（最多叠�
 assert.equal(markup('降低目标的 10% 护甲；削弱敌人攻击力，降低速度'),combat('降低','armor_weaken')+'目标的 10% 护甲；削弱敌人'+combat('攻击力','atk')+'，降低速度');
 assert.equal(markup('削弱敌人 2% 护甲',false),'削弱敌人 2% 护甲');
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("削弱敌人 2% 护甲、暴击伤害")'),combat('削弱','armor_weaken')+'敌人 2% 护甲、'+combat('暴击伤害','crit_damage'));
+assert.equal(markup('伤害减免、护盾、格挡、招架、架势、特殊技能、多子技能'),combat('伤害减免','damage_reduction')+'、'+combat('护盾','shield')+'、'+combat('格挡','block')+'、'+combat('招架','parry')+'、'+combat('架势','multi_skill')+'、特殊技能、'+combat('多子技能','multi_skill'));
+assert.equal(markup('架势（特殊类，CD0 秒）：长摁触发四大分支'),combat('架势','multi_skill')+'（特殊类，'+combat('CD','cooldown')+'0 秒）：长摁触发四大分支');
+assert.equal(markup('特殊技能、护甲削弱、架势',false),'特殊技能、护甲削弱、架势');
+assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("护盾、格挡、招架、架势")'),combat('护盾','shield')+'、'+combat('格挡','block')+'、'+combat('招架','parry')+'、'+combat('架势','multi_skill'));
 assert.equal(markup('暴击之章',false),'暴击之章');
 assert.equal(markup('雷属性元素精通',false),span('雷属性元素精通','lightning'));
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("暴击率")'),combat('暴击率','crit'));
@@ -69,6 +73,15 @@ assert.equal(physical[0],'59646e');assert.equal(physical[1],'e0e7ef');assert.ok(
 // Exercise the actual shared template's classification and button builder without a browser.
 const profileTemplate=readFileSync('src/data/codex-character-template.ts','utf8');
 const runtimeSource=JSON.parse(profileTemplate.match(/const runtime = ("(?:\\.|[^"\\\\])*");/)[1]);
+// Explicit multi_skill subtype uses the selected B glyph, distinct from regular special skills.
+assert.match(runtimeSource,/special:"特殊技能",multi_skill:"特殊技能 · 多子技能"/);
+assert.match(elementTextCss,/data-skill-icon="multi_skill"/);
+const renderSkillSection=runtimeSource.slice(runtimeSource.indexOf('function renderSkills(){'),runtimeSource.indexOf('function renderLikes(){'));
+const subtypeCards=runInNewContext('const box={};const $=()=>box;const CHARACTER={skills:[{name:"架势",kind:"例",skillType:"multi_skill",desc:"例"},{name:"普通特殊",kind:"例",skillType:"special",desc:"例"},{name:"主动",kind:"例",desc:"例"}]};const esc=s=>s;const elementTextMarkup=s=>s;const termBtn=()=>"";const renderEffectRows=()=>"";'+renderSkillSection+';renderSkills();box.innerHTML');
+assert.match(subtypeCards,/data-skill-type="multi_skill"[\s\S]*?aria-label="特殊技能 · 多子技能"[\s\S]*?data-skill-icon="multi_skill"/);
+assert.match(subtypeCards,/data-skill-type="special"[\s\S]*?aria-label="特殊技能"[\s\S]*?data-skill-icon="special"/);
+assert.match(subtypeCards,/data-skill-type="active"[\s\S]*?aria-label="主动技能"/);
+
 const hiddenRuntime=runtimeSource.slice(runtimeSource.indexOf('function hiddenPassive('),runtimeSource.indexOf('function renderPassives('));
 const hiddenTest=runInNewContext('const CHARACTER={passives:[{term:"hotei"},{term:"normal"},{term:"override"},{term:"optout"}]}; const TERMS={hotei:{name:"布袋尊的恩宠",kind:"特殊能力",rank:"EX"},normal:{name:"EX++恩宠",kind:"天赋",rank:"EX++"},override:{name:"额外",kind:"天赋",rank:"A",hiddenPassive:true},optout:{name:"特殊",kind:"特殊能力",rank:"A",hiddenPassive:false},notPassive:{name:"非被动",kind:"特殊能力",rank:"EX"}}; const PROFILE={compactTerms:false};const rankFor=t=>({attrs:"",content:t.rank}); const elementTextMarkup=s=>s;const esc=s=>s;'+hiddenRuntime+';({hotei:termBtn("hotei"),normal:termBtn("normal"),override:termBtn("override"),optout:termBtn("optout"),notPassive:termBtn("notPassive")})');
 assert.match(hiddenTest.hotei,/data-skill-icon="hidden-passive"/);

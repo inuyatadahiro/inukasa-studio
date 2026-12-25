@@ -1,4 +1,4 @@
-// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements. ID is the filename stem.
+// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements, 5 approved V4 assets. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -55,6 +55,11 @@ export const combatIconRegistry = {
   debuff_duration: {label:'负面效果持续时间',aliases:['负面效果的持续时间']},
   attack_range: {label:'攻击范围',aliases:['投掷范围']},
   reflect: {label:'伤害反弹',aliases:['反弹伤害']},
+  damage_reduction: {label:'伤害减免',aliases:['伤害减免率','减伤率','减伤']},
+  shield: {label:'护盾',aliases:['护盾值','护盾上限']},
+  block: {label:'格挡',aliases:['格挡率','格挡成功']},
+  parry: {label:'招架',aliases:['招架率','招架成功']},
+  multi_skill: {label:'多子技能',aliases:['多分支技能','多效果技能','架势']},
 };
 export const combatIconLookup = Object.fromEntries(Object.entries(combatIconRegistry).flatMap(([id, {label, aliases}])=>[label,...aliases].map(term=>[term,id])));
 export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
