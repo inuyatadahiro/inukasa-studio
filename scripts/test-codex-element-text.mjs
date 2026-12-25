@@ -3,15 +3,26 @@ import {readFileSync} from 'node:fs';
 import {Script,runInNewContext} from 'node:vm';
 import {elementTextMarkup as markup,elementTextScript,elementTextCss} from '../src/data/codex-element-text.mjs';
 const span=(label,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+label+'</span>';
-for(const [label,key] of [['火属性','fire'],['火焰元素精通','fire'],['雷属性元素精通','lightning'],['毒属性伤害','poison'],['净属性','pure'],['明·晦属性','minghui'],['无属性','none'],['风元素精通','wind'],['冰伤承受','ice'],['火攻击力','fire']])assert.equal(markup(label),span(label,key));
-assert.equal(markup('火焰照亮空间，雷电划过天空；元素精通、元素伤害。'),'火焰照亮空间，雷电划过天空；元素精通、元素伤害。');
+const damage=(label,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+label+'</span>';
+for(const [label,key] of [['火属性','fire'],['火焰元素精通','fire'],['雷属性元素精通','lightning'],['净属性','pure'],['明·晦属性','minghui'],['无属性','none'],['风元素精通','wind'],['冰伤承受','ice'],['火攻击力','fire']])assert.equal(markup(label),span(label,key));
+assert.equal(markup('火焰照亮空间，雷电划过天空；元素精通、元素伤害。'),'火焰照亮空间，雷电划过天空；元素精通、'+damage('元素伤害','elemental')+'。');
 assert.equal(markup('当元素精通（雷与火）总和 >100，取雷与火中最大者'), '当元素精通（'+span('雷','lightning')+'与'+span('火','fire')+'）总和 &gt;100，取'+span('雷','lightning')+'与'+span('火','fire')+'中最大者');
 assert.equal(markup('<img onerror="x">净属性&'), '&lt;img onerror=&quot;x&quot;&gt;'+span('净属性','pure')+'&amp;');
 assert.equal(markup('未知属性，黑猫与狗'), '未知属性，黑猫与狗');
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("净属性")'),span('净属性','pure'));
-assert.equal(markup('物理伤害'),span('物理伤害','physical'));
-assert.equal(markup('视为物理、可暴击'),'视为'+span('物理','physical')+'、可暴击');
+assert.equal(markup('物理伤害'),span(damage('物理伤害','physical'),'physical'));
+assert.equal(markup('视为物理、可暴击'),'视为'+span(damage('物理','physical'),'physical')+'、可暴击');
 assert.equal(markup('物理学与无属性'),'物理学与'+span('无属性','none'));
+for(const [label,key] of [['毒属性伤害','poison'],['净属性伤害','pure'],['火属性伤害','fire'],['火焰伤害','fire'],['雷电伤害','lightning'],['雷攻击','lightning']])assert.equal(markup(label),span(damage(label,'elemental'),key));
+assert.equal(markup('元素攻击力，物理攻击力，火属性，火抗性'),'元素攻击力，'+span('物理攻击力','physical')+'，'+span('火属性','fire')+'，'+span('火抗性','fire'));
+assert.equal(markup('元素伤害、物理伤害'),damage('元素伤害','elemental')+'、'+span(damage('物理伤害','physical'),'physical'));
+assert.equal(markup('元素攻击'),damage('元素攻击','elemental'));
+assert.match(elementTextCss,/width:min\(1em,16px\)/);
+for(const type of ['passive','active','ultimate','special','physical','elemental']){
+ const svg=readFileSync('public/codex/skill-icons/'+type+'.svg','utf8');
+ assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
+ assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
+}
 const luminance=hex=>{const rgb=hex.match(/../g).slice(-3).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
 const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 const pure=[...elementTextCss.matchAll(/data-element-text="pure"\]\{--element-text-color:#([0-9a-f]{6})\}/g)].map(x=>x[1]);
@@ -21,6 +32,7 @@ assert.equal(physical[0],'59646e');assert.equal(physical[1],'e0e7ef');assert.ok(
 for(const id of ['s1-tadataka','s1-madagou','s1-shizhu-weapon','s1-palu']){
  const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');assert.match(html,/const elementTextMarkup/);assert.match(html,/data-element-text="pure"/);
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Script(m[1]);
+ if(!id.includes('weapon')){assert.match(html,/data-skill-icon="passive"/);assert.match(html,/data-skill-type=/);assert.match(html,/s\.skillType/);}
  assert.match(html,id.includes('weapon')?/LORE\.elementText\(p.note\)/:/elementTextMarkup\(p.note/);
 }
 console.log('PASS: semantic whitelist, safe escape, explicit combinations, pure light/dark contrast, all shared routes');

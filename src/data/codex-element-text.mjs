@@ -13,14 +13,16 @@ export function elementTextMarkup(value) {
   const names=Object.keys(keys).sort((a,b)=>b.length-a.length).join('|');
   const explicit='(?:'+names+')[ \\t]*(?:属性(?:[ \\t]*(?:元素精通|伤害|攻击力|攻击|抗性))?|元素精通)';
   // Only known short forms of mechanical stats; ordinary story nouns like 火焰、雷电、空间 remain plain.
-  const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)';
+  const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)|(?:火焰|雷电)伤害';
   const list='(?:'+names+')(?:[ \\t]*(?:与|和|、|＋|\\+|/)[ \\t]*(?:'+names+'))+';
   const masteryList='元素精通[ \\t]*[（(]'+list+'[）)]';
   const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
   // Physical damage is a damage class, not the none element; only explicit mechanical uses are colored.
   const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical,'gu');
-  const mark=(word,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+esc(word)+'</span>';
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))','gu');
+  const damageLabel=(word,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
+  const isDamage=word=>/(?:伤害|攻击)$/.test(word);
+  const mark=(word,key,forceDamage=false)=>'<span class="codex-element-text" data-element-text="'+key+'">'+(forceDamage||isDamage(word)?damageLabel(word,key==='physical'?'physical':'elemental'):esc(word))+'</span>';
   const nameRe=new RegExp('^(?:'+names+')','u'), listRe=new RegExp(names,'gu');
   const markList=(part)=>{
     let out='',i=0;
@@ -36,8 +38,9 @@ export function elementTextMarkup(value) {
     result+=esc(text.slice(start,m.index));
     const term=m[0];
     if(term.startsWith('元素精通')||term.startsWith('取'))result+=markList(term);
-    else if(term==='视为物理')result+='视为'+mark('物理','physical');
+    else if(term==='视为物理')result+='视为'+mark('物理','physical',true);
     else if(term.startsWith('物理'))result+=mark(term,'physical');
+    else if(term==='元素伤害'||term==='元素攻击')result+=damageLabel(term,'elemental');
     else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
     start=m.index+term.length;
   }
@@ -51,7 +54,14 @@ const palette = {
   ming:['#735d31','#fff1c3'],hui:['#57436c','#c6b3e8'],pure:['#185bbf','#85d9ff'],poison:['#49721d','#b8e888'],physical:['#59646e','#e0e7ef']
 };
 const rules = i=>Object.entries(palette).map(([key,colors])=>'.codex-element-text[data-element-text="'+key+'"]{--element-text-color:'+colors[i]+'}').join('\n');
-export const elementTextCss = '.codex-element-text{color:var(--element-text-color,currentColor);font-weight:600}\n'+rules(0)
+const skillIconCss = `
+.codex-skill-icon{display:inline-block;flex:none;width:1em;height:1em;background-color:currentColor;-webkit-mask:var(--skill-icon) center/contain no-repeat;mask:var(--skill-icon) center/contain no-repeat}
+`+['passive','active','ultimate','special','physical','elemental'].map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/skill-icons/'+key+'.svg")}').join('\n')+`
+.codex-inline-damage{white-space:nowrap}
+.codex-inline-damage .codex-skill-icon{width:min(1em,16px);height:min(1em,16px);vertical-align:-.12em;margin-inline-end:.22em}
+@media(forced-colors:active){.codex-skill-icon{forced-color-adjust:none;background-color:CanvasText}}
+`;
+export const elementTextCss = skillIconCss + '.codex-element-text{color:var(--element-text-color,currentColor);font-weight:600}\n'+rules(0)
   +'\n@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .codex-element-text{color:var(--element-text-color,currentColor)}'+rules(1).replaceAll('.codex-element-text',':root:not([data-theme="light"]) .codex-element-text')+'}\n'
   +rules(1).replaceAll('.codex-element-text',':root[data-theme="dark"] .codex-element-text')
   +'\n@media(forced-colors:active){.codex-element-text{color:CanvasText;font-weight:700}}\n';
