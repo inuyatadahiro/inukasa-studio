@@ -25,7 +25,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,36);
+assert.equal(Object.keys(combatIconRegistry).length,39);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
@@ -38,7 +38,8 @@ for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
   assert.equal(rendered.replace(/<[^>]*>/g,''),term);
  }
 }
-assert.equal(markup('幸运、闪避、免疫、净属性、毒属性'), '幸运、闪避、免疫、'+span('净属性','pure')+'、'+span('毒属性','poison'));
+assert.equal(markup('幸运、闪避、免疫、净属性、毒属性'),combat('幸运','luck')+'、'+combat('闪避','dodge')+'、'+combat('免疫','immune')+'、'+span('净属性','pure')+'、'+span('毒属性','poison'));
+assert.equal(markup('幸运+15，闪避率额外增加5%，免疫／豁免／无敌'),combat('幸运','luck')+'+15，'+combat('闪避率','dodge')+'额外增加5%，'+combat('免疫','immune')+'／'+combat('豁免','immunity')+'／'+combat('无敌','invincible'));
 assert.equal(markup('传导伤害、连锁伤害、连锁'),combat('传导伤害','conducted')+'、'+combat('连锁伤害','conducted')+'、'+combat('连锁','conducted'));
 assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','crit')+'+5%, '+combat('暴击率','crit')+'+10%');
 assert.equal(markup('无敌、豁免、传导伤害、恐惧、畏惧'),combat('无敌','invincible')+'、'+combat('豁免','immunity')+'、'+combat('传导伤害','conducted')+'、'+combat('恐惧','fear')+'、'+combat('畏惧','dread'));

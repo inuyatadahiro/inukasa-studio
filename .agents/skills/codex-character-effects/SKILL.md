@@ -136,10 +136,10 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 补充独立「隐藏被动」纹章：`public/codex/skill-icons/hidden-passive.svg`（闭目与星芒，currentColor），放在被动词条名称之前、品阶之后，大小 1em 且上限 15px，由角色主题色渲染。仅被动列表中的 `hiddenPassive:true`，或旧资料 `kind:"特殊能力"` 且未明确 `hiddenPassive:false` 的词条显示；提示框类别为「隐藏被动」。不要根据恩宠名称、EX 品阶、超越或遮蔽文本推断；仅标记已经公开的额外隐藏能力，不解锁或透露未公开信息。忠孝与武顷的布袋尊、武顷大宜都比卖神的恩宠为现有正例。
 
 ### 战斗术语纹章（V2；作者素材 inukasa-attr-icons.zip）
-- 36 枚原始单色 SVG 位于 `public/codex/combat-icons/`；登记表 `src/data/codex-combat-icons.mjs` 为唯一 ID、正式中文名、明确别名来源。新素材按原文件名入库；增加/更新登记表与测试，不另造解析器或在人物 JSON 内插入 HTML。V1 技能分类、伤害类型、隐藏被动与属性语义色保持独立。
-- 基础属性（11）：hp 生命值、atk 攻击力、def 防御力、resistance 物理／魔法抗性、attack_speed 攻击速度、cast_speed 释放速度、move_speed 移动速度、crit 暴击率（暴击、暴击伤害亦同）、status_resist 异常抗性、poise 抗打断、mastery 元素精通。
-- 伤害（4）：true_damage 真实伤害、conducted 传导伤害（连锁伤害、连锁同义）、dot 持续伤害、execute 斩杀。控制／减益（14）：slow 减速、stasis 凝滞、fear 恐惧、stun 晕眩、silence 沉默、root 禁锢、blind 致盲、brand 烙印、dread 畏惧、stagger 踉跄、flee 逃窜、charm 魅惑、paralysis 麻痹、disarm 缴械。增益／特殊机制（7）：cleanse 净化、share 分摊、invincible 无敌、immunity 豁免、super_armor 霸体、rend 撕裂、brutal_kill 残忍击杀。
-- 项目约定：文件名 immunity 对应作者预览「豁免」，并非免疫；恐惧≠畏惧、逃窜≠闪避、传导伤害＝连锁伤害（作者明确同义）、净化≠净属性、无敌≠豁免。尚无幸运、闪避、免疫正式图标，原文保持，禁止用近义图标冒充。没有登记的新术语保持原文。
+- 36 枚原始单色 SVG 与 3 枚工作室补充纹章（共 39 枚）位于 `public/codex/combat-icons/`；登记表 `src/data/codex-combat-icons.mjs` 为唯一 ID、正式中文名、明确别名来源。新素材按原文件名入库；增加/更新登记表与测试，不另造解析器或在人物 JSON 内插入 HTML。V1 技能分类、伤害类型、隐藏被动与属性语义色保持独立。
+- 基础属性（13）：hp 生命值、atk 攻击力、def 防御力、resistance 物理／魔法抗性、attack_speed 攻击速度、cast_speed 释放速度、move_speed 移动速度、crit 暴击率（暴击、暴击伤害亦同）、status_resist 异常抗性、poise 抗打断、mastery 元素精通、luck 幸运（幸运值）、dodge 闪避（闪避率、闪避值）。
+- 伤害（4）：true_damage 真实伤害、conducted 传导伤害（连锁伤害、连锁同义）、dot 持续伤害、execute 斩杀。控制／减益（14）：slow 减速、stasis 凝滞、fear 恐惧、stun 晕眩、silence 沉默、root 禁锢、blind 致盲、brand 烙印、dread 畏惧、stagger 踉跄、flee 逃窜、charm 魅惑、paralysis 麻痹、disarm 缴械。增益／特殊机制（8）：cleanse 净化、share 分摊、invincible 无敌、immunity 豁免、immune 免疫、super_armor 霸体、rend 撕裂、brutal_kill 残忍击杀。
+- 项目约定：文件名 immunity 对应作者预览「豁免」，并非免疫；恐惧≠畏惧、逃窜≠闪避、传导伤害＝连锁伤害（作者明确同义）、净化≠净属性、无敌≠豁免。免疫使用独立 immune.svg（护盾星芒），与 immunity.svg（豁免）及 invincible.svg（无敌）分开；幸运 luck.svg 使用四叶纹，闪避 dodge.svg 使用侧移残影；禁止用近义图标冒充。没有登记的新术语保持原文。
 - 只在已发表的机械描述/数值词条、技能与神器效果、提示框的名称-数值行内进行最长完整术语匹配；角色/技能/神器词条名称及出处不添加 V2 术语图标。保留先前属性语义色与 V1 伤害图标。具体元素精通、属性攻击力、属性抗性复用相应 V2 图案且继承其语义色，泛称继承正文颜色；元素精通组合只加一枚，数值及原文字不变。
 - 图标 64×64 viewBox、透明底、currentColor，无固定颜色、额外高光、动态、脚本或外部引用；正文 CSS mask 1em 且最大 16px，基线对齐，与文字不可分行，装饰 aria-hidden。无需重复贴图、无需为主题色导出新 SVG。浅深色及强制色适配。上线只加载实际使用的图标，不加载作者原始预览大图。
 - 每次交接保留原 ZIP、预览及登记表版本至 Google Drive；主站仅存矢量与代码，构建后跑 `scripts/test-codex-element-text.mjs`，验证每个登记项、别名、最长匹配、原文保持、缺失项无图标、旧的品阶及属性纹章不受影响。
