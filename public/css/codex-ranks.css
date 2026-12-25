@@ -71,13 +71,13 @@
 #tip[data-rank="EX—未知"]::before{background:var(--rank-unknown-spectrum)}
 .equipment-rank-note{font-size:12px;color:var(--muted);line-height:1.4}
 /* EX∞ has no fixed element; default neutral only, an explicit source sets the visual. */
-[data-rank="EX∞超越！"]{--infinity-bg:linear-gradient(115deg,#3b414e,#20242d);--infinity-border:#78818e;--infinity-shadow:#1f24364d;--infinity-text:#f7f8fc;--infinity-tip:linear-gradient(#454b58,#262c37)}
-[data-rank="EX∞超越！"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);--infinity-border:#8258a4;--infinity-shadow:#4f2b6d50;--infinity-text:#f7ebff;--infinity-tip:linear-gradient(#1d0e2e,#78428e,#190c23)}
-.term[data-rank="EX∞超越！"],.equipment-quality[data-rank="EX∞超越！"]{--c:var(--infinity-border);border:1px solid var(--infinity-border);box-shadow:0 0 7px var(--infinity-shadow)}
-:is(.term[data-rank="EX∞超越！"] .rk,#tip[data-rank="EX∞超越！"] .rk,.equipment-quality[data-rank="EX∞超越！"] b,.rkb[data-rank="EX∞超越！"]){
+[data-rank="EX∞"]{--infinity-bg:linear-gradient(115deg,#3b414e,#20242d);--infinity-border:#78818e;--infinity-shadow:#1f24364d;--infinity-text:#f7f8fc;--infinity-tip:linear-gradient(#454b58,#262c37)}
+[data-rank="EX∞"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);--infinity-border:#8258a4;--infinity-shadow:#4f2b6d50;--infinity-text:#f7ebff;--infinity-tip:linear-gradient(#1d0e2e,#78428e,#190c23)}
+.term[data-rank="EX∞"],.equipment-quality[data-rank="EX∞"]{--c:var(--infinity-border);border:1px solid var(--infinity-border);box-shadow:0 0 7px var(--infinity-shadow)}
+:is(.term[data-rank="EX∞"] .rk,#tip[data-rank="EX∞"] .rk,.equipment-quality[data-rank="EX∞"] b,.rkb[data-rank="EX∞"]){
  position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:var(--infinity-text);background:var(--infinity-bg);border:1px solid var(--infinity-border);text-shadow:0 1px 3px #090510,0 0 6px #180720;box-shadow:0 0 12px var(--infinity-shadow);min-height:24px
 }
-.rkb[data-rank="EX∞超越！"]{padding:4px 10px}
+.rkb[data-rank="EX∞"]{padding:4px 10px}
 .codex-rank-fx-source{position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%) scale(.77);z-index:0;pointer-events:none}
 .codex-rank-fx-source .profile-badge-fx canvas{clip-path:none!important}
 .codex-rank-fx-source .profile-badge-fx .fx-fallback{inset:0}
@@ -88,7 +88,7 @@
 .codex-rank-dark-source .profile-badge-fx .fx-fallback::before{inset:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at center,#090412 0 20%,transparent 27% 40%,#9b5fb8a6 46%,#581f7270 53%,transparent 68%),conic-gradient(from 55deg,transparent,#48215a80,transparent,#a448727d,transparent);filter:blur(2px);animation:rank-dark-vortex 4s linear infinite}
 .codex-rank-dark-source .profile-badge-fx .fx-fallback::after{inset:15px;width:auto;height:auto;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,transparent 28%,#c4536d6b 47%,transparent 62%);animation:rank-dark-vortex 5s linear infinite reverse}
 .rank-fx-text{position:relative;z-index:2}
-#tip[data-rank="EX∞超越！"]::before{background:var(--infinity-tip)}
+#tip[data-rank="EX∞"]::before{background:var(--infinity-tip)}
 @keyframes rank-dark-vortex{from{transform:rotate(0deg) scale(.95)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(.95)}}
 @media(prefers-reduced-motion:reduce){
  :is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after,
@@ -99,17 +99,49 @@
 /* Lore tooltip uses #tip .th .rk; outrank that base color without changing its layout. */
 #tip[data-rank="E-EX"] .th .rk{background:var(--rank-range-spectrum)}
 #tip[data-rank="EX—未知"] .th .rk{background:var(--rank-unknown-spectrum)}
-#tip[data-rank="EX∞超越！"] .th .rk{background:var(--infinity-bg)}
+#tip[data-rank="EX∞"] .th .rk{background:var(--infinity-bg)}
 #tip[data-rank="EX++"] .th .rk{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
 @media(prefers-reduced-motion:reduce){#tip[data-rank="EX++"] .th .rk{animation:none}}
 
 /* EX∞ lightning: a luminous indigo field, not the neutral/dark plate.
    Keep the genuine flowing lightning shader; no static decorative arc around the text. */
-[data-rank="EX∞超越！"][data-rank-effect="lightning"]{
+[data-rank="EX∞"][data-rank-effect="lightning"]{
  --infinity-bg:radial-gradient(ellipse at 50% 45%,#343d83 4%,#4a4a98 48%,#7651b6 100%);
  --infinity-border:#aaa4f4;--infinity-shadow:#645cd674;--infinity-text:#fff;
  --infinity-tip:linear-gradient(115deg,#8254cf,#6279d9,#567cbf);
 }
-[data-rank="EX∞超越！"][data-rank-effect="lightning"] .codex-rank-fx-source .profile-badge-fx canvas{
+[data-rank="EX∞"][data-rank-effect="lightning"] .codex-rank-fx-source .profile-badge-fx canvas{
  filter:brightness(1.5) saturate(1.13);
 }
+
+/* 超越 = 超规格观测状态；与底色、有限阶级的 +/++ 和明确属性独立。 */
+:is(.term[data-rank-transcendent] .rk,#tip[data-rank-transcendent] .rk,.equipment-quality[data-rank-transcendent] b,.rkb[data-rank-transcendent]){position:relative;isolation:isolate;overflow:hidden;white-space:nowrap}
+.rank-transcendent-sweep,.rank-transcendent-particles{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.rank-transcendent-sweep{background:linear-gradient(116deg,transparent 20%,#ffffff15 37%,#e1eaffb0 48%,#fff 50%,#ffffff28 55%,transparent 70%);mix-blend-mode:screen;animation:rank-observation-sweep 4.2s ease-in-out infinite}
+@keyframes rank-observation-sweep{0%,38%{transform:translateX(-120%);opacity:0}43%{opacity:.8}62%{transform:translateX(120%);opacity:.8}68%,100%{transform:translateX(120%);opacity:0}}
+[data-rank-transcendent]{--rank-particle:#e5e7f1}
+[data-rank="C"][data-rank-transcendent]{--rank-particle:#b7ffd0}
+[data-rank="B"][data-rank-transcendent]{--rank-particle:#a9d9ff}
+:is([data-rank="A"],[data-rank="A-"])[data-rank-transcendent]{--rank-particle:#e8bfff}
+[data-rank="A+"][data-rank-transcendent]{--rank-particle:#ffe2a3}
+[data-rank="A++"][data-rank-transcendent]{--rank-particle:#ffc4c7}
+:is([data-rank="EX"],[data-rank="EX++"])[data-rank-transcendent]{--rank-particle:#fff0b8}
+.rank-transcendent-particles i{position:absolute;bottom:-3px;left:var(--x);width:var(--s,2px);height:var(--s,2px);border-radius:50%;background:var(--rank-particle);box-shadow:0 0 4px var(--rank-particle);animation:rank-observation-float var(--t,3.2s) ease-out var(--delay,0s) infinite;opacity:0}
+.rank-transcendent-particles i:nth-child(1){--x:8%;--t:2.8s;--delay:-1.1s;--s:2px}
+.rank-transcendent-particles i:nth-child(2){--x:24%;--t:3.5s;--delay:-2.2s;--s:3px}
+.rank-transcendent-particles i:nth-child(3){--x:46%;--t:4s;--delay:-.8s;--s:1.5px}
+.rank-transcendent-particles i:nth-child(4){--x:70%;--t:3.1s;--delay:-1.8s;--s:2px}
+.rank-transcendent-particles i:nth-child(5){--x:91%;--t:3.7s;--delay:-2.9s;--s:2.5px}
+:is([data-rank="EX"],[data-rank="EX++"]) .rank-transcendent-particles i:nth-child(2n){background:#b4eaf7;box-shadow:0 0 4px #b4eaf7}
+:is([data-rank="EX"],[data-rank="EX++"]) .rank-transcendent-particles i:nth-child(3n){background:#e5bcff;box-shadow:0 0 4px #e5bcff}
+@keyframes rank-observation-float{0%{transform:translate(0,0);opacity:0}18%{opacity:.9}70%{opacity:.7}100%{transform:translate(4px,-36px);opacity:0}}
+.rank-observation-note{font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.rank-transcendent-sweep,.rank-transcendent-particles{animation:none;display:none}}
+
+/* Ordinary finite equipment ranks share the same base swatches as terms/materials. */
+.equipment-quality[data-rank="E"] b,.equipment-quality[data-rank="E-"] b{background:var(--r-E);color:white}
+.equipment-quality[data-rank="C"] b{background:var(--r-C);color:white}
+.equipment-quality[data-rank="B"] b{background:var(--r-B);color:white}
+.equipment-quality[data-rank="A"] b,.equipment-quality[data-rank="A-"] b{background:var(--r-A);color:white}
+.equipment-quality[data-rank="A+"] b{background:var(--r-Ap);color:white}
+.equipment-quality[data-rank="A++"] b{background:var(--r-App);color:white}

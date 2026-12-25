@@ -1,6 +1,7 @@
 /** Approved production snapshots of author-designed artifact pages.
  * Design folder remains independent; future unpublished drafts are not automatically published.
  */
+import { rankSystemScript } from './codex-rank-system.mjs';
 import { entries, type CodexEntry } from './codex';
 import { getCharacterBadge, getCharacterBadgeMarkup, getRankFxMarkup } from './codex-character-badges';
 import { characterEffectCss, elementPresets } from './codex-character-effects';
@@ -56,10 +57,10 @@ export function renderCodexRelic(entry: CodexEntry) {
       if (!links[name]) links[name]='/codex/entry/'+encodeURIComponent(record.id)+'/';
     }
   }
-  const rankFx = Object.fromEntries((Object.keys(elementPresets) as CharacterElement[]).map(effect=>[effect,getRankFxMarkup('EX∞超越！',effect)]));
+  const rankFx = Object.fromEntries((Object.keys(elementPresets) as CharacterElement[]).map(effect=>[effect,getRankFxMarkup('EX∞',effect)]));
   const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',qualityNote:entry.qualityNote||'',qualityEffect:entry.qualityEffect||'',badges,rankFx}).replace(/</g,'\\u003c');
   const body = '<main id="app"></main>' +
-    script('window.CODEX_LORE_CONTEXT='+context+';') +
+    script(rankSystemScript+'window.CODEX_LORE_CONTEXT='+context+';') +
     script(loreRuntime) + script(loreArt) + script(data) + script(artifactLayout) +
     script(getCharacterBadge('fire', false).script) +
     script("LORE.mount('artifact',document.getElementById('app'));");

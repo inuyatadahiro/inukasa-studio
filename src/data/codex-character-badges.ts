@@ -1,4 +1,5 @@
 /** Shared character attribute badge. The profile's effect key is the single source of truth. */
+import { parseRank } from './codex-rank-system.mjs';
 import { getCharacterEffect, elementPresets, type CharacterElement } from './codex-character-effects';
 import { getCharacterRevealScript } from './codex-character-reveals';
 
@@ -14,7 +15,7 @@ export function getCharacterBadgeMarkup(key: CharacterElement, variant: 'charact
 /** Special ranks may reuse a genuine attribute renderer, without an attribute icon. */
 export function getRankFxMarkup(rank: string, effect?: CharacterElement) {
   // EX∞ is a tier, not an element. Never infer an element from the tier, item, or holder.
-  if (rank !== 'EX∞超越！' || !effect || !Object.prototype.hasOwnProperty.call(elementPresets,effect)) return '';
+  if (parseRank(rank).base !== 'EX∞' || !effect || !Object.prototype.hasOwnProperty.call(elementPresets,effect)) return '';
   const palette = elementPresets[effect].palette.map((color,i)=>'--fx-'+(i+1)+':'+color).join(';');
   const variant = effect === 'dark' ? ' codex-rank-dark-source' : '';
   return `<span class="codex-rank-fx-source${variant}" aria-hidden="true"><span class="codex-element-fx profile-badge-fx" data-effect="${effect}" data-effect-status="ready" data-renderer="css" style="${palette}"><span class="fx-fallback"></span><canvas></canvas></span></span>`;

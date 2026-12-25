@@ -31,7 +31,7 @@ assert(css.includes('--rank-range-spectrum')&&css.includes('rank-dark-vortex')&&
 assert(scripts.some(s=>s.includes('root.querySelectorAll(\'.profile-badge-fx\')')&&s.includes('float dFrame = length(rel)')));
 assert.equal((page.match(/data-effect="dark"/g)||[]).length,1);
 assert.equal(d.materials[0][3],'dark');
-assert(page.includes('data-rank="EX∞超越！" data-rank-effect="dark"'));
+assert(page.includes('data-rank="EX∞" data-rank-effect="dark"'));
 const effects=['dark','fire','space','lightning','wind','water','earth','ice','light','psychic','minghui','none'];
 for (const effect of effects) {
  const rank=ctx.LORE.rank('EX∞超越！',effect);

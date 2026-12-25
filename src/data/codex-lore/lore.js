@@ -8,25 +8,14 @@
 
   /* ---------- 词条 ---------- */
   LORE.registerTerms = obj => Object.assign(LORE.terms, obj);
-  const rankEffect = (rank, effect) => {
-    const fx = window.CODEX_LORE_CONTEXT?.rankFx;
-    return rank === 'EX∞超越！' && effect && fx && Object.prototype.hasOwnProperty.call(fx,effect) && fx[effect] ? effect : '';
-  };
-  const rankEffectAttr = (rank, effect) => {
-    const key = rankEffect(rank,effect);
-    return key ? ` data-rank-effect="${esc(key)}"` : '';
-  };
-  const rankContent = (rank, effect) => {
-    const key = rankEffect(rank,effect);
-    const fx = key ? window.CODEX_LORE_CONTEXT.rankFx[key] : '';
-    return fx ? fx + `<span class="rank-fx-text">${esc(rank)}</span>` : esc(rank);
-  };
+  const rank = (value, effect) => rankPresentation(value,effect,window.CODEX_LORE_CONTEXT?.rankFx);
   LORE.term = key => {
     const t = LORE.terms[key];
     if (!t) return `<button class="term" type="button" data-term="${esc(key)}" data-rank="E"><span class="rk">?</span><span class="nm">${esc(key)}</span></button>`;
-    return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${esc(t.rank)}"${rankEffectAttr(t.rank,t.rankEffect)}><span class="rk">${rankContent(t.rank,t.rankEffect)}</span><span class="nm">${esc(t.name)}</span></button>`;
+    const r = rank(t.rank,t.rankEffect);
+    return `<button class="term" type="button" data-term="${esc(key)}" ${r.attrs}><span class="rk">${r.content}</span><span class="nm">${esc(t.name)}</span></button>`;
   };
-  LORE.rank = (r, effect) => `<span class="rkb" data-rank="${esc(r)}"${rankEffectAttr(r,effect)}>${rankContent(r,effect)}</span>`;
+  LORE.rank = (value, effect) => { const r=rank(value,effect);return `<span class="rkb" ${r.attrs}>${r.content}</span>`; };
   LORE.gradeOf = v => v >= 98 ? 'EX' : v >= 88 ? 'A++' : v >= 75 ? 'A+' : v >= 60 ? 'A' : v >= 40 ? 'B' : v >= 20 ? 'C' : 'E';
   LORE.legend = () => {
     const col = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App' };
@@ -58,19 +47,20 @@
     const cleanTip = () => { tipCleanup.forEach(f => f()); tipCleanup = []; };
     const show = el => {
       cleanTip();
-      const key = el.dataset.term, t = LORE.terms[key], rank = t ? t.rank : 'E';
-      tip.dataset.rank = rank;
-      const effect=rankEffect(rank,t?.rankEffect); if(effect)tip.dataset.rankEffect=effect; else delete tip.dataset.rankEffect;
-      tip.style.setProperty('--c', `var(${colorVar[rank] || '--r-E'})`);
+      const key = el.dataset.term, t = LORE.terms[key], r = rank(t?.rank || 'E',t?.rankEffect);
+      tip.dataset.rank = r.base;
+      if(r.key)tip.dataset.rankEffect=r.key;else delete tip.dataset.rankEffect;
+      if(r.transcendent)tip.dataset.rankTranscendent='true';else delete tip.dataset.rankTranscendent;
+      tip.style.setProperty('--c', `var(${colorVar[r.base] || '--r-E'})`);
       tip.innerHTML = t ? `
-        <div class="th"><b>${esc(t.name)}</b><span class="rk" ${rank === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${rankContent(rank,t.rankEffect)}</span><span class="kind">${esc(t.kind || '')}</span></div>
-        <p>${esc(t.desc || '')}</p>
+        <div class="th"><b>${esc(t.name)}</b><span class="rk" ${r.base === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${r.content}</span><span class="kind">${esc(t.kind || '')}</span></div>
+        <p>${esc(t.desc || '')}</p>${r.observation?`<p class="rank-observation-note">${esc(r.observation)}</p>`:''}
         ${t.effects && t.effects.length ? `<ul>${t.effects.map(([a, b]) => `<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>` : ''}`
         : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;
-      const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
-      const x = Math.min(Math.max(12, r.left), window.innerWidth - tw - 12);
-      let y = r.bottom + 10;
-      if (y + th > window.innerHeight - 12) y = Math.max(12, r.top - th - 10);
+      const rect = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      const x = Math.min(Math.max(12, rect.left), window.innerWidth - tw - 12);
+      let y = rect.bottom + 10;
+      if (y + th > window.innerHeight - 12) y = Math.max(12, rect.top - th - 10);
       tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
       window.mountCodexAttributeBadges?.(tip, f=>tipCleanup.push(f));
     };
