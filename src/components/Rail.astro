@@ -52,13 +52,6 @@ const bookData = Object.fromEntries(
       <span class="rail__label">设定集</span>
     </a>
 
-    {worldMapNav.published && (
-      <a class:list={['rail__item', Astro.url.pathname.startsWith(worldMapNav.href) && 'is-active']} href={worldMapNav.href} aria-label={worldMapNav.title}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={worldMapNav.icon} />
-        <span class="rail__label">{worldMapNav.title}</span>
-      </a>
-    )}
-
     <a class="rail__item" href="#about" data-spy="about">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
         <circle cx="10" cy="6.7" r="3" />
@@ -67,13 +60,12 @@ const bookData = Object.fromEntries(
       <span class="rail__label">关于</span>
     </a>
 
-    <a class="rail__item" href="#contact" data-spy="contact">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
-        <rect x="2.8" y="4.6" width="14.4" height="10.8" rx="1" />
-        <path d="M2.8 6.2l7.2 5 7.2-5" />
-      </svg>
-      <span class="rail__label">联系</span>
-    </a>
+    {worldMapNav.published && (
+      <a class:list={['rail__item', Astro.url.pathname.startsWith(worldMapNav.href) && 'is-active']} href={worldMapNav.href} aria-label={worldMapNav.title}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={worldMapNav.icon} />
+        <span class="rail__label">{worldMapNav.title}</span>
+      </a>
+    )}
   </nav>
 
   <div class="rail__foot">
