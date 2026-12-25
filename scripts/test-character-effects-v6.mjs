@@ -66,6 +66,20 @@ try{
     results.push('detail '+id+' '+key+': '+end.status);
     console.log(results.at(-1));
   }
+  // Minghui is the only automatically repeating real detail: white -> black -> white.
+  await page.goto(base+'/codex/entry/s1-wuqing/',{waitUntil:'domcontentloaded'});
+  await page.locator('#portraitWrap').scrollIntoViewIfNeeded();
+  assert.equal((await settled()).status,'complete');
+  assert.equal(await page.locator('#portraitWrap').getAttribute('data-form'),'ming');
+  await page.waitForFunction(()=>document.querySelector('#portraitWrap')?.dataset.form==='hui',{},{timeout:12000});
+  assert.equal((await settled()).status,'complete');
+  await page.waitForFunction(()=>document.querySelector('#portraitWrap')?.dataset.form==='ming',{},{timeout:12000});
+  assert.equal((await settled()).status,'complete');
+  assert.equal(await page.locator('#portrait .slot').count(),1,'missing alternate must preserve original placeholder');
+  await page.locator('#h-like').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(8000);
+  assert.equal(await page.locator('#portraitWrap').getAttribute('data-form'),'ming','offscreen loop must stop');
+  results.push('detail s1-wuqing minghui: white/black/white and offscreen pause');
   // Reduced motion and no WebGL2 must never obscure the portrait.
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/codex/effects-preview/',{waitUntil:'domcontentloaded'});
