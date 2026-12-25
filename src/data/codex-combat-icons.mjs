@@ -11,7 +11,7 @@ export const combatIconRegistry = {
   crit: {label:'暴击率',aliases:['暴击伤害','暴击','暴伤']},
   status_resist: {label:'异常抗性',aliases:['异常状态抗性','状态异常抗性']},
   poise: {label:'抗打断',aliases:['抗打断能力','抗打断值']},
-  mastery: {label:'元素精通',aliases:[]},
+  mastery: {label:'元素精通',aliases:['元素自适应力','元素自适应']},
   luck: {label:'幸运',aliases:['幸运值']},
   dodge: {label:'闪避',aliases:['闪避率','闪避值']},
   true_damage: {label:'真实伤害',aliases:['真伤']},
