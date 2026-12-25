@@ -12,12 +12,24 @@ for (const text of [d.character.alternateName,d.character.facts[1][1],d.characte
  const html=glitchMarkup(text);
  assert.match(html,/codex-glitch-glyph/);
  assert.doesNotMatch(html,/[\u0300-\u036f\u0483-\u0489]/u);
- assert.ok(html.length<6000, 'decorations remain bounded regardless of mark count');
+ assert.ok(html.length<20000, 'decorations remain bounded regardless of mark count');
 }
 assert.equal(glitchMarkup('Āka\u0301śagarbha'),'Āka\u0301śagarbha');
 assert.equal(glitchMarkup('<img>'),'&lt;img&gt;');
 assert.equal(glitchMarkup('████'),'████');
 assert.equal(glitchMarkup('A'+'\u0301'.repeat(200)),glitchMarkup('A'+'\u0301'.repeat(20)));
+
+const markup=glitchMarkup('前⟦死亡|生<⟧后');
+assert.match(markup,/data-a="死" data-b="生"/);
+assert.match(markup,/data-b="&lt;"/);
+assert.doesNotMatch(markup,/[⟦⟧|]/);
+assert.match(glitchMarkup('𝟘\u0301\u0301\u0301'),/class="gx-base">0</);
+assert.doesNotMatch(glitchMarkup('𝟘\u0301\u0301\u0301'),/𝟘/u);
+assert.match(glitchMarkup('B\u0301\u0301\u0301'),/gx-r[\s\S]*gx-g[\s\S]*gx-b/);
+const standalone=new Function('return '+glitchMarkup.toString())();
+assert.equal(standalone('⟦A|B⟧'),glitchMarkup('⟦A|B⟧'));
+const runa=fs.readFileSync('dist/codex/entry/s1-runa/index.html','utf8');
+for(const fragment of ['gx-shake','--gx-blend:screen','data-glitch-visible','const glitchMarkup']) assert.ok(runa.includes(fragment),fragment);
 const html=fs.readFileSync('dist/codex/entry/s1-palu/index.html','utf8');
 assert.match(html,/data-effect="none"/);
 assert.match(html,/--character-accent:#6096AA/);
