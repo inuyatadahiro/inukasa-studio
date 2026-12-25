@@ -48,6 +48,7 @@ export type Book = {
 export const shelfBooks: Book[] = [
   {
     id: 's1-1',
+    readerSource: 'https://media.inukasastudio.com/books/s1.json',
     title: '第一季 · 启航篇',
     vol: '卷之一',
     status: '已完结',
