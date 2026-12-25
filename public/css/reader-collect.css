@@ -1,0 +1,74 @@
+/* 设定集收集 v1 —— 全部使用 ink- 前缀。收集词保持纯行内：不加左右内外边距、不改字号字距 */
+.ink-star{position:relative;white-space:nowrap;color:#875000;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;
+  padding-block:5px;
+  background:radial-gradient(ellipse at center,rgba(255,211,89,.48) 0%,rgba(255,213,113,.17) 65%,transparent 100%);
+  text-shadow:0 0 3px #ffe9a7,0 0 8px #f5ba35,0 0 14px rgba(224,143,12,.68);
+  animation:ink-glow 2.6s ease-in-out infinite}
+.ink-star::before,.ink-star::after{content:"";position:absolute;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,#fffde7 0 18%,#ffda64 40%,#d99417 72%,#9f5b03 100%);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  animation:ink-twinkle 2.6s ease-in-out infinite;will-change:transform,opacity}
+.ink-star::before{width:14px;height:14px;left:-8px;top:0;--in:translate(9px,9px)}
+.ink-star::after{width:11px;height:11px;right:-6px;bottom:0;--in:translate(-9px,-9px);animation-delay:-1.3s}
+@keyframes ink-glow{0%,100%{text-shadow:0 0 3px #ffe7a1,0 0 7px #f0b428}50%{text-shadow:0 0 5px #fff4c1,0 0 11px #f6b82e,0 0 17px #e1a33b}}
+.ink-star:focus-visible{outline:2px solid #a8761f;outline-offset:1px;border-radius:2px}
+.ink-star.is-got{color:#8a681f;text-shadow:none;background:none;animation:none}
+.ink-star.is-got::before,.ink-star.is-got::after{display:none}
+.ink-star.is-got.is-gathering::before,.ink-star.is-got.is-gathering::after{display:block;animation:ink-gather .6s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes ink-twinkle{0%,100%{opacity:.65;transform:scale(.75)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes ink-gather{0%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:var(--in) scale(0)}}
+
+.ink-layer{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:480;
+  display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.ink-toast{pointer-events:none;box-sizing:border-box;width:max-content;max-width:100%;padding:7px 14px;border-radius:18px;
+  background:rgba(66,46,30,.91);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(232,200,130,.32);box-shadow:0 5px 18px -8px rgba(30,18,8,.5);color:#f7ecd7;
+  font:15px/1.4 "LXGW WenKai","Noto Serif SC","Songti SC",serif;text-align:center;transform-origin:center bottom;animation:ink-rise .42s both}
+.ink-toast__line{white-space:nowrap;color:#f7ecd7}
+.ink-toast--first{pointer-events:auto;width:min(330px,100%);border-radius:16px;padding:13px 18px 11px}
+.ink-toast__title{font-size:15px;letter-spacing:.2em;color:#efcd84}
+.ink-toast__season{font-size:12px;letter-spacing:.12em;opacity:.8}
+.ink-toast--first .ink-toast__line{font-size:18px;margin:4px 0}
+.ink-toast__state,.ink-toast__login{font-size:12px;line-height:1.5;opacity:.9}
+.ink-toast__login{margin-top:5px;padding-top:5px;border-top:1px solid rgba(232,200,130,.24)}
+.ink-toast__link{display:inline-block;margin-top:4px;padding:5px 10px;color:#efcd84;text-decoration:none;font-size:14px}
+.ink-toast__link:focus-visible{outline:2px solid #efcd84;border-radius:6px}
+@media(max-width:340px){.ink-toast{font-size:14px;padding-inline:10px}}
+@keyframes ink-rise{
+  0%{opacity:0;transform:translateY(18px) scale(.93)}
+  55%{opacity:1;transform:translateY(-3px) scale(1.018)}
+  78%{transform:translateY(1px) scale(.996)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes ink-fall{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(8px) scale(.97)}}
+.ink-toast.ink-toast--out{pointer-events:none;animation:ink-fall .2s ease-in both}
+.ink-layer:has(.ink-toast--out):has(.ink-toast:not(.ink-toast--out)) .ink-toast--out{display:none}
+
+.ink-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+[data-paper="night"] .ink-star{color:#ffe49e}
+[data-paper="night"] .ink-star.is-got{color:#cdac66}
+[data-paper="night"] .ink-toast{background:rgba(92,68,45,.92)}
+
+.ink-hidden .ink-star,.ink-hidden .ink-star::before,.ink-hidden .ink-star::after{animation-play-state:paused}
+.ink-still .ink-star{animation:none}
+.ink-still .ink-star::before,.ink-still .ink-star::after{animation:none;opacity:.8;transform:none}
+.ink-still .ink-star.is-got.is-gathering::before,.ink-still .ink-star.is-got.is-gathering::after{display:none}
+.ink-still .ink-toast,.ink-still .ink-toast--out{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .ink-star{animation:none}
+  .ink-star::before,.ink-star::after{animation:none;opacity:.8;transform:none}
+  .ink-star.is-got.is-gathering::before,.ink-star.is-got.is-gathering::after{display:none}
+  .ink-toast,.ink-toast--out{animation:none}
+}
+
+
+/* 只有有效作者锚点时才启用 V3 阅读版式，不改变旧阅读器。 */
+.reader-collect-layout #flipBook,.reader-collect-layout #flipWrap .stf__wrapper,.reader-collect-layout #flipWrap .stf__block{width:100%;height:100%;padding:0!important;box-sizing:border-box}
+.reader-collect-layout .pg{padding:clamp(62px,8dvh,86px) clamp(20px,5.5vw,34px) 56px}
+.reader-collect-layout .pg .meta{padding-bottom:8px;margin-bottom:16px}
+.reader-collect-layout .pg h2{font-size:23px;margin:0 0 18px}
+.reader-collect-layout .pg p{font-size:var(--rd-size,19px);line-height:var(--rd-lh,1.85);margin:0 0 .9em}
+.reader-collect-layout .pg p.cont{text-indent:0}
+.reader-collect-layout .pg .foot{left:clamp(20px,5.5vw,34px);right:clamp(20px,5.5vw,34px);bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px){.reader-collect-layout .pg{padding:52px 20px 40px}.reader-collect-layout .pg p{font-size:var(--rd-size,18px);line-height:var(--rd-lh,1.8)}.reader-collect-layout .pg .foot{bottom:8px}}

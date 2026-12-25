@@ -5,6 +5,16 @@
  * 复刻书架与真首页书架抽屉一模一样，合书落点扫描与本地定版一致。
  */
 import { shelfBooks } from '../data/books.ts';
+import collections from '../data/reader-collections.json';
+import { entries } from '../data/codex.ts';
+const { book: activeBook = shelfBooks.find((b) => b.id === 'x-1')! } = Astro.props;
+type CollectionAnchor = { entryId:string; chapterId?:string; chapterIndex?:number; paragraphIndex:number; start:number; end:number; expectedText:string };
+type CollectionManifest = { bookId:string; seasonId:string; seasonLabel:string; targetCount:number; sourceVersion:string|null; enabled:boolean; collectibles:CollectionAnchor[] };
+const requested = Object.values(collections as Record<string,CollectionManifest>).find((m) => m.bookId === activeBook.id && m.enabled && m.sourceVersion);
+const approved = new Map(entries.filter((e) => e.unlocked && e.season === requested?.seasonId).map((e) => [e.id, e.name]));
+const manifest = requested ? { ...requested, collectibles: requested.collectibles.filter((a: {entryId: string}) => approved.has(a.entryId)) } : null;
+const collectionConfig = { manifest, names: Object.fromEntries(approved), apiBase: import.meta.env.PUBLIC_API_BASE || '' };
+const activeReader = { id: activeBook.id, title: activeBook.title, vol: activeBook.vol, spineImage: activeBook.spineImage, sourceUrl: activeBook.readerSource };
 
 const bookData = Object.fromEntries(
   shelfBooks.map((b) => [
@@ -22,6 +32,7 @@ const bookData = Object.fromEntries(
 ---
 
 <link rel="stylesheet" href="/css/reader.css?v=13" />
+{manifest?.collectibles.length ? <link rel="stylesheet" href="/css/reader-collect.css?v=1" /> : null}
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -80,7 +91,7 @@ const bookData = Object.fromEntries(
     <article class="reader-right-text rice-paper">
       <div>
         <header class="chapter-meta">
-          <span>幕间 · 奥之细道</span>
+          <span>{activeBook.title}</span>
           <span>第一幕</span>
         </header>
         <h1 class="chapter-title">石阶尽头有风来</h1>
@@ -92,7 +103,7 @@ const bookData = Object.fromEntries(
         </div>
       </div>
       <footer class="reader-footer">
-        <span>幕间物语</span>
+        <span>{activeBook.vol}</span>
         <span>番外传记</span>
       </footer>
     </article>
@@ -168,6 +179,12 @@ const bookData = Object.fromEntries(
 
 </div>
 <script type="application/json" id="reader-book-data" set:html={JSON.stringify(bookData)}></script>
+<script type="application/json" id="reader-active-data" set:html={JSON.stringify({activeReader, collectionConfig}).replace(/</g, '\\u003c')}></script>
+{manifest?.collectibles.length ? <>
+  <script is:inline src="/js/reader-collect-core.js?v=1"></script>
+  <script is:inline src="/js/reader-collect-account.js?v=1"></script>
+  <script is:inline src="/js/reader-collect-ui.js?v=1"></script>
+</> : null}
 <script is:inline>
 /* 阅读管线编排：R2 正文 → StPageFlip 翻页 → 合书归架 → 复刻书架 → 开书动画。
    DOM 查询全部限定在 #readerRoot 内。懒加载文件带版本查询。 */
@@ -176,13 +193,16 @@ const bookData = Object.fromEntries(
   if (!root) return;
   var $ = function (sel) { return root.querySelector(sel); };
   var $$ = function (sel) { return root.querySelectorAll(sel); };
-  var BOOK_URL = 'https://media.inukasastudio.com/books/okuno.json';
+  var settings = JSON.parse(document.getElementById('reader-active-data').textContent);
+  var active = settings.activeReader, collectConfig = settings.collectionConfig;
+  var BOOK_URL = active.sourceUrl;
+  var collectUI = null, collectAnchors = null, collectSession = null;
   var state = 'reading'; // reading | closing | shelf | opening
   var BOOK = [], pages = [], pageIdx = 0, flip = null;
   var probe = $('.chapter-body');
   var flipWrap = $('#flipWrap'), flipClose = $('#flipClose'), loading = $('#flipLoading');
   var wrap = $('#closingWrap'), plank = $('.plank');
-  var bkX = plank.querySelector('.bk[data-id="x-1"]');
+  var bkX = Array.from(plank.querySelectorAll('.bk')).find(function (b) { return b.dataset.id === active.id; });
   var bookData = JSON.parse(document.getElementById('reader-book-data').textContent || '{}');
 
   var esc = function (s) {
@@ -191,6 +211,7 @@ const bookData = Object.fromEntries(
 
   /* ---------- 翻页阅读器 ---------- */
   function paginate() {
+    if (collectAnchors && collectUI) { paginateCollection(); return; }
     var art = $('.reader-right-text');
     var budget = Math.max(120, art.clientHeight - 260);
     var cs = getComputedStyle(probe);
@@ -227,7 +248,7 @@ const bookData = Object.fromEntries(
     buildFlip();
   }
 
-  function buildFlip() {
+  function newBook() {
     if (flip) { flip.destroy(); flip = null; }
     var book = $('#flipBook');
     if (!book) {
@@ -235,27 +256,78 @@ const bookData = Object.fromEntries(
       book.id = 'flipBook';
       flipWrap.appendChild(book);
     }
-    var pageHTML = function (pg, i) {
-      return '<div class="meta"><span>幕间 · 奥之细道</span><span>第 ' + (i + 1) + ' 页</span></div>'
-        + '<h2>' + esc(BOOK[pg.ci].title) + '</h2>'
-        + pg.paras.map(function (p) {
-            return '<p' + (/^[“「]/.test(p) ? ' class="dlg"' : '') + '>' + esc(p) + '</p>';
-          }).join('')
-        + '<div class="foot"><span>幕间物语</span><span>' + (i + 1) + ' / ' + pages.length + '</span></div>';
-    };
-    book.innerHTML = pages.map(function (pg, i) {
-      return '<div class="pg">' + pageHTML(pg, i) + '</div>';
-    }).join('');
-    flip = new St.PageFlip(book, {
-      width: innerWidth, height: innerHeight, size: 'stretch',
+    return book;
+  }
+  function pageHTML(pg, i, total) {
+    var paragraphs = pg.parts && collectAnchors
+      ? pg.parts.map(function (s) { return window.InkCollectCore.paraHTML(BOOK[pg.ci].paras[s.pi], s, collectAnchors.get(pg.ci,s.pi)); }).join('')
+      : pg.paras.map(function (p) { return '<p' + (/^[“「]/.test(p) ? ' class="dlg"' : '') + '>' + esc(p) + '</p>'; }).join('');
+    return '<div class="meta"><span>' + esc(active.title) + '</span><span>第 ' + (i + 1) + ' 页</span></div>'
+      + '<h2>' + esc(BOOK[pg.ci].title) + '</h2>'
+      + paragraphs + '<div class="foot"><span>' + esc(active.vol) + '</span><span>' + (i + 1) + ' / ' + total + '</span></div>';
+  }
+  function makeFlip(book, start) {
+    var opts = { width: innerWidth, height: innerHeight, size: 'stretch',
       minWidth: 300, maxWidth: 1200, minHeight: 400, maxHeight: 2000,
-      usePortrait: true, showCover: false, mobileScrollSupport: false,
-      flippingTime: 650, maxShadowOpacity: 0.22, drawShadow: true,
-      swipeDistance: 12,
-      startPage: Math.min(pageIdx, pages.length - 1),
+      usePortrait: true, showCover: false, mobileScrollSupport: false, flippingTime: 650,
+      maxShadowOpacity: 0.22, drawShadow: true, swipeDistance: 12, startPage: start };
+    if (collectUI) {
+      var w = flipWrap.clientWidth || innerWidth, h = flipWrap.clientHeight || innerHeight;
+      var single = w < 760 || h < 500;
+      Object.assign(opts, {width:single?w:w/2,height:h,autoSize:false,minWidth:single?Math.floor(w/2)+2:300,maxWidth:1600,minHeight:200});
+    }
+    var f = new St.PageFlip(book,opts);
+    f.loadFromHTML(book.querySelectorAll('.pg'));
+    return f;
+  }
+  function buildFlip() {
+    var book = newBook();
+    book.innerHTML = pages.map(function (pg, i) {
+      return '<div class="pg">' + pageHTML(pg, i, pages.length) + '</div>';
+    }).join('');
+    flip = makeFlip(book, Math.max(0,Math.min(pageIdx, pages.length - 1)));
+    flip.on('flip', function (e) { pageIdx = e.data; if (collectUI) collectUI.dismiss(); });
+    if (collectUI) collectUI.paint();
+  }
+  function paginateCollection() {
+    var core = window.InkCollectCore;
+    var old = pages[pageIdx], pos = old && old.parts ? {ci:old.ci,pi:old.parts[0].pi,from:old.parts[0].from} : {ci:0,pi:0,from:0};
+    var book = newBook();
+    book.innerHTML = '<div class="pg"></div><div class="pg"></div>';
+    flip = makeFlip(book,0);
+    var rect = flip.getBoundsRect(), measure = document.createElement('div');
+    measure.className = 'pg reader-collect-measure';
+    measure.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:'+rect.pageWidth+'px;height:'+rect.height+'px';
+    document.body.appendChild(measure);
+    try {
+      pages = core.paginate(BOOK,collectAnchors,function(ci,parts) {
+        measure.innerHTML = pageHTML({ci:ci,parts:parts},888,888);
+        var last = measure.querySelector('p:last-of-type'), foot = measure.querySelector('.foot');
+        return !!last && last.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top-6;
+      }).map(function(p) {
+        p.paras = p.parts.map(function(s){return BOOK[p.ci].paras[s.pi].slice(s.from,s.to);});
+        return p;
+      });
+    } finally { measure.remove(); }
+    pageIdx = core.findPage(pages,pos);
+    buildFlip();
+  }
+  function initCollection(source) {
+    var conf = collectConfig.manifest, core = window.InkCollectCore;
+    if (!conf || !conf.enabled || !core || !window.InkCollectUI || !window.InkCollectAccount ||
+        !conf.collectibles.length || !source.sourceVersion || conf.sourceVersion !== source.sourceVersion) return;
+    var resolved = core.resolveAnchors(BOOK,conf,source.sourceVersion);
+    // Reject the whole manifest if any anchor is stale; never place stars on unintended text.
+    if (resolved.rejected.length) return;
+    collectAnchors = resolved;
+    collectSession = window.InkCollectAccount.create(collectConfig.apiBase);
+    collectUI = window.InkCollectUI.mount({
+      host:flipWrap,store:collectSession.store,seasonId:conf.seasonId,seasonLabel:conf.seasonLabel,target:conf.targetCount,
+      names:collectConfig.names,detailUrl:function(id){return '/codex/entry/'+encodeURIComponent(id)+'/';},
+      getFlip:function(){return flip;}
     });
-    flip.loadFromHTML(book.querySelectorAll('.pg'));
-    flip.on('flip', function (e) { pageIdx = e.data; });
+    document.documentElement.classList.add('reader-collect-layout');
+    collectSession.refresh();
   }
 
   function showReader() {
@@ -286,6 +358,7 @@ const bookData = Object.fromEntries(
     loadFlipLib(),
   ]).then(function (res) {
     BOOK = res[0].chapters;
+    initCollection(res[0]);
     paginate();
     loading.classList.add('gone');
     showReader();
@@ -365,7 +438,7 @@ const bookData = Object.fromEntries(
       var br = spineEl.getBoundingClientRect();
       rect = { left: br.left + br.width/2 - 17, top: br.top + br.height/2 - 156, width: 34, height: 312, rzDeg: 9 };
     }
-    window.closingBridge.setSpineImage('/img/spine-okuno.webp');
+    window.closingBridge.setSpineImage(active.spineImage || '');
     window.closingBridge.setTarget(rect);
   }
 
@@ -418,6 +491,7 @@ const bookData = Object.fromEntries(
   flipClose.addEventListener('click', function () {
     if (state !== 'reading' || !pages.length) return;
     state = 'closing'; root.classList.remove('is-reading');
+    if (collectUI) collectUI.dismiss();
     flipClose.style.display = 'none';
     var pg = pages[pageIdx];
     $('.chapter-title').textContent = BOOK[pg.ci].title;
@@ -520,7 +594,7 @@ const bookData = Object.fromEntries(
     var id = bk.dataset.id;
     if (!id || bridging) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (id === 'x-1') { clearOut(); showReader(); }
+      if (id === active.id) { clearOut(); showReader(); }
       else location.href = '/read/' + id;
       return;
     }
@@ -549,7 +623,7 @@ const bookData = Object.fromEntries(
       });
       fb.config.loadResources = function () {
         return Promise.all([
-          id === 'x-1' ? Promise.resolve()
+          id === active.id ? Promise.resolve()
             : fetch('/read/' + id, { credentials: 'same-origin' }).catch(function () {}),
           new Promise(function (r) { setTimeout(r, 2800); }),
         ]);
@@ -557,7 +631,7 @@ const bookData = Object.fromEntries(
       fb.config.onEnterReader = function () {
         clearTimeout(bridgeFallbackT);
         bridging = false;
-        if (id === 'x-1') {
+        if (id === active.id) {
           bookOpenEl.classList.remove('show');
           if (fb.unprepare) fb.unprepare();
           if (fb.replay) fb.replay();
@@ -583,7 +657,7 @@ const bookData = Object.fromEntries(
           bookOpenEl.classList.remove('show');
           if (fb.unprepare) fb.unprepare();
           if (fb.replay) fb.replay();
-          if (id === 'x-1') { clearOut(); showReader(); }
+          if (id === active.id) { clearOut(); showReader(); }
           else location.href = '/read/' + id;
         }
       }, 20000);
@@ -591,7 +665,7 @@ const bookData = Object.fromEntries(
       clearTimeout(bridgeFallbackT);
       bridging = false;
       var h = $('#shelfHint'); if (h) h.textContent = '开书失败: ' + (err && err.message || err);
-      if (id === 'x-1') { clearOut(); showReader(); }
+      if (id === active.id) { clearOut(); showReader(); }
       else location.href = '/read/' + id;
     });
   }

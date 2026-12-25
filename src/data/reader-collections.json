@@ -1,0 +1,11 @@
+{
+  "s1": {
+    "bookId": "s1-1",
+    "seasonId": "s1",
+    "seasonLabel": "第一季 · 启航篇",
+    "targetCount": 30,
+    "sourceVersion": null,
+    "enabled": false,
+    "collectibles": []
+  }
+}

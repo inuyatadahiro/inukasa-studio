@@ -20,6 +20,8 @@ export type Book = {
   cover?: string;
   /** 书脊图 */
   spineImage?: string;
+  /** 已批准公开的 R2 正文 JSON；无地址时只显示封面。 */
+  readerSource?: string;
   tone: [string, string];
   /** 程序化书脊的底色，有 spineImage 时只作为兜底 */
   spine: string;
@@ -73,6 +75,7 @@ export const shelfBooks: Book[] = [
   },
   {
     id: 'x-1',
+    readerSource: 'https://media.inukasastudio.com/books/okuno.json',
     title: '幕间 · 奥之细道',
     vol: '幕间物语',
     status: '连载中',

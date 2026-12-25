@@ -11,8 +11,8 @@ const { book } = Astro.props;
 ---
 
 <Base title={`${book.title} — 犬笠工作室`} description={`${book.title} · 在线阅读`} bare>
-  {book.id === 'x-1' ? (
-    <ReaderPipeline />
+  {book.readerSource ? (
+    <ReaderPipeline book={book} />
   ) : (
   <div class="page" id="page">
     <div class="atmo" aria-hidden="true"></div>

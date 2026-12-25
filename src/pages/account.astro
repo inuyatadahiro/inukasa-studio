@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import TopBar from '../components/TopBar.astro';
 import { shelfBooks } from '../data/books.ts';
 import { currentUser as me } from '../data/user.ts';
+import readerCollections from '../data/reader-collections.json';
+const codexTarget = readerCollections.s1.targetCount;
+const collectionEnabled = Boolean(readerCollections.s1.enabled && readerCollections.s1.sourceVersion && readerCollections.s1.collectibles.length);
 
 /**
  * 账户中心
@@ -49,7 +52,7 @@ const collection = [
         key: 'codex',
         title: '设定集收集进度',
         got: 0,
-        total: 30,
+        total: codexTarget,
         kind: 'bar' as const,
         tip: '在正文阅读中收集闪烁的星光吧，解锁对应人物 / 事件 / 神器的设定集哦。可在设定集板块浏览已解锁的设定集内容。',
       },
@@ -212,14 +215,14 @@ const devices = [{ name: '当前设备', place: '当前会话', time: '正在使
           </div>
 
           <!-- ============ 收藏 ============ -->
-          <div class="pane" data-pane="collection" role="tabpanel">
+          <div class="pane" data-pane="collection" role="tabpanel" data-collection-enabled={String(collectionEnabled)} data-codex-target={codexTarget}>
             <header class="pane__head">
               <h2 class="pane__title">收藏</h2>
             </header>
 
             {
               collection.map((s) => (
-                <section class="season" data-open={String(s.open)}>
+                <section class="season" data-open={String(s.open)} data-collection-season="s1">
                   <button class="season__head" type="button" data-season-toggle aria-expanded={String(s.open)}>
                     <span class="season__titles">
                       <span class="season__cn">
@@ -252,7 +255,7 @@ const devices = [{ name: '当前设备', place: '当前会话', time: '正在使
                   <div class="season__body">
                     <div class="season__inner">
                       {s.groups.map((g) => (
-                        <div class="cgroup">
+                        <div class="cgroup" data-collection-kind={g.key}>
                           <div class="cgroup__top">
                             <p class="cgroup__title">{g.title}</p>
                             <p class="cgroup__count">
@@ -1853,6 +1856,10 @@ const devices = [{ name: '当前设备', place: '当前会话', time: '正在使
   }
 </style>
 
+{collectionEnabled ? <>
+  <script is:inline src="/js/reader-collect-core.js?v=1"></script>
+  <script is:inline src="/js/reader-collect-account.js?v=1"></script>
+</> : null}
 <script>
   /* ---------- 工具 ---------- */
   const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
@@ -1973,6 +1980,25 @@ const devices = [{ name: '当前设备', place: '当前会话', time: '正在使
     paintCount();
   };
 
+  let collectionSession: any = null;
+  const loadCollection = () => {
+    const pane = document.querySelector<HTMLElement>('[data-collection-enabled="true"]');
+    const g = window as any;
+    if (!pane || !meData || !g.InkCollectAccount || collectionSession) return;
+    collectionSession = g.InkCollectAccount.create(API_BASE);
+    const store = collectionSession.store;
+    const paint = () => {
+      if (!store.uid || String(store.uid) !== String(meData?.uid)) return;
+      const group = pane.querySelector<HTMLElement>('[data-collection-kind="codex"]');
+      if (!group) return;
+      const target=Number(pane.dataset.codexTarget || 30);
+      const count = Math.min(target,store.count('s1'));
+      const label=group.querySelector('.cgroup__count'); if(label)label.textContent=count+' / '+target;
+      group.querySelectorAll('.cbar__seg').forEach((s,i)=>s.classList.toggle('is-on',i<count));
+      const total = pane.querySelector('.season__count b'); if(total)total.textContent=String(count);
+    };
+    store.subscribe(paint); collectionSession.refresh().then(paint);
+  };
   const loadProfile = async () => {
     const t = authToken();
     if (!t) {
@@ -1991,6 +2017,7 @@ const devices = [{ name: '当前设备', place: '当前会话', time: '正在使
       }
       meData = d.profile as Profile;
       paintProfile(meData);
+      loadCollection();
     } catch {
       toast('网络不通，资料没加载出来');
     }
