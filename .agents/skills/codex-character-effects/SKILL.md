@@ -105,3 +105,5 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 新角色优先独立 JSON：`src/data/codex-character/<id>.json`，包括 entry、character、terms、effect、theme；在 `codex.ts` 与 `codex-character-data.ts` 注册，共用原角色模板，不复制 HTML。人物主体名用于索引和大标题，长别名用 character.alternateName 独立小字层。
 - 作者故障字（Zalgo）原始 Unicode 必须在资料 JSON 中原样保存。页面标题别名、基础字段、人物简介调用共享 `glitchMarkup`：异常叠加组合字符转换为普通字与有界 CSS 错位、细碎横纹，不依赖终端特殊字形，不显示大量方块；正常重音、文字和作者的 █ 遮挡原样保留。不得借渲染修复擅自补写隐藏设定。其他角色的对应字段自动复用。
 - EX—未知表示无法判定的阶级，调用已有彩虹至暗灰特效；不等于 EX∞超越！。无现成效果文本的复用词条待作者确认，不猜数值。
+
+- 幸运 A++ 共用效果：幸运 +15，闪避率额外增加 5%；`幸运（孩童）` 使用此模板。若作者明确另设变体，则按原稿。
