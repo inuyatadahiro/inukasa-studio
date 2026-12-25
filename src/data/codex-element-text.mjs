@@ -1,0 +1,54 @@
+/** Semantic inline element colors, independent from rank plaques and portrait/weapon badges.
+ * The renderer receives plain authored text, escapes it, and only wraps explicit mechanical terms.
+ */
+export function elementTextMarkup(value) {
+  const text=String(value??'');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const keys={
+    '火':'fire','火焰':'fire','雷':'lightning','雷电':'lightning','风':'wind','水':'water','冰':'ice',
+    '光':'light','暗':'dark','空间':'space','土':'earth','精神':'psychic','无':'none',
+    '明晦':'minghui','明·晦':'minghui','明・晦':'minghui','明、晦':'minghui','明':'ming','晦':'hui',
+    '净':'pure','毒':'poison'
+  };
+  const names=Object.keys(keys).sort((a,b)=>b.length-a.length).join('|');
+  const explicit='(?:'+names+')[ \\t]*(?:属性(?:[ \\t]*(?:元素精通|伤害|攻击力|攻击|抗性))?|元素精通)';
+  // Only known short forms of mechanical stats; ordinary story nouns like 火焰、雷电、空间 remain plain.
+  const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)';
+  const list='(?:'+names+')(?:[ \\t]*(?:与|和|、|＋|\\+|/)[ \\t]*(?:'+names+'))+';
+  const masteryList='元素精通[ \\t]*[（(]'+list+'[）)]';
+  const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short,'gu');
+  const mark=(word,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+esc(word)+'</span>';
+  const nameRe=new RegExp('^(?:'+names+')','u'), listRe=new RegExp(names,'gu');
+  const markList=(part)=>{
+    let out='',i=0;
+    // For list expressions the prefix/suffix are generic mechanics, only element names are colored.
+    for(const token of part.matchAll(listRe)){
+      out+=esc(part.slice(i,token.index))+mark(token[0],keys[token[0]]);
+      i=token.index+token[0].length;
+    }
+    return out+esc(part.slice(i));
+  };
+  let result='',start=0;
+  for(const m of text.matchAll(re)){
+    result+=esc(text.slice(start,m.index));
+    const term=m[0];
+    if(term.startsWith('元素精通')||term.startsWith('取'))result+=markList(term);
+    else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
+    start=m.index+term.length;
+  }
+  return result+esc(text.slice(start));
+}
+const palette = {
+  fire:['#aa302b','#ff9690'],lightning:['#6844b9','#c8aeff'],wind:['#16715c','#83e3b4'],
+  water:['#1266a2','#80c8ff'],ice:['#116b83','#9de9ff'],light:['#8d6206','#ffe08b'],
+  dark:['#59338e','#d4a7ff'],space:['#5146a5','#aebdff'],earth:['#835327','#e9bc84'],
+  psychic:['#8f3975','#f0a9db'],none:['#5f687b','#c4c9dd'],minghui:['#4d536e','#d3d6ef'],
+  ming:['#735d31','#fff1c3'],hui:['#57436c','#c6b3e8'],pure:['#185bbf','#85d9ff'],poison:['#49721d','#b8e888']
+};
+const rules = i=>Object.entries(palette).map(([key,colors])=>'.codex-element-text[data-element-text="'+key+'"]{--element-text-color:'+colors[i]+'}').join('\n');
+export const elementTextCss = '.codex-element-text{color:var(--element-text-color,currentColor);font-weight:600}\n'+rules(0)
+  +'\n@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .codex-element-text{color:var(--element-text-color,currentColor)}'+rules(1).replaceAll('.codex-element-text',':root:not([data-theme="light"]) .codex-element-text')+'}\n'
+  +rules(1).replaceAll('.codex-element-text',':root[data-theme="dark"] .codex-element-text')
+  +'\n@media(forced-colors:active){.codex-element-text{color:CanvasText;font-weight:700}}\n';
+export const elementTextScript='const elementTextMarkup = '+elementTextMarkup.toString()+';\n';

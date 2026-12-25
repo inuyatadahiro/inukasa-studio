@@ -2,6 +2,7 @@
  * Design folder remains independent; future unpublished drafts are not automatically published.
  */
 import { rankSystemScript } from './codex-rank-system.mjs';
+import { elementTextScript, elementTextCss } from './codex-element-text.mjs';
 import { entries, type CodexEntry } from './codex';
 import { getCharacterBadge, getCharacterBadgeMarkup, getRankFxMarkup } from './codex-character-badges';
 import { characterEffectCss, elementPresets } from './codex-character-effects';
@@ -62,9 +63,9 @@ export function renderCodexRelic(entry: CodexEntry) {
   const rankFx = Object.fromEntries((Object.keys(elementPresets) as CharacterElement[]).map(effect=>[effect,getRankFxMarkup('EX∞',effect)]));
   const context = JSON.stringify({links,seasonHref:'/codex/'+encodeURIComponent(entry.season),currentQuality:entry.quality||'',qualityNote:entry.qualityNote||'',qualityEffect:entry.qualityEffect||'',badges,rankFx}).replace(/</g,'\\u003c');
   const body = '<main id="app"></main>' +
-    script(rankSystemScript+'window.CODEX_LORE_CONTEXT='+context+';') +
+    script(rankSystemScript+elementTextScript+'window.CODEX_LORE_CONTEXT='+context+';') +
     script(loreRuntime) + script(loreArt) + script(data) + script(artifactLayout) +
     script(getCharacterBadge('fire', false).script) +
     script("LORE.mount('artifact',document.getElementById('app'));");
-  return { css:loreCss + "\n" + characterEffectCss, body };
+  return { css:loreCss + "\n" + elementTextCss + "\n" + characterEffectCss, body };
 }

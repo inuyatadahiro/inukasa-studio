@@ -11,8 +11,8 @@
       ? `<div class="plist">${d.passives.map(p => `
           <div class="prow af-trait">
             ${LORE.term(p.term)}
-            <p class="af-effect">${esc(p.note)}</p>
-            ${p.origin ? `<p class="af-origin">${esc(p.origin)}</p>` : ''}
+            <p class="af-effect">${LORE.elementText(p.note)}</p>
+            ${p.origin ? `<p class="af-origin">${LORE.elementText(p.origin)}</p>` : ''}
           </div>`).join('')}</div>`
       : `<div class="af-empty">
           <b>${esc(d.emptyPassiveTitle || (d.key === 'origin' ? '未觉醒' : '暂无资料'))}</b>
