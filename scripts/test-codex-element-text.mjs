@@ -15,7 +15,7 @@ assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("净属性")')
 assert.equal(markup('物理伤害'),span(damage('物理伤害','physical'),'physical'));
 assert.equal(markup('视为物理、可暴击'),'视为'+span(damage('物理','physical'),'physical')+'、可'+combat('暴击','crit'));
 assert.equal(markup('物理学与无属性'),'物理学与'+span('无属性','none'));
-for(const [label,key] of [['毒属性伤害','poison'],['净属性伤害','pure'],['火属性伤害','fire'],['火焰伤害','fire'],['雷电伤害','lightning'],['雷攻击','lightning']])assert.equal(markup(label),span(damage(label,'elemental'),key));
+for(const [label,key] of [['毒属性伤害','poison'],['净属性伤害','pure'],['火属性伤害','fire'],['火焰伤害','fire'],['地火伤害','fire'],['雷电伤害','lightning'],['雷攻击','lightning']])assert.equal(markup(label),span(damage(label,'elemental'),key));
 assert.equal(markup('元素攻击力，物理攻击力，火属性，火抗性'),combat('元素攻击力','atk')+'，'+span(combat('物理攻击力','atk'),'physical')+'，'+span('火属性','fire')+'，'+span(combat('火抗性','resistance'),'fire'));
 assert.equal(markup('元素伤害、物理伤害'),damage('元素伤害','elemental')+'、'+span(damage('物理伤害','physical'),'physical'));
 assert.equal(markup('元素攻击'),damage('元素攻击','elemental'));
@@ -41,6 +41,8 @@ for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
 assert.equal(markup('幸运、闪避、免疫、净属性、毒属性'),combat('幸运','luck')+'、'+combat('闪避','dodge')+'、'+combat('免疫','immune')+'、'+span('净属性','pure')+'、'+span('毒属性','poison'));
 assert.equal(markup('幸运+15，闪避率额外增加5%，免疫／豁免／无敌'),combat('幸运','luck')+'+15，'+combat('闪避率','dodge')+'额外增加5%，'+combat('免疫','immune')+'／'+combat('豁免','immunity')+'／'+combat('无敌','invincible'));
 assert.equal(markup('50 点元素自适应力，元素自适应'), '50 点'+combat('元素自适应力','adaptability')+'，'+combat('元素自适应','adaptability'));
+assert.equal(markup('免疫地火伤害，无法被火焰伤害致死'),combat('免疫','immune')+span(damage('地火伤害','elemental'),'fire')+'，无法被'+span(damage('火焰伤害','elemental'),'fire')+'致死');
+assert.equal(markup('地火涌动，地面火光'),'地火涌动，地面火光');
 assert.equal(markup('传导伤害、连锁伤害、连锁'),combat('传导伤害','conducted')+'、'+combat('连锁伤害','conducted')+'、'+combat('连锁','conducted'));
 assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','crit')+'+5%, '+combat('暴击率','crit')+'+10%');
 assert.equal(markup('无敌、豁免、传导伤害、恐惧、畏惧'),combat('无敌','invincible')+'、'+combat('豁免','immunity')+'、'+combat('传导伤害','conducted')+'、'+combat('恐惧','fear')+'、'+combat('畏惧','dread'));

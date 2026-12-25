@@ -6,7 +6,7 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
   const text=String(value??'');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const keys={
-    '火':'fire','火焰':'fire','雷':'lightning','雷电':'lightning','风':'wind','水':'water','冰':'ice',
+    '火':'fire','火焰':'fire','地火':'fire','雷':'lightning','雷电':'lightning','风':'wind','水':'water','冰':'ice',
     '光':'light','暗':'dark','空间':'space','土':'earth','精神':'psychic','无':'none',
     '明晦':'minghui','明·晦':'minghui','明・晦':'minghui','明、晦':'minghui','明':'ming','晦':'hui',
     '净':'pure','毒':'poison'
@@ -14,7 +14,7 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
   const names=Object.keys(keys).sort((a,b)=>b.length-a.length).join('|');
   const explicit='(?:'+names+')[ \\t]*(?:属性(?:[ \\t]*(?:元素精通|伤害|攻击力|攻击|抗性))?|元素精通)';
   // Only known short forms of mechanical stats; ordinary story nouns like 火焰、雷电、空间 remain plain.
-  const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)|(?:火焰|雷电)伤害';
+  const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)|(?:地火|火焰|雷电)伤害';
   const list='(?:'+names+')(?:[ \\t]*(?:与|和|、|＋|\\+|/)[ \\t]*(?:'+names+'))+';
   const masteryList='元素精通[ \\t]*[（(]'+list+'[）)]';
   const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
