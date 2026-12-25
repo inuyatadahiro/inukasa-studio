@@ -25,7 +25,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,52);
+assert.equal(Object.keys(combatIconRegistry).length,54);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
@@ -44,14 +44,19 @@ assert.equal(markup('50 点元素自适应力，元素自适应'), '50 点'+comb
 assert.equal(markup('免疫地火伤害，无法被火焰伤害致死'),combat('免疫','immune')+span(damage('地火伤害','elemental'),'fire')+'，无法被'+span(damage('火焰伤害','elemental'),'fire')+'致死');
 assert.equal(markup('地火涌动，地面火光'),'地火涌动，地面火光');
 assert.equal(markup('传导伤害、连锁伤害、连锁'),combat('传导伤害','conducted')+'、'+combat('连锁伤害','conducted')+'、'+combat('连锁','conducted'));
-assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','crit')+'+5%, '+combat('暴击率','crit')+'+10%');
+assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','crit_damage')+'+5%, '+combat('暴击率','crit')+'+10%');
 assert.equal(markup('无敌、豁免、传导伤害、恐惧、畏惧'),combat('无敌','invincible')+'、'+combat('豁免','immunity')+'、'+combat('传导伤害','conducted')+'、'+combat('恐惧','fear')+'、'+combat('畏惧','dread'));
 // V3: common aliases, semantic boundaries and original terminology.
 assert.equal(markup('三速 +5%，移动速度 +10%，攻击速度 +10%，施放速度 +4%'),combat('三速','triple_speed')+' +5%，'+combat('移动速度','move_speed')+' +10%，'+combat('攻击速度','attack_speed')+' +10%，'+combat('施放速度','cast_speed')+' +4%');
 assert.equal(markup('CD0 秒，架势冷却时间 0 秒，ABCD），精神属性与精神力'),combat('CD','cooldown')+'0 秒，架势'+combat('冷却时间','cooldown')+' 0 秒，ABCD），'+span('精神属性','psychic')+'与'+combat('精神力','spirit'));
-assert.equal(markup('生命值回复、生命值、护甲削弱、负面效果的持续时间、投掷范围'),combat('生命值回复','healing')+'、'+combat('生命值','hp')+'、'+combat('护甲削弱','armor_break')+'、'+combat('负面效果的持续时间','debuff_duration')+'、'+combat('投掷范围','attack_range'));
+assert.equal(markup('生命值回复、生命值、护甲削弱、负面效果的持续时间、投掷范围'),combat('生命值回复','healing')+'、'+combat('生命值','hp')+'、'+combat('护甲削弱','armor_weaken')+'、'+combat('负面效果的持续时间','debuff_duration')+'、'+combat('投掷范围','attack_range'));
 assert.equal(markup('雷电反弹、伤害反弹、反弹雷电'), '雷电反弹、'+combat('伤害反弹','reflect')+'、反弹雷电');
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("命中率、精神力、三速")'),combat('命中率','accuracy')+'、'+combat('精神力','spirit')+'、'+combat('三速','triple_speed'));
+assert.equal(markup('暴击率、暴击伤害、暴伤、破甲、护甲削弱'),combat('暴击率','crit')+'、'+combat('暴击伤害','crit_damage')+'、'+combat('暴伤','crit_damage')+'、'+combat('破甲','armor_break')+'、'+combat('护甲削弱','armor_weaken'));
+assert.equal(markup('所有物理伤害永久削弱敌人 2% 护甲（最多叠加至 16%）'),'所有'+span(damage('物理伤害','physical'),'physical')+'永久'+combat('削弱','armor_weaken')+'敌人 2% 护甲（最多叠加至 16%）');
+assert.equal(markup('降低目标的 10% 护甲；削弱敌人攻击力，降低速度'),combat('降低','armor_weaken')+'目标的 10% 护甲；削弱敌人'+combat('攻击力','atk')+'，降低速度');
+assert.equal(markup('削弱敌人 2% 护甲',false),'削弱敌人 2% 护甲');
+assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("削弱敌人 2% 护甲、暴击伤害")'),combat('削弱','armor_weaken')+'敌人 2% 护甲、'+combat('暴击伤害','crit_damage'));
 assert.equal(markup('暴击之章',false),'暴击之章');
 assert.equal(markup('雷属性元素精通',false),span('雷属性元素精通','lightning'));
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("暴击率")'),combat('暴击率','crit'));

@@ -1,4 +1,4 @@
-// V3 SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets. ID is the filename stem.
+// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -8,7 +8,8 @@ export const combatIconRegistry = {
   attack_speed: {label:'攻击速度',aliases:['攻速']},
   cast_speed: {label:'释放速度',aliases:['施法速度','施放速度','技能释放速度','技能施放速度']},
   move_speed: {label:'移动速度',aliases:['移速']},
-  crit: {label:'暴击率',aliases:['暴击伤害','暴击','暴伤']},
+  crit: {label:'暴击率',aliases:['暴击','暴率']},
+  crit_damage: {label:'暴击伤害',aliases:['暴伤']},
   status_resist: {label:'异常抗性',aliases:['异常状态抗性','状态异常抗性']},
   poise: {label:'抗打断',aliases:['抗打断能力','抗打断值']},
   mastery: {label:'元素精通',aliases:[]},
@@ -46,7 +47,8 @@ export const combatIconRegistry = {
   spirit: {label:'精神力',aliases:[]},
   cooldown: {label:'冷却时间',aliases:['技能冷却时间','CD']},
   healing: {label:'生命值回复',aliases:['生命值恢复','生命回复','生命恢复','回复生命值','恢复生命值']},
-  armor_break: {label:'护甲削弱',aliases:['削弱护甲','护甲降低','降低护甲']},
+  armor_break: {label:'破甲',aliases:[]},
+  armor_weaken: {label:'护甲削弱',aliases:['削弱护甲','护甲降低','降低护甲']},
   knockup: {label:'击飞',aliases:['击飞状态']},
   special_attack: {label:'特攻',aliases:[]},
   load: {label:'负重上限',aliases:[]},

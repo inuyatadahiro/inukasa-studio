@@ -20,7 +20,9 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
   const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
   // Physical damage is a damage class, not the none element; only explicit mechanical uses are colored.
   const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+combatPattern+')':''),'gu');
+  // Preserve authored word order: only mark the verb when its explicit object is armour.
+  const armorContext='(?:削弱|降低)(?=[ \\t]*(?:(?:敌人|目标|对方|敌方)的?[ \\t]*)?(?:[+-]?\\d+(?:\\.\\d+)?[ \\t]*[%％]?[ \\t]*)?护甲)';
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+combatPattern+')|'+armorContext:''),'gu');
   const damageLabel=(word,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const combatLabel=(word,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const isDamage=word=>/(?:伤害|攻击)$/.test(word);
@@ -50,6 +52,7 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
     else if(term==='视为物理')result+='视为'+mark('物理','physical',true);
     else if(term.startsWith('物理') && !/[／/与]/.test(term))result+=mark(term,'physical');
     else if(term==='元素伤害'||term==='元素攻击')result+=damageLabel(term,'elemental');
+    else if(includeCombat && (term==='削弱'||term==='降低'))result+=combatLabel(term,'armor_weaken');
     else if(includeCombat && Object.prototype.hasOwnProperty.call(combatLookup,term))result+=combatLabel(term,combatLookup[term]);
     else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
     start=m.index+term.length;
