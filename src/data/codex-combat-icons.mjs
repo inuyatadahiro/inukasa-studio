@@ -13,7 +13,7 @@ export const combatIconRegistry = {
   poise: {label:'抗打断',aliases:['抗打断能力','抗打断值']},
   mastery: {label:'元素精通',aliases:[]},
   true_damage: {label:'真实伤害',aliases:['真伤']},
-  conducted: {label:'传导伤害',aliases:[]},
+  conducted: {label:'传导伤害',aliases:['连锁伤害','连锁']},
   dot: {label:'持续伤害',aliases:['持续性伤害']},
   execute: {label:'斩杀',aliases:[]},
   slow: {label:'减速',aliases:['减速状态']},
