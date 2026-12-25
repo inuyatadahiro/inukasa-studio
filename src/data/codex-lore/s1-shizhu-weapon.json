@@ -1,0 +1,131 @@
+{
+  "entry": {
+    "id": "s1-shizhu-weapon",
+    "season": "s1",
+    "category": "relic",
+    "name": "势竹",
+    "quality": "A++超越",
+    "alias": [
+      "セイチク",
+      "七丁之剑"
+    ],
+    "summary": "菅旬年轻时赠送给武顷的一把逆手刃快刀，刀身由钨钢打造，硬度较高。",
+    "unlocked": true,
+    "tags": [
+      "神器",
+      "明晦",
+      "胁差"
+    ]
+  },
+  "elements": [
+    "minghui"
+  ],
+  "states": [
+    {
+      "key": "current",
+      "stateTag": "当前状态",
+      "label": "胁差（对武顷而言）",
+      "element": "minghui",
+      "seal": "竹",
+      "ghost": "势竹",
+      "glow": "100,116,139",
+      "kana": "セイチク",
+      "aliases": [
+        "七丁之剑"
+      ],
+      "image": "",
+      "artist": "",
+      "facts": [
+        [
+          "铸造者",
+          "未知（由菅旬赠予）"
+        ],
+        [
+          "产地",
+          "未知（疑似东之国相竹地区）"
+        ],
+        [
+          "材质",
+          "木制刀鞘与刀柄，无刀镡的逆手刃快刀。"
+        ],
+        [
+          "现持有者",
+          {
+            "link": "武顷"
+          }
+        ]
+      ],
+      "specs": [
+        [
+          "尺寸",
+          "108cm",
+          false
+        ],
+        [
+          "类型",
+          "胁差（对武顷而言）",
+          false
+        ],
+        [
+          "外观",
+          "木色直刀，刀身没有明显的蚀刻铭文，没有刀镡和刀绳，常年被武顷配挂在腰间。",
+          false
+        ]
+      ],
+      "traitKeys": [
+        "beichen",
+        "bodhisattva",
+        "star-king"
+      ],
+      "materials": [
+        [
+          "钨钢合金",
+          "锻造龙骨",
+          "A-"
+        ],
+        [
+          "竹与木材",
+          "制作刀鞘与刀柄",
+          "B"
+        ]
+      ],
+      "materialsSubtitle": "构成神器的材料",
+      "legend": [
+        "武顷与菅旬年轻时由菅旬赠予的逆手刃，武顷佩戴至今。"
+      ],
+      "timelineSubtitle": "传承记录",
+      "timeline": [
+        {
+          "name": "菅旬",
+          "role": "赠予",
+          "cls": "gold"
+        },
+        {
+          "name": "武顷",
+          "role": "当前持有者",
+          "cls": "accent"
+        }
+      ]
+    }
+  ],
+  "terms": {
+    "beichen": {
+      "name": "北辰妙剑七剑术",
+      "rank": "EX++",
+      "kind": "附带词条",
+      "desc": "未知"
+    },
+    "bodhisattva": {
+      "name": "妙剑北辰大菩萨",
+      "rank": "E-",
+      "kind": "附带词条",
+      "desc": "未知"
+    },
+    "star-king": {
+      "name": "尊星之王·妙剑北辰大菩萨！！！",
+      "rank": "EX-未知",
+      "kind": "附带词条",
+      "desc": "无法判定的阶级 势竹碎为七枚碎片（无明、晦、小叶、宫商、汏羽、大纬，经天），攻击升变为净属性（视为物理、可暴击、无视闪避，仅免疫 / 豁免可抵消）"
+    }
+  }
+}

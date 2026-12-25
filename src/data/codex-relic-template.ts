@@ -12,6 +12,7 @@ import artifactLayout from './codex-lore/artifact-layout.js?raw';
 import inaWeaponData from './codex-lore/ina-weapon-data.js?raw';
 import akashaWeaponData from './codex-lore/akasha-weapon-data.js?raw';
 import featherArtifact from './codex-lore/s1-haishihagiri-weapon.json';
+import shizhuArtifact from './codex-lore/s1-shizhu-weapon.json';
 import type { CharacterElement } from './codex-character-effects';
 
 /** New artifacts can be pure JSON, with authored links and shared term references.
@@ -42,6 +43,7 @@ const publishedArtifactData: Record<string,{data:string, elements: CharacterElem
   's1-akasha-weapon': {data:akashaWeaponData,elements:['space']},
   // Author approved the full JSON record, 2026-12-25 JST.
   's1-haishihagiri-weapon': {data:jsonArtifactScript(featherArtifact),elements:featherArtifact.elements as CharacterElement[]},
+  's1-shizhu-weapon': {data:jsonArtifactScript(shizhuArtifact),elements:shizhuArtifact.elements as CharacterElement[]},
 };
 const script = (code: string) => '<script>' + code.replace(/<\/script/gi,'<\\/script') + '</script>';
 
