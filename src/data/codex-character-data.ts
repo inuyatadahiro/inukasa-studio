@@ -1,5 +1,6 @@
 /** Keep new character records as data, independent of the shared renderer. */
 import palu from './codex-character/s1-palu.json';
+import wuqing from './codex-character/s1-wuqing.json';
 import type { CharacterElement } from './codex-character-effects';
 import { characterThemes } from './codex-character-effects';
 
@@ -24,4 +25,8 @@ function parseCharacterData(data: CharacterData) {
     artist: 'document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",\x60<div class="artist-credit">画师：暂时没有预约画师，请等待后续更新</div>\x60)'
   };
 }
-export const jsonCharacterProfiles = { [palu.entry.id]: parseCharacterData(palu) };
+const records = [palu, wuqing] as const;
+export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [record.entry.id, parseCharacterData(record)]));
+/** An authored name/element may precede the full artifact dossier; no invented link or grade. */
+export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => record.weapon ? [[record.entry.id, record.weapon]] : [])) as Record<string, {name:string; element:CharacterElement}>;
+
