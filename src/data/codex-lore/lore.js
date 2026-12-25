@@ -14,7 +14,7 @@
     const t = LORE.terms[key];
     if (!t) return `<button class="term" type="button" data-term="${esc(key)}" data-rank="E"><span class="rk">?</span><span class="nm">${esc(key)}</span></button>`;
     const r = rank(t.rank,t.rankEffect);
-    return `<button class="term" type="button" data-term="${esc(key)}" ${r.attrs}><span class="rk">${r.content}</span><span class="nm">${LORE.elementText(t.name)}</span></button>`;
+    return `<button class="term" type="button" data-term="${esc(key)}" ${r.attrs}><span class="rk">${r.content}</span><span class="nm">${LORE.elementText(t.name,false)}</span></button>`;
   };
   LORE.rank = (value, effect) => { const r=rank(value,effect);return `<span class="rkb" ${r.attrs}>${r.content}</span>`; };
   LORE.gradeOf = v => v >= 98 ? 'EX' : v >= 88 ? 'A++' : v >= 75 ? 'A+' : v >= 60 ? 'A' : v >= 40 ? 'B' : v >= 20 ? 'C' : 'E';
@@ -54,7 +54,7 @@
       if(r.transcendent)tip.dataset.rankTranscendent='true';else delete tip.dataset.rankTranscendent;
       tip.style.setProperty('--c', `var(${colorVar[r.base] || '--r-E'})`);
       tip.innerHTML = t ? `
-        <div class="th"><b>${LORE.elementText(t.name)}</b><span class="rk" ${r.base === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${r.content}</span><span class="kind">${esc(t.kind || '')}</span></div>
+        <div class="th"><b>${LORE.elementText(t.name,false)}</b><span class="rk" ${r.base === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${r.content}</span><span class="kind">${esc(t.kind || '')}</span></div>
         <p>${LORE.elementText(t.desc || '')}</p>${r.observation?`<p class="rank-observation-note">${esc(r.observation)}</p>`:''}
         ${t.effects && t.effects.length ? `<ul>${t.effects.map(([a, b]) => `<li><span>${LORE.elementText(a)}</span><span>${LORE.elementText(b)}</span></li>`).join('')}</ul>` : ''}`
         : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;

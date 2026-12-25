@@ -2,19 +2,21 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script,runInNewContext} from 'node:vm';
 import {elementTextMarkup as markup,elementTextScript,elementTextCss} from '../src/data/codex-element-text.mjs';
+import {combatIconRegistry,combatIconLookup} from '../src/data/codex-combat-icons.mjs';
 const span=(label,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+label+'</span>';
 const damage=(label,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+label+'</span>';
-for(const [label,key] of [['火属性','fire'],['火焰元素精通','fire'],['雷属性元素精通','lightning'],['净属性','pure'],['明·晦属性','minghui'],['无属性','none'],['风元素精通','wind'],['冰伤承受','ice'],['火攻击力','fire']])assert.equal(markup(label),span(label,key));
-assert.equal(markup('火焰照亮空间，雷电划过天空；元素精通、元素伤害。'),'火焰照亮空间，雷电划过天空；元素精通、'+damage('元素伤害','elemental')+'。');
-assert.equal(markup('当元素精通（雷与火）总和 >100，取雷与火中最大者'), '当元素精通（'+span('雷','lightning')+'与'+span('火','fire')+'）总和 &gt;100，取'+span('雷','lightning')+'与'+span('火','fire')+'中最大者');
+const combat=(label,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+label+'</span>';
+for(const [label,key] of [['火属性','fire'],['火焰元素精通','fire'],['雷属性元素精通','lightning'],['净属性','pure'],['明·晦属性','minghui'],['无属性','none'],['风元素精通','wind'],['冰伤承受','ice'],['火攻击力','fire']])assert.equal(markup(label),span(label.endsWith('元素精通')?combat(label,'mastery'):label.endsWith('攻击力')?combat(label,'atk'):label,key));
+assert.equal(markup('火焰照亮空间，雷电划过天空；元素精通、元素伤害。'),'火焰照亮空间，雷电划过天空；'+combat('元素精通','mastery')+'、'+damage('元素伤害','elemental')+'。');
+assert.equal(markup('当元素精通（雷与火）总和 >100，取雷与火中最大者'), '当'+combat('元素精通','mastery')+'（'+span('雷','lightning')+'与'+span('火','fire')+'）总和 &gt;100，取'+span('雷','lightning')+'与'+span('火','fire')+'中最大者');
 assert.equal(markup('<img onerror="x">净属性&'), '&lt;img onerror=&quot;x&quot;&gt;'+span('净属性','pure')+'&amp;');
 assert.equal(markup('未知属性，黑猫与狗'), '未知属性，黑猫与狗');
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("净属性")'),span('净属性','pure'));
 assert.equal(markup('物理伤害'),span(damage('物理伤害','physical'),'physical'));
-assert.equal(markup('视为物理、可暴击'),'视为'+span(damage('物理','physical'),'physical')+'、可暴击');
+assert.equal(markup('视为物理、可暴击'),'视为'+span(damage('物理','physical'),'physical')+'、可'+combat('暴击','crit'));
 assert.equal(markup('物理学与无属性'),'物理学与'+span('无属性','none'));
 for(const [label,key] of [['毒属性伤害','poison'],['净属性伤害','pure'],['火属性伤害','fire'],['火焰伤害','fire'],['雷电伤害','lightning'],['雷攻击','lightning']])assert.equal(markup(label),span(damage(label,'elemental'),key));
-assert.equal(markup('元素攻击力，物理攻击力，火属性，火抗性'),'元素攻击力，'+span('物理攻击力','physical')+'，'+span('火属性','fire')+'，'+span('火抗性','fire'));
+assert.equal(markup('元素攻击力，物理攻击力，火属性，火抗性'),combat('元素攻击力','atk')+'，'+span(combat('物理攻击力','atk'),'physical')+'，'+span('火属性','fire')+'，'+span(combat('火抗性','resistance'),'fire'));
 assert.equal(markup('元素伤害、物理伤害'),damage('元素伤害','elemental')+'、'+span(damage('物理伤害','physical'),'physical'));
 assert.equal(markup('元素攻击'),damage('元素攻击','elemental'));
 assert.match(elementTextCss,/width:min\(1em,16px\)/);
@@ -23,6 +25,25 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
+assert.equal(Object.keys(combatIconRegistry).length,36);
+for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
+ const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
+ assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
+ assert.ok(elementTextCss.includes('/codex/combat-icons/'+id+'.svg'));
+ for(const term of [label,...aliases]){
+  assert.equal(combatIconLookup[term],id);
+  const rendered=markup(term);
+  assert.ok(rendered.includes('data-skill-icon="'+id+'"'),term);
+  assert.equal((rendered.match(/data-skill-icon=/g)||[]).length,1,term);
+  assert.equal(rendered.replace(/<[^>]*>/g,''),term);
+ }
+}
+assert.equal(markup('闪避、连锁、免疫、净属性、毒属性'), '闪避、连锁、免疫、'+span('净属性','pure')+'、'+span('毒属性','poison'));
+assert.equal(markup('暴击伤害+5%, 暴击率+10%'),combat('暴击伤害','crit')+'+5%, '+combat('暴击率','crit')+'+10%');
+assert.equal(markup('无敌、豁免、传导伤害、恐惧、畏惧'),combat('无敌','invincible')+'、'+combat('豁免','immunity')+'、'+combat('传导伤害','conducted')+'、'+combat('恐惧','fear')+'、'+combat('畏惧','dread'));
+assert.equal(markup('暴击之章',false),'暴击之章');
+assert.equal(markup('雷属性元素精通',false),span('雷属性元素精通','lightning'));
+assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("暴击率")'),combat('暴击率','crit'));
 const luminance=hex=>{const rgb=hex.match(/../g).slice(-3).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
 const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 const pure=[...elementTextCss.matchAll(/data-element-text="pure"\]\{--element-text-color:#([0-9a-f]{6})\}/g)].map(x=>x[1]);
@@ -37,8 +58,8 @@ const hiddenTest=runInNewContext('const CHARACTER={passives:[{term:"hotei"},{ter
 assert.match(hiddenTest.hotei,/data-skill-icon="hidden-passive"/);
 assert.match(hiddenTest.override,/data-skill-icon="hidden-passive"/);
 for(const key of ['normal','optout','notPassive'])assert.doesNotMatch(hiddenTest[key],/data-skill-icon="hidden-passive"/);
-for(const id of ['s1-tadataka','s1-madagou','s1-shizhu-weapon','s1-palu']){
- const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');assert.match(html,/const elementTextMarkup/);assert.match(html,/data-element-text="pure"/);
+for(const id of ['s1-tadataka','s1-madagou','s1-wuqing','s1-shizhu-weapon','s1-palu']){
+ const html=readFileSync('dist/codex/entry/'+id+'/index.html','utf8');assert.match(html,/const elementTextMarkup/);assert.match(html,/const CODEX_COMBAT_LOOKUP/);assert.match(html,/data-element-text="pure"/);
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Script(m[1]);
  if(!id.includes('weapon')){assert.match(html,/data-skill-icon="passive"/);assert.match(html,/data-skill-type=/);assert.match(html,/s\.skillType/);}
  assert.match(html,id.includes('weapon')?/LORE\.elementText\(p.note\)/:/elementTextMarkup\(p.note/);

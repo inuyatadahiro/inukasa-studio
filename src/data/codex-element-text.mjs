@@ -1,7 +1,8 @@
+import { combatIconRegistry, combatIconLookup as CODEX_COMBAT_LOOKUP, combatIconPattern as CODEX_COMBAT_PATTERN } from './codex-combat-icons.mjs';
 /** Semantic inline element colors, independent from rank plaques and portrait/weapon badges.
  * The renderer receives plain authored text, escapes it, and only wraps explicit mechanical terms.
  */
-export function elementTextMarkup(value) {
+function renderElementText(value, includeCombat, combatLookup, combatPattern) {
   const text=String(value??'');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const keys={
@@ -19,10 +20,14 @@ export function elementTextMarkup(value) {
   const chooseList=text.includes('元素精通')?'|取'+list+'中最大者':'';
   // Physical damage is a damage class, not the none element; only explicit mechanical uses are colored.
   const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))','gu');
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+combatPattern+')':''),'gu');
   const damageLabel=(word,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
+  const combatLabel=(word,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const isDamage=word=>/(?:伤害|攻击)$/.test(word);
-  const mark=(word,key,forceDamage=false)=>'<span class="codex-element-text" data-element-text="'+key+'">'+(forceDamage||isDamage(word)?damageLabel(word,key==='physical'?'physical':'elemental'):esc(word))+'</span>';
+  const mark=(word,key,forceDamage=false)=>{
+    const stat=includeCombat?(word.endsWith('元素精通')?'mastery':word.endsWith('攻击力')?'atk':word.endsWith('抗性')?'resistance':null):null;
+    return '<span class="codex-element-text" data-element-text="'+key+'">'+(forceDamage||isDamage(word)?damageLabel(word,key==='physical'?'physical':'elemental'):stat?combatLabel(word,stat):esc(word))+'</span>';
+  };
   const nameRe=new RegExp('^(?:'+names+')','u'), listRe=new RegExp(names,'gu');
   const markList=(part)=>{
     let out='',i=0;
@@ -37,14 +42,22 @@ export function elementTextMarkup(value) {
   for(const m of text.matchAll(re)){
     result+=esc(text.slice(start,m.index));
     const term=m[0];
-    if(term.startsWith('元素精通')||term.startsWith('取'))result+=markList(term);
+    if(term.startsWith('元素精通')&&term!=='元素精通'){
+      const listMarkup=markList(term);
+      result+=includeCombat?listMarkup.replace('元素精通',combatLabel('元素精通','mastery')):listMarkup;
+    }
+    else if(term.startsWith('取'))result+=markList(term);
     else if(term==='视为物理')result+='视为'+mark('物理','physical',true);
-    else if(term.startsWith('物理'))result+=mark(term,'physical');
+    else if(term.startsWith('物理') && !/[／/与]/.test(term))result+=mark(term,'physical');
     else if(term==='元素伤害'||term==='元素攻击')result+=damageLabel(term,'elemental');
+    else if(includeCombat && Object.prototype.hasOwnProperty.call(combatLookup,term))result+=combatLabel(term,combatLookup[term]);
     else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
     start=m.index+term.length;
   }
   return result+esc(text.slice(start));
+}
+export function elementTextMarkup(value, includeCombat=true) {
+  return renderElementText(value,includeCombat,CODEX_COMBAT_LOOKUP,CODEX_COMBAT_PATTERN);
 }
 const palette = {
   fire:['#aa302b','#ff9690'],lightning:['#6844b9','#c8aeff'],wind:['#16715c','#83e3b4'],
@@ -56,13 +69,13 @@ const palette = {
 const rules = i=>Object.entries(palette).map(([key,colors])=>'.codex-element-text[data-element-text="'+key+'"]{--element-text-color:'+colors[i]+'}').join('\n');
 const skillIconCss = `
 .codex-skill-icon{display:inline-block;flex:none;width:1em;height:1em;background-color:currentColor;-webkit-mask:var(--skill-icon) center/contain no-repeat;mask:var(--skill-icon) center/contain no-repeat}
-`+['passive','active','ultimate','special','physical','elemental','hidden-passive'].map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/skill-icons/'+key+'.svg")}').join('\n')+`
-.codex-inline-damage{white-space:nowrap}
-.codex-inline-damage .codex-skill-icon{width:min(1em,16px);height:min(1em,16px);vertical-align:-.12em;margin-inline-end:.22em}
+`+['passive','active','ultimate','special','physical','elemental','hidden-passive'].map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/skill-icons/'+key+'.svg")}').join('\n')+Object.keys(combatIconRegistry).map(key=>'.codex-skill-icon[data-skill-icon="'+key+'"]{--skill-icon:url("/codex/combat-icons/'+key+'.svg")}').join('\n')+`
+.codex-inline-damage,.codex-inline-combat{white-space:nowrap}
+.codex-inline-damage .codex-skill-icon,.codex-inline-combat .codex-skill-icon{width:min(1em,16px);height:min(1em,16px);vertical-align:-.12em;margin-inline-end:.22em}
 @media(forced-colors:active){.codex-skill-icon{forced-color-adjust:none;background-color:CanvasText}}
 `;
 export const elementTextCss = skillIconCss + '.codex-element-text{color:var(--element-text-color,currentColor);font-weight:600}\n'+rules(0)
   +'\n@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .codex-element-text{color:var(--element-text-color,currentColor)}'+rules(1).replaceAll('.codex-element-text',':root:not([data-theme="light"]) .codex-element-text')+'}\n'
   +rules(1).replaceAll('.codex-element-text',':root[data-theme="dark"] .codex-element-text')
   +'\n@media(forced-colors:active){.codex-element-text{color:CanvasText;font-weight:700}}\n';
-export const elementTextScript='const elementTextMarkup = '+elementTextMarkup.toString()+';\n';
+export const elementTextScript='const CODEX_COMBAT_LOOKUP = '+JSON.stringify(CODEX_COMBAT_LOOKUP)+';\nconst CODEX_COMBAT_PATTERN = '+JSON.stringify(CODEX_COMBAT_PATTERN)+';\nconst renderElementText = '+renderElementText.toString()+';\nconst elementTextMarkup = (value, includeCombat=true) => renderElementText(value, includeCombat, CODEX_COMBAT_LOOKUP, CODEX_COMBAT_PATTERN);\n';
