@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Script,runInNewContext} from 'node:vm';
-import {elementTextMarkup as markup,elementTextScript,elementTextCss} from '../src/data/codex-element-text.mjs';
+import {Script,runInNewContext as vmRun} from 'node:vm';
+import {elementTextMarkup as linkedMarkup,elementTextScript,elementTextCss} from '../src/data/codex-element-text.mjs';
 import {combatIconRegistry,combatIconLookup} from '../src/data/codex-combat-icons.mjs';
+// Preserve prior semantic/color/icon regression assertions independently of the new interactive wrapper.
+const stripGlossary=value=>typeof value==='string'?value.replace(/<button type="button" class="codex-glossary-link"[^>]*>/g,'').replace(/<\/button>/g,''):value;
+const markup=(...args)=>stripGlossary(linkedMarkup(...args));
+const runInNewContext=(...args)=>stripGlossary(vmRun(...args));
 const span=(label,key)=>'<span class="codex-element-text" data-element-text="'+key+'">'+label+'</span>';
 const damage=(label,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+label+'</span>';
 const combat=(label,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+label+'</span>';

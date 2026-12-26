@@ -66,12 +66,7 @@
       window.mountCodexAttributeBadges?.(tip, f=>tipCleanup.push(f));
     };
     const hide = () => {tip.classList.remove('on'); cleanTip();};
-    document.addEventListener('mouseover', e => { const t = e.target.closest('.term'); if (t) show(t); });
-    document.addEventListener('mouseout', e => { if (e.target.closest('.term')) hide(); });
-    document.addEventListener('focusin', e => { const t = e.target.closest('.term'); if (t) show(t); });
-    document.addEventListener('focusout', e => { if (e.target.closest('.term')) hide(); });
-    document.addEventListener('click', e => { const t = e.target.closest('.term'); t ? show(t) : hide(); });
-    window.addEventListener('scroll', hide, { passive: true });
+    bindCodexTermTip(tip,show,hide);
   }
 
   /* ---------- 动效工具 ---------- */

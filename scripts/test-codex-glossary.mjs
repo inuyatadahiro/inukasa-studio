@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {elementTextMarkup as markup,elementTextScript} from '../src/data/codex-element-text.mjs';
+import {glossaryEntries,glossaryLookup} from '../src/data/codex-glossary.mjs';
+const names=new Set(glossaryEntries.map(e=>e.name));
+assert.equal(names.size,86);assert.equal(glossaryEntries.length,86);
+for(const [alias,key] of Object.entries(glossaryLookup)){assert.ok(names.has(key),alias);assert.ok(markup(alias).includes('data-glossary='),alias);}
+const targets=t=>[...markup(t).matchAll(/data-glossary="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(targets('免疫地火伤害'),['免疫','火属性']);
+assert.deepEqual(targets('火属性攻击力、火元素精通、凝滞'),['属性攻击力','元素精通','凝滞']);
+assert.deepEqual(targets('光元素精通、暗属性、毒元素精通'),['光属性','暗属性','毒属性']);
+assert.deepEqual(targets('元素自适应力、暴击率、暴击伤害、二次暴击伤害'),['元素自适应力','暴击率','暴击伤害','暴击伤害']);
+assert.deepEqual(targets('普通持续伤害、晕眩、魅惑、缴械、净属性'),['普通持续伤害','晕眩','魅惑','缴械','净属性']);
+assert.deepEqual(targets('火焰照亮天空，空间广阔，特殊技能，无效果'),[]);
+assert.equal(markup('火属性',false).includes('data-glossary='),false);
+assert.match(markup('<img onerror="x">凝滞'),/^&lt;img onerror=&quot;x&quot;&gt;/);
+assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("火属性精通、凝滞")'),markup('火属性精通、凝滞'));
+assert.ok(!readFileSync('public/codex/glossary.v1.json','utf8').includes('规则战斗框架/'));
+console.log('PASS: 86 public terms, alias targets, color/longest matching, no private source paths, escaping, equivalent runtime');

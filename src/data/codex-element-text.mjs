@@ -1,8 +1,10 @@
+import { bindCodexTermTip } from './codex-term-tip.mjs';
+import { glossaryLookup as CODEX_GLOSSARY_LOOKUP, glossaryPattern as CODEX_GLOSSARY_PATTERN } from './codex-glossary.mjs';
 import { combatIconRegistry, combatIconLookup as CODEX_COMBAT_LOOKUP, combatIconPattern as CODEX_COMBAT_PATTERN } from './codex-combat-icons.mjs';
 /** Semantic inline element colors, independent from rank plaques and portrait/weapon badges.
  * The renderer receives plain authored text, escapes it, and only wraps explicit mechanical terms.
  */
-function renderElementText(value, includeCombat, combatLookup, combatPattern) {
+function renderElementText(value, includeCombat, combatLookup, combatPattern, glossaryLookup, glossaryPattern) {
   const text=String(value??'');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const keys={
@@ -12,7 +14,7 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
     '净':'pure','毒':'poison'
   };
   const names=Object.keys(keys).sort((a,b)=>b.length-a.length).join('|');
-  const explicit='(?:'+names+')[ \\t]*(?:属性(?:[ \\t]*(?:元素精通|伤害|攻击力|攻击|抗性))?|元素精通)';
+  const explicit='(?:'+names+')[ \\t]*(?:属性(?:[ \\t]*(?:元素精通|精通|伤害|攻击力|攻击|抗性))?|元素精通|精通)';
   // Only known short forms of mechanical stats; ordinary story nouns like 火焰、雷电、空间 remain plain.
   const short='(?:火|雷|冰|风|水|土|光|暗|空间|精神|净|毒)(?:攻击力|攻击|伤害|伤承受|抗性)|(?:地火|火焰|雷电)伤害';
   const list='(?:'+names+')(?:[ \\t]*(?:与|和|、|＋|\\+|/)[ \\t]*(?:'+names+'))+';
@@ -22,13 +24,21 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
   const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
   // Preserve authored word order: only mark the verb when its explicit object is armour.
   const armorContext='(?:削弱|降低)(?=[ \\t]*(?:(?:敌人|目标|对方|敌方)的?[ \\t]*)?(?:[+-]?\\d+(?:\\.\\d+)?[ \\t]*[%％]?[ \\t]*)?护甲)';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+combatPattern+')|'+armorContext:''),'gu');
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+glossaryPattern+')|'+armorContext:''),'gu');
   const damageLabel=(word,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const combatLabel=(word,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
+  const glossaryRef=(word,key,markup)=>includeCombat&&key?'<button type="button" class="codex-glossary-link" data-glossary="'+esc(key)+'" data-glossary-label="'+esc(word)+'" aria-haspopup="dialog">'+markup+'</button>':markup;
+  const termsForElement={fire:'火属性',lightning:'雷属性',wind:'风属性',water:'水属性',ice:'冰属性',light:'光属性',dark:'暗属性',space:'空间属性',earth:'土属性',psychic:'精神属性',none:'无属性',minghui:'明晦属性',ming:'明晦属性',hui:'明晦属性',pure:'净属性',poison:'毒属性',physical:'物理伤害'};
+  const glossaryElement=(word,key)=>{
+    if (/(?:元素精通|精通)$/.test(word)) return ['light','dark','poison','psychic'].includes(key)?termsForElement[key]:'元素精通';
+    if (/攻击力$/.test(word)) return key==='physical'?'攻击力':'属性攻击力';
+    if (/抗性$/.test(word)) return '物理/魔法抗性';
+    return termsForElement[key];
+  };
   const isDamage=word=>/(?:伤害|攻击)$/.test(word);
   const mark=(word,key,forceDamage=false)=>{
-    const stat=includeCombat?(word.endsWith('元素精通')?'mastery':word.endsWith('攻击力')?'atk':word.endsWith('抗性')?'resistance':null):null;
-    return '<span class="codex-element-text" data-element-text="'+key+'">'+(forceDamage||isDamage(word)?damageLabel(word,key==='physical'?'physical':'elemental'):stat?combatLabel(word,stat):esc(word))+'</span>';
+    const stat=includeCombat?(/(?:元素精通|精通)$/.test(word)?'mastery':word.endsWith('攻击力')?'atk':word.endsWith('抗性')?'resistance':null):null;
+    return '<span class="codex-element-text" data-element-text="'+key+'">'+glossaryRef(word,glossaryElement(word,key),forceDamage||isDamage(word)?damageLabel(word,key==='physical'?'physical':'elemental'):stat?combatLabel(word,stat):esc(word))+'</span>';
   };
   const nameRe=new RegExp('^(?:'+names+')','u'), listRe=new RegExp(names,'gu');
   const markList=(part)=>{
@@ -46,21 +56,28 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern) {
     const term=m[0];
     if(term.startsWith('元素精通')&&term!=='元素精通'){
       const listMarkup=markList(term);
-      result+=includeCombat?listMarkup.replace('元素精通',combatLabel('元素精通','mastery')):listMarkup;
+      result+=includeCombat?listMarkup.replace('元素精通',glossaryRef('元素精通','元素精通',combatLabel('元素精通','mastery'))):listMarkup;
     }
     else if(term.startsWith('取'))result+=markList(term);
     else if(term==='视为物理')result+='视为'+mark('物理','physical',true);
     else if(term.startsWith('物理') && !/[／/与]/.test(term))result+=mark(term,'physical');
-    else if(term==='元素伤害'||term==='元素攻击')result+=damageLabel(term,'elemental');
-    else if(includeCombat && (term==='削弱'||term==='降低'))result+=combatLabel(term,'armor_weaken');
-    else if(includeCombat && Object.prototype.hasOwnProperty.call(combatLookup,term))result+=combatLabel(term,combatLookup[term]);
-    else {const name=term.match(nameRe)?.[0];result+=name?mark(term,keys[name]):esc(term);}
+    else if(term==='元素伤害'||term==='元素攻击')result+=glossaryRef(term,'元素伤害',damageLabel(term,'elemental'));
+    else if(includeCombat && (term==='削弱'||term==='降低'))result+=glossaryRef(term,'护甲削弱',combatLabel(term,'armor_weaken'));
+    else if(includeCombat && Object.prototype.hasOwnProperty.call(combatLookup,term))result+=glossaryRef(term,glossaryLookup[term],combatLabel(term,combatLookup[term]));
+    else {
+      const name=term.match(nameRe)?.[0];
+      if(name && /^(?:属性|元素精通|精通|攻击力|攻击|伤害|伤承受|抗性)/.test(term.slice(name.length).trim())) result+=mark(term,keys[name]);
+      else if(includeCombat && Object.prototype.hasOwnProperty.call(glossaryLookup,term)){
+        const ref=glossaryLookup[term], icon=combatLookup[ref];
+        result+=glossaryRef(term,ref,icon?combatLabel(term,icon):esc(term));
+      } else result+=esc(term);
+    }
     start=m.index+term.length;
   }
   return result+esc(text.slice(start));
 }
 export function elementTextMarkup(value, includeCombat=true) {
-  return renderElementText(value,includeCombat,CODEX_COMBAT_LOOKUP,CODEX_COMBAT_PATTERN);
+  return renderElementText(value,includeCombat,CODEX_COMBAT_LOOKUP,CODEX_COMBAT_PATTERN,CODEX_GLOSSARY_LOOKUP,CODEX_GLOSSARY_PATTERN);
 }
 const palette = {
   fire:['#aa302b','#ff9690'],lightning:['#6844b9','#c8aeff'],wind:['#16715c','#83e3b4'],
@@ -81,4 +98,4 @@ export const elementTextCss = skillIconCss + '.codex-element-text{color:var(--el
   +'\n@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .codex-element-text{color:var(--element-text-color,currentColor)}'+rules(1).replaceAll('.codex-element-text',':root:not([data-theme="light"]) .codex-element-text')+'}\n'
   +rules(1).replaceAll('.codex-element-text',':root[data-theme="dark"] .codex-element-text')
   +'\n@media(forced-colors:active){.codex-element-text{color:CanvasText;font-weight:700}}\n';
-export const elementTextScript='const CODEX_COMBAT_LOOKUP = '+JSON.stringify(CODEX_COMBAT_LOOKUP)+';\nconst CODEX_COMBAT_PATTERN = '+JSON.stringify(CODEX_COMBAT_PATTERN)+';\nconst renderElementText = '+renderElementText.toString()+';\nconst elementTextMarkup = (value, includeCombat=true) => renderElementText(value, includeCombat, CODEX_COMBAT_LOOKUP, CODEX_COMBAT_PATTERN);\n';
+export const elementTextScript='const bindCodexTermTip = '+bindCodexTermTip.toString()+';\n'+'const CODEX_COMBAT_LOOKUP = '+JSON.stringify(CODEX_COMBAT_LOOKUP)+';\nconst CODEX_COMBAT_PATTERN = '+JSON.stringify(CODEX_COMBAT_PATTERN)+';\nconst CODEX_GLOSSARY_LOOKUP = '+JSON.stringify(CODEX_GLOSSARY_LOOKUP)+';\nconst CODEX_GLOSSARY_PATTERN = '+JSON.stringify(CODEX_GLOSSARY_PATTERN)+';\nconst renderElementText = '+renderElementText.toString()+';\nconst elementTextMarkup = (value, includeCombat=true) => renderElementText(value, includeCombat, CODEX_COMBAT_LOOKUP, CODEX_COMBAT_PATTERN, CODEX_GLOSSARY_LOOKUP, CODEX_GLOSSARY_PATTERN);\n';
