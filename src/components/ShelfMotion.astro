@@ -1,0 +1,172 @@
+<script is:inline>
+/* Both drawers use one gesture owner. The CSS transition owns the book until
+   its pull has finished. Only a deliberate horizontal drag can take over yaw. */
+window.inukasaBindShelf = function (plank, enabled, preload, open, reader) {
+  const books = [...plank.querySelectorAll('.bk')];
+  const rest = -28;
+  let pulling = null, contact = null, frame = 0;
+  function center(book) {
+    // Use the untransformed slot. A tilted spine's DOMRect moves as it rises.
+    const css = getComputedStyle(book);
+    const n = key => parseFloat(css.getPropertyValue(key)) || 0;
+    const lens = parseFloat(css.perspective) || 1700;
+    const distance = lens - n('--dz') - 110;
+    const shift = (plank.clientWidth-book.offsetWidth)/2-book.offsetLeft;
+    const a = rest*Math.PI/180;
+    const w = n('--w')/2, t = n('--t-thick')/2;
+    const edge = w*Math.cos(a)-t*Math.sin(a);
+    const depth = -w*Math.sin(a)-t*Math.cos(a);
+    // Center the two projected outer edges after the book has moved forward.
+    const x = shift*(distance*distance-depth*depth)/(lens*distance)-edge*depth/distance;
+    book.style.setProperty('--out-x', x.toFixed(2)+'px');
+  }
+  function release() {
+    if (!contact) return;
+    const {book, id, timer} = contact;
+    contact = null;
+    clearTimeout(timer);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    book.classList.remove('is-rotating');
+    if (plank.hasPointerCapture(id)) plank.releasePointerCapture(id);
+  }
+  function reset(book) {
+    book.classList.remove('is-out','is-rotating','is-dim','is-drag');
+    book.style.removeProperty('--out-x');
+    book.style.removeProperty('--ry-out');
+    book.style.opacity = '';
+    book.style.display = '';
+  }
+  function clear() {
+    release();
+    pulling = null;
+    books.forEach(reset);
+  }
+  function pull(book) {
+    const job = pulling = {book, again:false};
+    center(book);
+    for (const other of books) {
+      if (other !== book) { reset(other); other.classList.add('is-dim'); }
+    }
+    book.classList.remove('is-in','is-dim');
+    book.classList.add('is-out');
+    function settled() {
+      if (pulling !== job) return;
+      pulling = null;
+      if (!enabled() || !book.classList.contains('is-out')) return;
+      if (job.again) open(book);
+      else preload(book.dataset.id);
+    }
+    // WebGL setup draws many textures synchronously. Keep it out of the slide.
+    requestAnimationFrame(() => {
+      if (pulling !== job) return;
+      const box = book.querySelector('.b3d__box');
+      const slide = box.getAnimations?.().find(a => a.transitionProperty === 'transform');
+      if (slide) slide.finished.then(settled,settled);
+      else if (matchMedia('(prefers-reduced-motion: reduce)').matches) settled();
+      else setTimeout(settled,800);
+    });
+  }
+  function select(book) {
+    if (!enabled()) return;
+    if (!book) clear();
+    else if (pulling?.book === book) pulling.again = true;
+    else if (book.classList.contains('is-out')) open(book);
+    else pull(book);
+  }
+  function hit(e) {
+    const direct = e.target.closest('.bk');
+    const out = plank.querySelector('.bk.is-out');
+    if (out) {
+      if (direct === out) return out;
+      // The 3D box itself can become paper thin. Test the visible faces.
+      for (const face of out.querySelectorAll('.b3d__face')) {
+        const r = face.getBoundingClientRect();
+        if (e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom) return out;
+      }
+    }
+    if (direct && e.target.closest('.b3d__face')) return direct;
+    // Some mobile WebViews miss the inclined section outside the slot.
+    let best = direct, gap = Infinity;
+    for (const b of books) {
+      if (b === out) continue;
+      const r = b.querySelector('.b3d__spine').getBoundingClientRect();
+      if (!r.height || e.clientY<r.top || e.clientY>r.bottom) continue;
+      const css = getComputedStyle(b);
+      const angle = parseFloat(css.getPropertyValue('--rz'))*Math.PI/180 || 0;
+      const x = r.left + r.width/2 + (r.top+r.height/2-e.clientY)*Math.tan(angle);
+      const d = Math.abs(e.clientX-x);
+      if (d < gap && d <= parseFloat(css.getPropertyValue('--t-rest'))/2+6) {
+        best = b; gap = d;
+      }
+    }
+    return best;
+  }
+  plank.addEventListener('pointerdown', e => {
+    if (!enabled() || contact || !e.isPrimary || e.button !== 0) return;
+    const book = hit(e);
+    if (!book) { clear(); return; }
+    // Prevent a compatibility mousedown from landing on the newly exposed
+    // page when reduced motion skips the opening sequence.
+    if (e.cancelable) e.preventDefault();
+    const wasOut = book.classList.contains('is-out');
+    const c = contact = {id:e.pointerId,book,x:e.clientX,y:e.clientY,at:performance.now(),
+      yaw:parseFloat(book.style.getPropertyValue('--ry-out') || String(rest)),wasOut};
+    try { plank.setPointerCapture(e.pointerId); } catch {}
+    if (!wasOut && !reader) c.timer = setTimeout(() => {
+      if (contact === c && enabled() && !c.taken) { c.taken = true; pull(book); }
+    },260);
+  });
+  function rotate(c) {
+    c.book.style.setProperty('--ry-out',c.angle.toFixed(2)+'deg');
+  }
+  window.addEventListener('pointermove', e => {
+    const c = contact;
+    if (!c || e.pointerId !== c.id || !enabled()) return;
+    const dx = e.clientX-c.x, dy = e.clientY-c.y;
+    if (!c.dragging) {
+      const slop = e.pointerType === 'mouse' ? 5 : 10;
+      if (Math.max(Math.abs(dx),Math.abs(dy)) <= slop) return;
+      if (Math.abs(dy)>=Math.abs(dx)) { release(); return; }
+      clearTimeout(c.timer);
+      if (!c.wasOut && !c.taken) {
+        c.taken = true;
+        pull(c.book);
+      }
+      if (pulling) { c.taken = true; return; }
+      c.dragging = true;
+      c.book.classList.add('is-rotating');
+    }
+    c.angle = reader ? Math.max(-180,Math.min(180,c.yaw+dx*.45))
+      : Math.max(-55,Math.min(62,c.yaw+dx*.6));
+    if (!frame) frame = requestAnimationFrame(() => { frame=0; if (contact===c) rotate(c); });
+  }, {passive:true});
+  window.addEventListener('pointerup', e => {
+    const c = contact;
+    if (!c || e.pointerId !== c.id) return;
+    if (c.dragging) rotate(c);
+    release();
+    if (!enabled()) return;
+    const dx = e.clientX-c.x;
+    if (c.dragging) {
+      if (reader ? c.angle<=-75 || dx<=-65 || (dx<=-40 && performance.now()-c.at<280) : c.angle>8) clear();
+      else if (!reader) c.book.style.setProperty('--ry-out',rest+'deg');
+    } else if (!c.taken && Math.hypot(dx,e.clientY-c.y)<=12) select(c.book);
+  });
+  const cancel = e => { if (contact?.id === e.pointerId) release(); };
+  window.addEventListener('pointercancel',cancel);
+  plank.addEventListener('lostpointercapture',cancel);
+  window.addEventListener('blur',release);
+  window.addEventListener('resize',() => {
+    const out = plank.querySelector('.bk.is-out');
+    if (out && enabled()) center(out);
+  });
+  plank.addEventListener('click', e => {
+    if (e.detail === 0 && !e.pointerType) select(e.target.closest('.bk'));
+  });
+  plank.closest('.drawer').querySelectorAll('.bookitem[data-id]').forEach(item => {
+    item.addEventListener('click',() => select(books.find(b => b.dataset.id === item.dataset.id)));
+  });
+  return clear;
+};
+</script>

@@ -1,1084 +1,580 @@
-/* 合书归架动画（three.js CDN）— 阅读页退出时懒加载。源 reader-final.html 合书模块。
-   API：window.closingBridge { setTarget, reset, setSpineImage }；事件 book:closing/book:shelved */
+/* The reader closes on the shelf's actual hinge. Use a flat composite throughout:
+   only the paper and the cloth redraw. The soft contact shadow is cached. */
+(() => {
+  const clamp = (t) => Math.max(0, Math.min(1, t));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => t * t * (3 - 2 * t);
+  const part = (ms, a, b) => ease(clamp((ms - a) / (b - a)));
+  const {sin, cos, PI, abs} = Math;
+  const emit = (name) => window.dispatchEvent(new CustomEvent(name));
+  const node = (parent, cls, kind = 'div') => {
+    const el = document.createElement(kind);
+    el.className = cls;
+    parent.append(el);
+    return el;
+  };
 
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
-
-    const { clamp, lerp } = THREE.MathUtils;
-    const smooth = t => t * t * (3 - 2 * t);
-    const smoother = t => t * t * t * (t * (t * 6 - 15) + 10);
-    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
-
-    function rng(seed) {
-      let a = seed >>> 0;
-      return () => {
-        a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
+  // Capture only the visible spread while it still has layout. The paper starts
+  // slightly outside the viewport. Its original type is never reflowed to fit it.
+  function capture(reader) {
+    const rect = reader.getBoundingClientRect();
+    let pages = [...reader.querySelectorAll('.pg.stf__item.--simple')].filter(p => p.offsetWidth);
+    if (!pages.length) {
+      const active = reader.querySelector('.pg.stf__item.--right, .pg.stf__item.--left');
+      if (active) pages = [active];
     }
-
-    const root = document.getElementById('closingWrap');
-    const stage = root.querySelector('#stage');
-    const stageBg = root.querySelector('#stageBg');
-    const vignette = root.querySelector('#vignette');
-    const readerLayer = root.querySelector('#readerLayer');
-    const closeBtn = root.querySelector('#closeBtn');
-    const shelfHint = root.querySelector('#shelfHint');
-    const modePcBtn = root.querySelector('#modePcBtn');
-    const modeMobileBtn = root.querySelector('#modeMobileBtn');
-    const speedBtn = root.querySelector('#speedBtn');
-    const replayBtn = root.querySelector('#replayBtn');
-    const errorBox = root.querySelector('#error');
-
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch (err) {
-      errorBox.style.display = 'grid';
-      throw err;
-    }
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(stage.clientWidth, stage.clientHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    stage.appendChild(renderer.domElement);
-
-    /* ───────── 真实精装书比例 ───────── */
-    const W = 1.48;
-    const H = 2.412;  // 与书架/开书模块同一本书的比例
-    const COVER_T = 0.018;
-    const BLOCK_T = 0.096;
-    const CLOSED_T = COVER_T * 2 + BLOCK_T + 0.012;
-    const paperZ = BLOCK_T * 0.5;
-
-    const FOV = 34;
-    const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const fitDist = (width, aspect) => width / (2 * TAN * aspect);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(FOV, stage.clientWidth / stage.clientHeight, 0.2, 60);
-
-    let forceMode = null;
-    let speedFactor = 1;
-    function isMobile() {
-      if (forceMode === 'mobile') return true;
-      if (forceMode === 'pc') return false;
-      return stage.clientWidth < 768;
-    }
-
-    let startDist = 3.6;   // 阅读器拉远匹配 3D 书页后的起始距离
-    let bookDist = 5.0;    // 合上后完整看见整本书的距离
-    let endDist = 5.2;     // 收镜时与书架的距离
-    let rebuildCameraPath = () => {};
-    function updateCameraMetrics() {
-      const a = stage.clientWidth / stage.clientHeight;
-      camera.aspect = a;
-      camera.updateProjectionMatrix();
-      const pageW = isMobile() ? W : W * 2;
-      // 起始取景贴近阅读器满屏状态：书页高占屏 ~90%，阅读器缓慢拉远到与它重合
-      // （旧版 0.80 边距 + 距离钳制会让手机端书页溢出屏宽，阅读器被迫放大裁切 = 跳变）
-      startDist = Math.max(fitDist(pageW / (isMobile() ? 0.84 : 0.92), a), (H / 0.90) / (2 * TAN));
-      bookDist = Math.max(fitDist(isMobile() ? W * 1.95 : W * 1.65, a), (H * 1.42) / (2 * TAN));
-      endDist = clamp(fitDist(4.6, a), 5.0, 9.5);
-      rebuildCameraPath();
-    }
-    updateCameraMetrics();
-
-    scene.add(new THREE.HemisphereLight(0xe4e9ff, 0x29202a, 1.25));
-    const keyLight = new THREE.DirectionalLight(0xffe6c4, 2.8);
-    keyLight.position.set(-3.6, 4.8, 5.2);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -3.4;
-    keyLight.shadow.camera.right = 3.4;
-    keyLight.shadow.camera.top = 3.4;
-    keyLight.shadow.camera.bottom = -3.4;
-    keyLight.shadow.bias = -0.0003;
-    keyLight.shadow.normalBias = 0.01;
-    keyLight.shadow.radius = 3;
-    scene.add(keyLight);
-
-    const coolFill = new THREE.PointLight(0x849acb, 24, 16, 2);
-    coolFill.position.set(3.7, 1.2, 3.2);
-    scene.add(coolFill);
-
-    const rimLight = new THREE.PointLight(0xb77d52, 16, 14, 2);
-    rimLight.position.set(-2.5, -2.4, -2.5);
-    scene.add(rimLight);
-
-    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-
-    function radialTexture(stops, size = 128) {
-      const c = document.createElement('canvas');
-      c.width = c.height = size;
-      const g = c.getContext('2d');
-      const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      stops.forEach(([o, col]) => grad.addColorStop(o, col));
-      g.fillStyle = grad;
-      g.fillRect(0, 0, size, size);
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    }
-
-    function makeLeatherBump() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const g = c.getContext('2d');
-      const r = rng(7);
-      g.fillStyle = '#808080';
-      g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 11000; i++) {
-        const l = r() > 0.5 ? 255 : 0;
-        g.fillStyle = `rgba(${l},${l},${l},${r() * 0.14})`;
-        g.fillRect(r() * 256, r() * 256, 1 + r() * 2.4, 1 + r() * 2.4);
-      }
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(3, 4);
-      return t;
-    }
-
-    function makeStripes(vertical) {
-      const c = document.createElement('canvas');
-      c.width = vertical ? 8 : 256;
-      c.height = vertical ? 256 : 8;
-      const g = c.getContext('2d');
-      const r = rng(vertical ? 3 : 5);
-      g.fillStyle = '#e9dec3';
-      g.fillRect(0, 0, c.width, c.height);
-      for (let i = 0; i < 256; i++) {
-        g.fillStyle = `rgba(120,92,52,${0.05 + r() * 0.13})`;
-        if (vertical) g.fillRect(0, i, 8, 1); else g.fillRect(i, 0, 1, 8);
-      }
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    }
-
-    const PW = 800, PH = 1178;
-    function drawRicePage(kind, seed) {
-      const c = document.createElement('canvas');
-      c.width = PW; c.height = PH;
-      const g = c.getContext('2d');
-      const rnd = rng(seed);
-      const recto = kind === 'rightText' || kind === 'printedLeaf';
-
-      g.fillStyle = '#f5efe2';  // 与 DOM 纸色同一平色
-      g.fillRect(0, 0, PW, PH);
-
-      for (let i = 0; i < (kind === 'blankLeft' ? 0 : 22); i++) {
-        const x = rnd() * PW, y = rnd() * PH, rad = 70 + rnd() * 160;
-        const rg = g.createRadialGradient(x, y, 0, x, y, rad);
-        rg.addColorStop(0, `rgba(160,126,78,${0.025 + rnd() * 0.03})`);
-        rg.addColorStop(1, 'rgba(160,126,78,0)');
-        g.fillStyle = rg;
-        g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-      }
-      for (let i = 0; i < (kind === 'blankLeft' ? 0 : 4200); i++) {
-        g.fillStyle = `rgba(100,76,42,${rnd() * 0.035})`;
-        g.fillRect(rnd() * PW, rnd() * PH, 1 + rnd() * 2, 1 + rnd() * 2);
-      }
-
-      const gs = recto ? 0 : PW, ge = recto ? 170 : PW - 170;
-      const gg = g.createLinearGradient(gs, 0, ge, 0);
-      gg.addColorStop(0, 'rgba(60,38,16,.28)');
-      gg.addColorStop(0.35, 'rgba(60,38,16,.09)');
-      gg.addColorStop(1, 'rgba(60,38,16,0)');
-      g.fillStyle = gg;
-      g.fillRect(Math.min(gs, ge), 0, 170, PH);
-
-      const serif = '"Noto Serif SC", "Songti SC", Georgia, serif';
-
-      if (kind === 'blankLeft') {
-        g.strokeStyle = 'rgba(158, 56, 41, 0.25)';
-        g.lineWidth = 2;
-        g.strokeRect(PW / 2 - 22, PH / 2 - 22, 44, 44);
-        g.fillStyle = 'rgba(158, 56, 41, 0.34)';
-        g.font = `16px ${serif}`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('陟遐', PW / 2, PH / 2);
-      } else if (kind === 'printedLeaf' || kind === 'printedLeafBack') {
-        const x0 = 96, x1 = PW - 84;
-        g.strokeStyle = 'rgba(107,94,79,0.16)';
-        g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(x0, 134); g.lineTo(x1, 134); g.stroke();
-        g.beginPath(); g.moveTo(x0, PH - 118); g.lineTo(x1, PH - 118); g.stroke();
-        g.fillStyle = 'rgba(42,36,29,0.20)';
-        for (let row = 0; row < 12; row++) {
-          const y = 210 + row * 66;
-          const lineW = (x1 - x0) * (row % 4 === 3 ? 0.56 + rnd() * 0.25 : 0.92 + rnd() * 0.08);
-          g.fillRect(x0, y, lineW, 8);
-        }
-        g.fillStyle = 'rgba(138,123,104,0.45)';
-        g.font = `18px ${serif}`;
-        g.textAlign = kind === 'printedLeaf' ? 'left' : 'right';
-        g.fillText('幕间 · 奥之细道', kind === 'printedLeaf' ? x0 : x1, 112);
-      } else if (kind === 'rightText') {
-        const x0 = 96, x1 = PW - 84;
-        g.fillStyle = '#8a7b68';
-        g.font = `20px ${serif}`;
-        g.textAlign = 'left';
-        g.fillText('幕间 · 奥之细道', x0, 112);
-        g.textAlign = 'right';
-        g.fillText('第一幕', x1, 112);
-        g.strokeStyle = 'rgba(107,94,79,0.22)';
-        g.lineWidth = 1.5;
-        g.beginPath(); g.moveTo(x0, 134); g.lineTo(x1, 134); g.stroke();
-
-        g.fillStyle = '#2a241d';
-        g.textAlign = 'left';
-        g.font = `600 40px ${serif}`;
-        g.fillText('石阶尽头有风来', x0, 212);
-
-        const paragraphs = [
-          '晨雾尚未散尽时，山道上的青苔还带着昨夜的露气。风从林梢掠过，把几片迟落的樱瓣吹到石阶边缘，轻轻贴在微湿的石面上。',
-          '他停下脚步，抬头望向松林深处。远处的雪峰在淡青色的天幕下露出一线冷光，山风穿过松针，发出低沉而绵长的沙沙声。',
-          '翻过这一页时，纸张发出极轻的脆响。日光恰好斜斜落进窗棂，在宣纸的纤维间晕开一层温润的暖意，字迹也随之柔和下来。',
-          '若此时合上书卷，墨香与山风便会一同被夹进纸页深处，静静等待下一次翻开。'
-        ];
-        g.font = `25px ${serif}`;
-        let y = 290;
-        for (const p of paragraphs) {
-          let line = '';
-          for (const ch of p) {
-            const test = line + ch;
-            if (g.measureText(test).width > (x1 - x0)) {
-              g.fillText(line, x0, y);
-              line = ch;
-              y += 46;
-            } else {
-              line = test;
-            }
-          }
-          if (line) { g.fillText(line, x0, y); y += 64; }
-        }
-
-        g.strokeStyle = 'rgba(107,94,79,0.16)';
-        g.beginPath(); g.moveTo(x0, PH - 118); g.lineTo(x1, PH - 118); g.stroke();
-        g.fillStyle = '#8a7b68';
-        g.font = `19px ${serif}`;
-        g.fillText('幕间物语', x0, PH - 82);
-        g.textAlign = 'right';
-        g.fillText('番外传记', x1, PH - 82);
-      }
-
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = maxAniso;
-      return t;
-    }
-
-    function drawCoverTexture() {
-      const c = document.createElement('canvas');
-      c.width = 640; c.height = 940;
-      const g = c.getContext('2d');
-      const bg = g.createLinearGradient(0, 0, 640, 940);
-      bg.addColorStop(0, '#4e5b52');
-      bg.addColorStop(1, '#2f3a33');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, 640, 940);
-
-      g.strokeStyle = 'rgba(213, 184, 123, 0.55)';
-      g.lineWidth = 3;
-      g.strokeRect(42, 42, 556, 856);
-      g.strokeStyle = 'rgba(213, 184, 123, 0.25)';
-      g.lineWidth = 1.5;
-      g.strokeRect(56, 56, 528, 828);
-
-      const serif = '"Noto Serif SC", "Songti SC", Georgia, serif';
-      g.fillStyle = '#d5b87b';
-      g.textAlign = 'center';
-      g.font = `22px ${serif}`;
-      g.fillText('幕 间 物 语', 320, 145);
-
-      g.font = `600 66px ${serif}`;
-      ['奥', '之', '细', '道'].forEach((ch, idx) => g.fillText(ch, 320, 340 + idx * 84));
-
-      g.font = `24px ${serif}`;
-      g.fillStyle = 'rgba(213, 184, 123, 0.8)';
-      g.fillText('犬弥 著', 320, 815);
-
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = maxAniso;
-      return t;
-    }
-
-    function drawSpineTexture() {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 1024;
-      const g = c.getContext('2d');
-      const bg = g.createLinearGradient(0, 0, 128, 0);
-      bg.addColorStop(0, '#333f37');
-      bg.addColorStop(0.5, '#4e5b52');
-      bg.addColorStop(1, '#2b352e');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, 128, 1024);
-
-      g.fillStyle = '#c5a468';
-      g.fillRect(0, 92, 128, 5);
-      g.fillRect(0, 110, 128, 2);
-      g.fillRect(0, 912, 128, 2);
-      g.fillRect(0, 928, 128, 5);
-
-      const serif = '"Noto Serif SC", "Songti SC", Georgia, serif';
-      g.fillStyle = '#e4c98e';
-      g.textAlign = 'center';
-      g.font = `600 42px ${serif}`;
-      ['奥', '之', '细', '道'].forEach((ch, i) => g.fillText(ch, 64, 240 + i * 56));
-
-      g.fillStyle = '#9e3829';
-      g.beginPath();
-      g.arc(64, 540, 8, 0, Math.PI * 2);
-      g.fill();
-
-      g.fillStyle = 'rgba(228, 201, 142, 0.78)';
-      g.font = `22px ${serif}`;
-      ['犬', '弥', '著'].forEach((ch, i) => g.fillText(ch, 64, 720 + i * 32));
-
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = maxAniso;
-      return t;
-    }
-
-    function mirrored(t) {
-      t.wrapS = THREE.RepeatWrapping;
-      t.repeat.x = -1;
-      t.offset.x = 1;
-      return t;
-    }
-
-    const tex = {
-      leftBlank: drawRicePage('blankLeft', 21),
-      rightText: drawRicePage('rightText', 22),
-      leafPlain: drawRicePage('printedLeaf', 23),
-      leafPlainBack: mirrored(drawRicePage('printedLeafBack', 24)),
-      leftSeal: mirrored(drawRicePage('blankLeft', 25)),
-      coverFace: drawCoverTexture(),
-      spineFace: drawSpineTexture()
-    };
-
-    /* ───────── 书本 3D 模型 ───────── */
-    const bookRig = new THREE.Group();
-    scene.add(bookRig);
-    const book = new THREE.Group();
-    book.position.set(-W * 0.5, 0, -paperZ);
-    bookRig.add(book);
-
-    const leather = new THREE.MeshStandardMaterial({
-      color: 0x3c4a41, roughness: 0.78, metalness: 0.04,
-      bumpMap: makeLeatherBump(), bumpScale: 0.7
-    });
-    const paperEdge = new THREE.MeshStandardMaterial({ color: 0xe7dcc2, roughness: 0.98 });
-    const paperSideX = new THREE.MeshStandardMaterial({ map: makeStripes(false), roughness: 0.98 });
-    const paperSideY = new THREE.MeshStandardMaterial({ map: makeStripes(true), roughness: 0.98 });
-    const paperBlockMats = [paperSideX, paperSideX, paperSideY, paperSideY, paperEdge, paperEdge];
-
-    function addBox(parent, size, pos, mat, cast = true, receive = true) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
-      m.position.set(...pos);
-      m.castShadow = cast;
-      m.receiveShadow = receive;
-      parent.add(m);
-      return m;
-    }
-
-    const coverZ = -BLOCK_T * 0.5 - COVER_T * 0.5;
-    addBox(book, [W + 0.02, H + 0.03, COVER_T], [W * 0.5 + 0.006, 0, coverZ], leather);
-    addBox(book, [W - 0.01, H - 0.02, BLOCK_T], [W * 0.5, 0, 0], paperBlockMats);
-
-    const archUp = u => 0.014 * Math.sin(Math.PI * u);
-    function makeStaticPage(parent, side, map, zPos = paperZ + 0.002, flat = false) {
-      const g = new THREE.PlaneGeometry(W, H, 24, 1);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const u = side > 0 ? p.getX(i) / W + 0.5 : 0.5 - p.getX(i) / W;
-        p.setZ(i, archUp(u));
-        p.setX(i, p.getX(i) + side * W * 0.5);
-      }
-      g.computeVertexNormals();
-      const m = new THREE.Mesh(g, flat
-        ? new THREE.MeshBasicMaterial({ map, toneMapped: false })
-        : new THREE.MeshStandardMaterial({ map, roughness: 0.95, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.2 }));
-      m.position.z = zPos;
-      m.receiveShadow = true;
-      parent.add(m);
-      return m;
-    }
-    makeStaticPage(book, 1, tex.rightText, paperZ + 0.002, true);
-
-    const ribbonGeo = new THREE.PlaneGeometry(0.044, 0.48, 1, 14);
-    const ribbon = new THREE.Mesh(
-      ribbonGeo,
-      new THREE.MeshStandardMaterial({ color: 0x7a1f2b, roughness: 0.55, side: THREE.DoubleSide })
-    );
-    ribbon.position.set(0.01, -(H + 0.07) / 2 - 0.21, 0.0);
-    ribbon.castShadow = true;
-    book.add(ribbon);
-    const ribbonBase = ribbonGeo.attributes.position.array.slice();
-
-    const leftCoverPivot = new THREE.Group();
-    book.add(leftCoverPivot);
-
-    addBox(leftCoverPivot, [W + 0.02, H + 0.03, COVER_T], [-W * 0.5 - 0.006, 0, coverZ], leather);
-    const innerEndpaper = new THREE.Mesh(
-      new THREE.PlaneGeometry(W - 0.01, H - 0.02),
-      new THREE.MeshBasicMaterial({ map: tex.leftSeal, toneMapped: false })
-    );
-    innerEndpaper.position.set(-W * 0.5, 0, coverZ + COVER_T * 0.5 + 0.001);
-    leftCoverPivot.add(innerEndpaper);
-
-    const frontCoverPlate = new THREE.Mesh(
-      new THREE.PlaneGeometry(W + 0.018, H + 0.028),
-      new THREE.MeshStandardMaterial({ map: tex.coverFace, roughness: 0.72, metalness: 0.08 })
-    );
-    frontCoverPlate.position.set(-W * 0.5 - 0.006, 0, coverZ - COVER_T * 0.5 - 0.001);
-    frontCoverPlate.rotation.y = Math.PI;
-    leftCoverPivot.add(frontCoverPlate);
-
-    const spineGroup = new THREE.Group();
-    book.add(spineGroup);
-    const spineMat = new THREE.MeshBasicMaterial({ map: tex.spineFace, toneMapped: false });  // 与 CSS 书脊同色
-    const spineMats = [leather, spineMat, leather, leather, paperEdge, paperEdge];
-    addBox(spineGroup, [COVER_T, H + 0.03, CLOSED_T + 0.004], [0, 0, 0], spineMats, true, true);
-
-    /* ───────── 14 层纤薄连续翻页网格 ───────── */
-    const SEG_X = 34, SEG_Y = 24;
-    const SHEETS = 14;
-    const DZ = 0.0014;
-
-    function createCurledPage(layer) {
-      const positions = new Float32Array((SEG_X + 1) * (SEG_Y + 1) * 3);
-      const uvs = new Float32Array((SEG_X + 1) * (SEG_Y + 1) * 2);
-      const indices = [];
-      for (let iy = 0; iy <= SEG_Y; iy++) {
-        for (let ix = 0; ix <= SEG_X; ix++) {
-          const index = iy * (SEG_X + 1) + ix;
-          uvs[index * 2] = ix / SEG_X;
-          uvs[index * 2 + 1] = iy / SEG_Y;
-          if (ix < SEG_X && iy < SEG_Y) {
-            const a = index, b = index + 1, c = index + SEG_X + 1, d = c + 1;
-            indices.push(a, b, c, b, d, c);
-          }
-        }
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-      geometry.setIndex(indices);
-      const frontMat = new THREE.MeshStandardMaterial({ map: tex.leafPlain, side: THREE.FrontSide, roughness: 0.95, emissive: 0xffffff, emissiveMap: tex.leafPlain, emissiveIntensity: 0.2 });
-      frontMat.shadowSide = THREE.DoubleSide;
-      const backMap = tex.leftSeal;  // 书页背面不印字：左侧整叠空白页，只留印章
-      const backMat = new THREE.MeshBasicMaterial({ map: backMap, side: THREE.BackSide, toneMapped: false });
-      const frontMesh = new THREE.Mesh(geometry, frontMat);
-      const backMesh = new THREE.Mesh(geometry, backMat);
-      frontMesh.castShadow = true;
-      frontMesh.frustumCulled = backMesh.frustumCulled = false;
-      book.add(frontMesh, backMesh);
-      return { geometry, positions, frontMesh, backMesh, last: -1, lastMix: -1, lastK: -1 };
-    }
-    const sheets = Array.from({ length: SHEETS }, (_, i) => createCurledPage(i));
-
-    function setPageProgress(page, progress, layer, mix, stackK) {
-      const p = clamp(progress, 0, 1);
-      if (Math.abs(p - page.last) < 1e-5 && Math.abs(mix - page.lastMix) < 1e-3 && Math.abs(stackK - page.lastK) < 1e-3) return;
-      page.last = p; page.lastMix = mix; page.lastK = stackK;
-      const e = smooth(p);
-      const A = Math.PI * e;
-      const q = lerp(e, 1 - e, mix);
-      const sgn = lerp(1, -1, mix);
-      const jit = 1 + 0.09 * Math.sin(layer * 1.9 + 1.1);
-      const lead = 0.56 * jit * Math.sin(Math.PI * clamp(q / 0.28, 0, 1));
-      const lag = 1.08 * jit * Math.sin(Math.PI * clamp((q - 0.18) / 0.82, 0, 1));
-      const sway = Math.sin(Math.PI * e);
-      const dipF = Math.pow(Math.cos(A), 2);
-      const base = paperZ + 0.005;
-      const zRight = base + (SHEETS - 1 - layer) * DZ * stackK;
-      const zLeft = base + layer * DZ;
-      const zBase = lerp(zRight, zLeft, e);
-      const ds = W / SEG_X;
-      let ptr = 0;
-      for (let iy = 0; iy <= SEG_Y; iy++) {
-        const v = iy / SEG_Y;
-        const vv = (v - 0.5) * 2;
-        const leadK = 1 - 0.34 * vv;
-        const lagK = 1 + 0.42 * vv;
-        let x = 0, z = 0;
-        for (let ix = 0; ix <= SEG_X; ix++) {
-          const u = ix / SEG_X;
-          if (ix > 0) {
-            const um = (ix - 0.5) / SEG_X;
-            const th = clamp(A + sgn * (lead * leadK - lag * lagK) * Math.pow(um, 1.35), 0, Math.PI);
-            x += ds * Math.cos(th);
-            z += ds * Math.sin(th);
-          }
-          const arch = 0.045 * sway * Math.sin(Math.PI * u);
-          const yy = (v - 0.5) * H * (1 - 0.026 * sway * Math.sin(Math.PI * u));
-          page.positions[ptr++] = x;
-          page.positions[ptr++] = yy;
-          page.positions[ptr++] = zBase + z + arch + dipF * archUp(u);
-        }
-      }
-      page.geometry.attributes.position.needsUpdate = true;
-      page.geometry.computeVertexNormals();
-      page.geometry.computeBoundingSphere();
-    }
-
-    /* ───────── 3D 书架模型 ───────── */
-    const shelfGroup = new THREE.Group();
-    shelfGroup.position.set(0, -0.35, -3.4);
-    shelfGroup.visible = false;
-    scene.add(shelfGroup);
-
-    const glowTex = radialTexture([[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]);
-    const halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(11, 11),
-      new THREE.MeshBasicMaterial({ map: glowTex, color: 0x6f78a8, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
-    );
-    halo.position.set(0, 0.1, -4.6);
-    scene.add(halo);
-
-    const MOTES = 110;
-    const motePos = new Float32Array(MOTES * 3);
-    const moteSpd = new Float32Array(MOTES);
-    {
-      const r = rng(99);
-      for (let i = 0; i < MOTES; i++) {
-        motePos[i * 3] = (r() - 0.5) * 10;
-        motePos[i * 3 + 1] = (r() - 0.5) * 7;
-        motePos[i * 3 + 2] = -4 + r() * 5;
-        moteSpd[i] = 0.02 + r() * 0.05;
-      }
-    }
-    const moteGeo = new THREE.BufferGeometry();
-    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const dotTex = radialTexture([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']], 64);
-    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({
-      map: dotTex, color: 0xe0cfaa, size: 0.05, transparent: true, opacity: 0.45,
-      sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
-    }));
-    scene.add(motes);
-
-    /* ───────── 右页纹理 = DOM 阅读器的实测排版 ─────────
-       量字号/行框/位置逐行画进纹理，交叉淡化时文字重合，而不是两套排版对猜。 */
-    function buildRightTextureFromDOM() {
-      const layer = readerLayer;
-      const lr = layer.getBoundingClientRect();
-      if (!lr.width) return;
-      const vw = stage.clientWidth, vh = stage.clientHeight;
-      const visH = 2 * startDist * TAN;
-      const visW = visH * (vw / vh);
-      const pageW = isMobile() ? W : W * 2;
-      const targetPxW = vw * (pageW / visW);
-      const targetPxH = vh * (H / visH);
-      const w0 = lr.width, h0 = lr.height;
-      const sT = Math.max(targetPxW / w0, targetPxH / h0);
-      const visDomW = targetPxW / sT, visDomH = targetPxH / sT;
-      // 右页在 DOM 坐标中的区域（拉远裁切后剩下的那块）
-      const regionW = isMobile() ? visDomW : visDomW / 2;
-      const regionX = isMobile() ? (w0 - visDomW) / 2 : w0 / 2;
-      const regionY = (h0 - visDomH) / 2;
-      const CW = 1000, CH = Math.round(CW * H / W);
-      const k = CW / regionW;
-      const c = document.createElement('canvas');
-      c.width = CW; c.height = CH;
-      const g = c.getContext('2d');
-      g.fillStyle = '#f5efe2';
-      g.fillRect(0, 0, CW, CH);
-      // 书脊沟阴影（与 DOM --gutter 淡入的 inset 阴影同一形状）
-      const gg = g.createLinearGradient(0, 0, CW * 0.21, 0);
-      gg.addColorStop(0, 'rgba(60,38,16,.28)');
-      gg.addColorStop(0.35, 'rgba(60,38,16,.09)');
-      gg.addColorStop(1, 'rgba(60,38,16,0)');
-      g.fillStyle = gg;
-      g.fillRect(0, 0, CW * 0.21, CH);
-
-      const X = px => (px - lr.left - regionX) * k;
-      const Y = py => (py - lr.top - regionY) * k;
-      const setFont = el => {
-        const cs = getComputedStyle(el);
-        g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
-        g.fillStyle = cs.color;
-        try { g.letterSpacing = `${(parseFloat(cs.letterSpacing) || 0) * k}px`; } catch (e) {}
-        return cs;
-      };
-      const drawSpan = el => {
-        if (!el) return;
-        setFont(el);
-        const r = el.getBoundingClientRect();
-        g.textAlign = 'left';
-        g.textBaseline = 'alphabetic';
-        g.fillText(el.textContent.trim(), X(r.left), Y(r.top) + parseFloat(getComputedStyle(el).fontSize) * k * 0.92);
-      };
-      const drawLines = el => {
-        if (!el) return;
-        const cs = setFont(el);
-        const fs = parseFloat(cs.fontSize) * k;
-        const lines = [];
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        const range = document.createRange();
-        let node;
-        while ((node = walker.nextNode())) {
-          for (let i = 0; i < node.length; i++) {
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            const r = range.getBoundingClientRect();
-            if (!r.width && !r.height) continue;
-            const line = lines.find(l => Math.abs(l.top - r.top) < 2);
-            if (line) line.text += node.data[i];
-            else lines.push({ text: node.data[i], left: r.left, top: r.top, height: r.height });
-          }
-        }
-        g.textAlign = 'left';
-        g.textBaseline = 'alphabetic';
-        for (const l of lines) {
-          if (!l.text.trim()) continue;
-          g.fillText(l.text, X(l.left), Y(l.top) + fs * 0.92);
-        }
-      };
-      const meta = layer.querySelector('.chapter-meta');
-      const footer = layer.querySelector('.reader-footer');
-      if (meta) {
-        meta.querySelectorAll('span').forEach(drawSpan);
-        const r = meta.getBoundingClientRect();
-        g.fillStyle = 'rgba(107,94,79,0.22)';
-        g.fillRect(X(r.left), Y(r.bottom), r.width * k, Math.max(1, k));
-      }
-      drawLines(layer.querySelector('.chapter-title'));
-      layer.querySelectorAll('.chapter-body p').forEach(drawLines);
-      if (footer) {
-        footer.querySelectorAll('span').forEach(drawSpan);
-        const r = footer.getBoundingClientRect();
-        g.fillStyle = 'rgba(107,94,79,0.16)';
-        g.fillRect(X(r.left), Y(r.top), r.width * k, Math.max(1, k));
-      }
-      tex.rightText.image = c;
-      tex.rightText.needsUpdate = true;
-    }
-
-    let bridgeTarget = null;  // 桥接飞行终点（宿主注入）
-    /* ───────── 时间线：阶段1 阅读器拉远对齐书页 → 阶段2 交叉淡出并开始翻页合拢 → 阶段3 飞入书架 ───────── */
-    const SHELF_POS = new THREE.Vector3(0, -0.35, -3.4);
-
-    const TL = {
-      pullB: 1.35,                                  // 阅读器从全屏缓慢拉远到与 3D 书页尺寸重合
-      fadeA: 1.42, fadeB: 1.88,                     // 拉远完成、尺寸重合后，DOM 阅读器与 3D 书本交叉淡化
-      camA: 1.20,                                   // 与淡出同步开始拉远，避免定格裁切
-      pagesA: 1.92, pGap: 0.065, pDur: 0.68,        // 14 张薄页依次合回
-      coverA: 2.98, coverB: 3.82,                   // 封面合上
-      antA: 3.58,                                   // 起飞前蓄力
-      flyA: 3.86, flyB: 5.55,                       // 起飞 → 弧线 → 滑入书架
-      end: 5.80                                     // 镜头收住（桥接版提前交接）
-    };
-
-    const flightCurve = new THREE.CubicBezierCurve3(
-      new THREE.Vector3(0, 0, paperZ),
-      new THREE.Vector3(0.30, 0.62, -0.75),
-      new THREE.Vector3(0.0, 0.10, -2.45),
-      SHELF_POS.clone()
-    );
-
-    const lamp = new THREE.PointLight(0xffc48a, 0, 7, 2);
-    lamp.position.set(0.55, 0.9, -1.9);
-    scene.add(lamp);
-
-    let camPath = null, lookPath = null;
-    function buildCameraPath() {
-      const mob = isMobile();
-      const x0 = mob ? 0 : -W * 0.5;
-      const zBook = paperZ + bookDist;
-      const zEnd = SHELF_POS.z + endDist;
-      const zMid = lerp(zBook, zEnd, 0.62);
-      const zEarly = Math.max(startDist * 1.22, bookDist * 0.94);
-      const camX1 = mob ? -0.08 : lerp(x0, 0.10, 0.7);
-      const camX2 = mob ? 0.08 : 0.40;
-      const lookX1 = mob ? -W * 0.12 : lerp(x0, 0.12, 0.7);
-      const lookX2 = mob ? -W * 0.16 : 0;
-      camPath = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(x0, 0, startDist),
-        new THREE.Vector3(camX1, 0.14, zEarly),
-        new THREE.Vector3(camX2, 0.28, zBook),
-        new THREE.Vector3(mob ? 0.12 : 0.28, 0.40, zMid),
-        new THREE.Vector3(0.0, 0.26, zEnd)
-      ], false, 'catmullrom', 0.5);
-      lookPath = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(x0, 0, 0),
-        new THREE.Vector3(lookX1, 0, -0.05),
-        new THREE.Vector3(lookX2, -0.02, paperZ),
-        new THREE.Vector3(0.06, -0.14, -2.2),
-        new THREE.Vector3(0, -0.20, SHELF_POS.z)
-      ], false, 'catmullrom', 0.5);
-    }
-    rebuildCameraPath = buildCameraPath;
-    updateCameraMetrics();
-
-    const tmpP = new THREE.Vector3();
-    const tmpL = new THREE.Vector3();
-
-    /* 计算并应用 DOM 阅读器从「当前窗口/卡片」缓慢拉远至「3D 书页投影尺寸」的同步变换 */
-    function applyReaderHandoff(t) {
-      const p = smoother(seg(t, 0, TL.pullB));
-      const fade = smooth(seg(t, TL.fadeA, TL.fadeB));
-
-      const bgAlpha = smooth(seg(t, 0.10, TL.pullB));
-      stageBg.style.opacity = bgAlpha;
-      vignette.style.opacity = bgAlpha;
-      stage.style.opacity = smooth(seg(t, TL.fadeA, TL.fadeB));
-
-      if (fade >= 1) {
-        readerLayer.style.opacity = '0';
-        readerLayer.style.pointerEvents = 'none';
-        return;
-      }
-
-      const vw = stage.clientWidth;
-      const vh = stage.clientHeight;
-      const w0 = readerLayer.offsetWidth;
-      const h0 = readerLayer.offsetHeight;
-
-      const visH = 2 * startDist * TAN;
-      const visW = visH * (vw / vh);
-      const pageW = isMobile() ? W : W * 2;
-      const targetPxW = vw * (pageW / visW);
-      const targetPxH = vh * (H / visH);
-
-      const sTarget = Math.max(targetPxW / w0, targetPxH / h0);
-      const s = lerp(1, sTarget, p);
-
-      const excessW = Math.max(0, w0 * sTarget - targetPxW) / sTarget;
-      const excessH = Math.max(0, h0 * sTarget - targetPxH) / sTarget;
-      const trimX = (excessW * 0.5) * p;
-      const trimY = (excessH * 0.5) * p;
-      const radius0 = document.body.classList.contains('force-mobile') && vw >= 768 ? 10 : 0;
-      const radius = lerp(radius0, 4, p);
-
-      readerLayer.style.opacity = String(1 - fade);
-      readerLayer.style.pointerEvents = p > 0.02 ? 'none' : 'auto';
-      readerLayer.style.transform = `translate(-50%, -50%) scale(${s.toFixed(4)})`;
-      readerLayer.style.clipPath = `inset(${trimY.toFixed(1)}px ${trimX.toFixed(1)}px round ${radius.toFixed(1)}px)`;
-      readerLayer.style.filter = `drop-shadow(0 ${(18 * p).toFixed(1)}px ${(42 * p).toFixed(1)}px rgba(84,66,38,${(0.22 * p).toFixed(3)}))`;
-      readerLayer.style.setProperty('--gutter', p.toFixed(3));
-    }
-
-    function applyCamera(t, now) {
-      const tau = clamp((t - TL.camA) / (TL.end - TL.camA), 0, 1);
-      const u = smoother(tau);
-      camPath.getPoint(u, tmpP);
-      lookPath.getPoint(u, tmpL);
-      const k = smooth(seg(t, TL.end - 1.3, TL.end));
-      const sx = Math.sin(now * 0.55) * 0.055 * k * (bridgeTarget ? 0 : 1);
-      const sy = Math.sin(now * 0.43 + 1.0) * 0.03 * k * (bridgeTarget ? 0 : 1);
-      camera.position.set(tmpP.x + sx, tmpP.y + sy, tmpP.z);
-      camera.lookAt(tmpL.x + sx * 0.4, tmpL.y, tmpL.z);
-    }
-
-    function applyTimeline(t, now) {
-      /* 0. 阅读器拉远对齐 + 交叉淡出 */
-      applyReaderHandoff(t);
-
-      /* 1. 封面 + 书脊（移动端初始即微收于左缘，避免左侧突然从屏外冒出） */
-      const mob = isMobile();
-      const baseCov = mob ? 0.46 : 0;
-      const covRaw = smoother(seg(t, TL.coverA, TL.coverB));
-      const covT = lerp(baseCov, 1, covRaw);
-      leftCoverPivot.rotation.y = covT * Math.PI;
-      leftCoverPivot.position.z = 0.012 * covT;
-
-      spineGroup.visible = true;
-      spineGroup.rotation.set(0, lerp(-Math.PI * 0.5, 0, covT), 0);
-      spineGroup.position.set(lerp(0, -0.015, covT), 0, lerp(coverZ, 0.006, covT));
-
-      /* 2. 14 层薄页 */
-      const stackK = 1 - smooth(seg(covRaw, 0, 0.55));
-      const sheetsVisible = covT < 0.99;
-      const pageStartP = mob ? 0.50 : 1;
-      sheets.forEach((s, i) => {
-        s.frontMesh.visible = s.backMesh.visible = sheetsVisible;
-        if (!sheetsVisible) return;
-        const revIdx = SHEETS - 1 - i;
-        const a = TL.pagesA + revIdx * TL.pGap;
-        setPageProgress(s, pageStartP * (1 - seg(t, a, a + TL.pDur)), i, closeMix, stackK);
+    const printed = pages.map(el => ({el, rect:el.getBoundingClientRect()}))
+      .sort((a,b) => a.rect.left - b.rect.left);
+    const spread = printed.length > 1;
+    function print(parent, source, x, y, scale) {
+      if (!source) return;
+      const {el, rect:r} = source;
+      const copy = node(parent, 'pg');
+      copy.innerHTML = el.innerHTML;
+      copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      // The reverse-side ink is a baked canvas, which innerHTML alone loses.
+      const canvases = el.querySelectorAll('canvas');
+      copy.querySelectorAll('canvas').forEach((c, i) => {
+        if (canvases[i]?.width && canvases[i].height) c.getContext('2d').drawImage(canvases[i],0,0);
       });
-
-      /* 3. 书体飞行 */
-      const fRaw = seg(t, TL.flyA, TL.flyB);
-      const f = easeInOutCubic(fRaw);
-      flightCurve.getPoint(f, tmpP);
-      const ant = Math.sin(Math.PI * seg(t, TL.antA, TL.flyA));
-      const tA = t - (TL.flyA + (TL.flyB - TL.flyA) * 0.9);
-      const sp = tA > 0 ? Math.exp(-6 * tA) * Math.sin(18 * tA) : 0;
-
-      bookRig.position.set(tmpP.x, tmpP.y - 0.03 * ant, tmpP.z + 0.025 * sp);
-      bookRig.rotation.order = 'ZYX';
-      const spineOut = (Math.PI * 0.5) * smoother(seg(f, 0, 0.66));
-      const endRy = bridgeTarget
-        ? lerp(spineOut, bridgeTarget.ry, smoother(seg(f, 0.60, 1)))
-        : spineOut;
-      bookRig.rotation.set(
-        0.13 * Math.sin(Math.PI * seg(f, 0, 0.85)) * (bridgeTarget ? 1 - seg(f, 0.7, 1) : 1),
-        endRy + 0.035 * sp,
-        bridgeTarget ? bridgeTarget.rz * smoother(seg(f, 0.35, 0.80)) : 0
-      );
-      const bs = lerp(1, bridgeTarget ? bridgeTarget.scale : 0.8, smooth(fRaw));
-      bookRig.scale.set(bs, bs, bs * lerp(1, bridgeTarget ? bridgeTarget.zScale : 1, smooth(fRaw)));
-
-      /* 4. 氛围 */
-      lamp.intensity = 0;  // 桥接模式无 3D 书架，不打暖光
-      const pulse = tA > 0 ? (tA / 0.15) * Math.exp(1 - tA / 0.15) : 0;
-      halo.material.opacity = 0;
-      motes.material.opacity = 0;
-
-      /* 5. 镜头 */
-      applyCamera(t, now);
+      Object.assign(copy.style, {
+        width:r.width+'px', height:r.height+'px',
+        transform:'translate('+(r.left-x)/scale+'px,'+(r.top-y)/scale+'px) scale('+1/scale+')'
+      });
     }
+    return {rect, spread, print, left:spread && printed[0], right:printed.at(-1)};
+  }
 
-    /* ───────── 状态机 ───────── */
-    let state = 'reading';
-    let dir = 1;
-    let closeMix = 1;
-    let animTime = 0;
-    let lastMs = 0;
-    let hoverK = 0, hoverTarget = 0;
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    const emit = name => window.dispatchEvent(new CustomEvent(name));
-
-    function resetSceneToReading() {
-      state = 'reading';
-      dir = 1; closeMix = 1; animTime = 0;
-      hoverK = hoverTarget = 0;
-      shelfGroup.visible = false;
-      stage.classList.remove('is-active');
-      stageBg.classList.remove('is-visible');
-      vignette.classList.remove('is-visible');
-      shelfHint.classList.remove('is-visible');
-      renderer.domElement.style.cursor = '';
-      applyTimeline(0, 0);
-      readerLayer.style.opacity = '1';
-      readerLayer.style.pointerEvents = 'auto';
-      readerLayer.style.transform = 'translate(-50%, -50%) scale(1)';
-      readerLayer.style.clipPath = 'none';
-      readerLayer.style.filter = '';
-      readerLayer.style.setProperty('--gutter', '0');
-      closeBtn.classList.remove('is-hidden');
+  // A single cached fibre tile. Surface colour stays tied to the page normal
+  // instead of a moving specular highlight. No per-frame noise generation.
+  function grain(ctx) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 64;
+    const g = tile.getContext('2d');
+    let seed = 389;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i=0; i<520; ++i) {
+      g.fillStyle = i%2 ? 'rgba(90,62,27,.041)' : 'rgba(255,251,232,.175)';
+      g.fillRect(rnd()*64, rnd()*64, .6 + rnd()*2.4, .4 + rnd()*.62);
     }
+    return ctx.createPattern(tile, 'repeat');
+  }
 
-    function startCloseSequence() {
-      if (state !== 'reading') return;
-      updateCameraMetrics();
-      buildRightTextureFromDOM();
-      state = 'playing';
-      dir = 1; closeMix = 1; animTime = 0;
-      shelfGroup.visible = true;
-      stage.classList.add('is-active');
-      stageBg.classList.add('is-visible');
-      vignette.classList.add('is-visible');
-      closeBtn.classList.add('is-hidden');
-      applyTimeline(0, 0);
-      renderer.render(scene, camera);
-      emit('book:closing');
+  // Use only text from the current page for the faint ink on moving leaves.
+  // Set lines at natural advance, without fillText's horizontal compression.
+  function printInk(source, w, h) {
+    const c = document.createElement('canvas');
+    c.width = 2*w;
+    c.height = 2*h;
+    const g = c.getContext('2d');
+    g.scale(2,2);
+    g.fillStyle = grain(g);
+    g.fillRect(15,24,w-30,h-48);
+    g.fillStyle = '#463928';
+    g.font = '8px "LXGW WenKai","Noto Serif SC","Songti SC",serif';
+    const count = Math.max(1, Math.floor((w-44)/Math.max(1,g.measureText('田').width)));
+    let y = 49;
+    for (const para of source?.el.querySelectorAll('p') || []) {
+      const chars = Array.from(para.textContent);
+      for (let i=0; i<chars.length && y<h-25;) {
+        const indent = i === 0 && !para.classList.contains('dlg') ? 2 : 0;
+        const end = i+Math.max(1,count-indent);
+        g.fillText(chars.slice(i,end).join(''),22+8*indent,y);
+        y += 15;
+        i = end;
+      }
+      y += 7;
     }
+    return c;
+  }
 
-    function startReopenSequence() {
-      if (state !== 'shelved') return;
-      state = 'playing';
-      dir = -1;
-      hoverTarget = 0;
-      shelfHint.classList.remove('is-visible');
-      renderer.domElement.style.cursor = '';
-      emit('book:reopening');
+  // Sheets travel in little groups. Each upper/lower edge is an inextensible
+  // strip whose tangent leads on pickup, trails in flight and eases flat on contact.
+  const starts = [1080,1170,1238,1345,1476,1546,1653,1752,1814,1910,2020];
+  const sheetEnd = 2730;
+  function makeLeaves(box,w,h,shot,scale) {
+    const paper = node(box,'turn-leaves','canvas');
+    const res = Math.min(1.6,Math.max(1.12,scale*1.28));
+    paper.width = Math.ceil(w*2.3*res);
+    paper.height = Math.ceil(h*1.4*res);
+    const ctx = paper.getContext('2d');
+    const ink = printInk(shot.right,w,h);
+    const n = 24;
+    const row = () => new Float32Array(n+1);
+    const xt=row(), yt=row(), xb=row(), yb=row();
+    const lens = 930;
+    const ox=paper.width/2, oy=paper.height/2;
+    const step = (w-2.5)/n;
+    function edge(X,Y,side,p,lift,lead,lag,twist) {
+      let x=0, z=0;
+      X[0]=0;
+      Y[0]=side*(h/2-2);
+      for (let j=1; j<=n; ++j) {
+        const u=(j-.5)/n;
+        const a = PI*(1-p) + (lag*(1+side*twist)-lead*(1-side*twist))*u**1.4
+          + lift*(.13*sin(PI*u) + side*.068*u);
+        const th = Math.min(PI,Math.max(0,a));
+        x += step*cos(th);
+        z += step*sin(th);
+        const k = lens/(lens-z);
+        X[j] = x*k;
+        Y[j] = k*(side*(h/2-2) - (5+3*side)*sin(PI*u)*lift + 3*lift*u);
+      }
     }
-
-    function togglePlayback() {
-      if (state === 'reading') startCloseSequence();
-      else if (state === 'shelved') startReopenSequence();
-      else if (state === 'playing') dir = -dir;
+    // At grazing incidence a sheet can turn back on itself. Draw the two
+    // visible surfaces on either side of that silhouette separately. Joining
+    // the free corners directly to the spine would leave a bow-tie-shaped hole.
+    function peak(X,dir) {
+      let at=0;
+      for(let j=1;j<=n;++j) if(dir*X[j]>dir*X[at]) at=j;
+      return at;
     }
-
-    closeBtn.addEventListener('click', startCloseSequence);
-    replayBtn.addEventListener('click', togglePlayback);
-
-    modePcBtn.addEventListener('click', () => {
-      forceMode = 'pc';
-      document.body.classList.remove('force-mobile');
-      modePcBtn.classList.add('is-active');
-      modeMobileBtn.classList.remove('is-active');
-      resetSceneToReading();
-      updateCameraMetrics();
-      buildRightTextureFromDOM();
-    });
-
-    modeMobileBtn.addEventListener('click', () => {
-      forceMode = 'mobile';
-      document.body.classList.add('force-mobile');
-      modeMobileBtn.classList.add('is-active');
-      modePcBtn.classList.remove('is-active');
-      resetSceneToReading();
-      updateCameraMetrics();
-      buildRightTextureFromDOM();
-    });
-
-    speedBtn.addEventListener('click', () => {
-      speedFactor = speedFactor === 1 ? 0.45 : 1;
-      speedBtn.textContent = speedFactor === 1 ? '标准速度 1x' : '慢放调试 0.45x';
-      speedBtn.classList.toggle('is-active', speedFactor !== 1);
-    });
-
-    function pickBook(ev) {
-      ndc.x = (ev.clientX / stage.clientWidth) * 2 - 1;
-      ndc.y = -(ev.clientY / stage.clientHeight) * 2 + 1;
-      raycaster.setFromCamera(ndc, camera);
-      return raycaster.intersectObject(bookRig, true).length > 0;
+    function outline(t0,t1,b0,b1) {
+      ctx.beginPath();
+      ctx.moveTo(xt[t0],yt[t0]);
+      for(let j=t0+1;j<=t1;++j) ctx.lineTo(xt[j],yt[j]);
+      for(let j=b1;j>=b0;--j) ctx.lineTo(xb[j],yb[j]);
+      ctx.closePath();
     }
-    renderer.domElement.addEventListener('pointerdown', (ev) => {
-      if (state === 'shelved' && pickBook(ev)) startReopenSequence();
-    });
-    renderer.domElement.addEventListener('pointermove', (ev) => {
-      if (state !== 'shelved') return;
-      const hit = pickBook(ev);
-      hoverTarget = hit ? 1 : 0;
-      renderer.domElement.style.cursor = hit ? 'pointer' : '';
-    });
+    function surface(t0,t1,b0,b1,lift) {
+      if(t0===t1 && b0===b1) return;
+      const start=(xt[t0]+xb[b0])*.5, end=(xt[t1]+xb[b1])*.5;
+      const side=end<start?-1:1;
+      const span=Math.max(4,abs(end-start));
+      const slope=(xt[t1]-xb[b1])/(yb[b1]-yt[t1]);
+      outline(t0,t1,b0,b1);
+      const light=ctx.createLinearGradient(start,0,start+side*span,side*span*slope);
+      const shade=Math.round(lift*(side>0?18:32));
+      light.addColorStop(0,t0+b0===0?'#bcac8f':'#b49f7d');
+      light.addColorStop(.17,'rgb('+(238-shade)+','+(228-shade)+','+(206-shade)+')');
+      light.addColorStop(.60,'rgb('+(248-shade)+','+(243-shade)+','+(229-shade)+')');
+      light.addColorStop(.97,side<0?'#f1e9d7':'#fbf6e9');
+      light.addColorStop(1,'#e3d7be');
+      ctx.fillStyle=light;
+      ctx.fill();
+      ctx.strokeStyle='rgba(107,77,40,.4)';
+      ctx.lineWidth=.58;
+      ctx.stroke();
+    }
+    function sheet(u,i) {
+      const p=ease(u), lift=sin(PI*p), f=sin(i*2.37);
+      const lead=(.74+.10*f)*sin(PI*clamp(p/.34));
+      const lag=(1.08+.12*f)*sin(PI*clamp((p-.16)/.84));
+      const twist=.23+.12*cos(1.9*i);
+      edge(xt,yt,-1,p,lift,lead,lag,twist);
+      edge(xb,yb,1,p,lift,lead,lag,twist);
+      const end=(xt[n]+xb[n])*.5;
+      const spread=abs(end)/w;
+      const side=end<0?-1:1;
+      const dir=p<.5?-1:1;
+      const top=peak(xt,dir), bottom=peak(xb,dir);
+      if(spread>.24 && spread<.98) {
+        ctx.save();
+        ctx.translate(1+lift*6,1+lift*4);
+        outline(0,n,0,n);
+        ctx.fillStyle='rgba(72,45,21,'+(.108-.06*lift)+')';
+        ctx.fill();
+        ctx.restore();
+      }
+      surface(0,top,0,bottom,lift);
+      surface(top,n,bottom,n,lift);
+      if (top!==bottom || (top!==0 && top!==n)) return;
+      // Project the text along the same curved edges. Skip nearly edge-on
+      // and hidden pages. The blank final flyleaf covers the print on landing.
+      const alpha=part(spread,.42,.83)*part(u,0,.15)*(1-part(u,.81,1));
+      if (alpha<.015 || i===starts.length-1) return;
+      ctx.save();
+      ctx.globalAlpha=alpha*(side<0 ? .124 : .30);
+      for(let j=0;j<n;j+=8) {
+        const k=j+8;
+        const dx=((xt[k]+xb[k])-(xt[j]+xb[j]))*.5;
+        if (dx*side<1) continue;
+        const dy=((yt[k]+yb[k])-(yt[j]+yb[j]))*.5;
+        const skew=(xb[j]+xb[k]-xt[j]-xt[k])*.5;
+        const sy=(yb[j]+yb[k]-yt[j]-yt[k])*.5;
+        ctx.setTransform(res*dx,res*dy,res*skew,res*sy,
+          ox+res*((xt[j]+xb[j]-skew)*.5),oy+res*(yt[j]+yb[j]-sy)*.5);
+        ctx.drawImage(ink,j*ink.width/n,0,ink.width/3,ink.height,0,0,1,1);
+      }
+      ctx.restore();
+    }
+    let last=-Infinity;
+    const phases = new Float32Array(starts.length);
+    return ms => {
+      if (ms-last<15 && ms<sheetEnd) return;
+      last=ms;
+      ctx.setTransform(res,0,0,res,ox,oy);
+      ctx.clearRect(-ox/res,-oy/res,paper.width/res,paper.height/res);
+      if(ms>=sheetEnd) { paper.style.visibility='hidden'; return; }
+      for (let i=0; i<starts.length; i++) {
+        phases[i]=(ms-starts[i])/(i===starts.length-1?710:655+29*sin(1.75*i));
+      }
+      for(let i=starts.length-1;i>=0;--i) {
+        if(phases[i]>0 && phases[i]<.55) sheet(phases[i],i);
+      }
+      for(let i=0;i<starts.length;++i) {
+        if(phases[i]>=.55 && phases[i]<1) sheet(phases[i],i);
+      }
+    };
+  }
 
-    window.addEventListener('keydown', (ev) => {
-      if (root.classList.contains('gone')) return;
-      if (ev.key === 'Escape' && state === 'reading') startCloseSequence();
-      else if (ev.key === 'Enter' && state === 'shelved') startReopenSequence();
-    });
-
-    window.addEventListener('resize', () => {
-      renderer.setSize(stage.clientWidth, stage.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      updateCameraMetrics();
-      if (state === 'reading') buildRightTextureFromDOM();
-    });
-
-    function animate(ms) {
-      requestAnimationFrame(animate);
-      const now = ms / 1000;
-      const dt = lastMs ? clamp(now - lastMs, 0, 0.05) : 0.016;
-      lastMs = now;
-      if (state === 'reading') return;
-
-      if (state === 'playing') {
-        animTime += dir * dt * speedFactor;
-        if (dir > 0 && animTime >= TL.end) {
-          animTime = TL.end;
-          state = 'shelved';
-          shelfHint.classList.add('is-visible');
-          emit('book:shelved');
-        } else if (dir < 0 && animTime <= 0) {
-          resetSceneToReading();
-          emit('book:reopened');
-          return;
+  // The bookmark is a chain in the moving binding's frame. Integrate at
+  // 100 Hz even on 30/120 Hz displays. Only the stitched end follows the book.
+  function makeRibbon(block,h,pose) {
+    const ribbon = document.createElement('canvas');
+    ribbon.className = 'turn-ribbon';
+    block.before(ribbon);
+    const len=h*.215, n=18, ds=len/n, dt=10;
+    const width=(Math.ceil(len)+14)*2, height=width*.5+12;
+    ribbon.width=2*width;
+    ribbon.height=2*height;
+    ribbon.style.cssText='width:'+width+'px;height:'+height+'px;left:'+(-width/2)+'px;top:-9px';
+    const ctx=ribbon.getContext('2d');
+    ctx.setTransform(2,0,0,2,width,18);
+    const row=()=>new Float32Array(n+1);
+    const simX=row(),simY=row(),px=row(),py=row(),wx=row(),wy=row();
+    const x=row(),y=row();
+    for (let i=1;i<=n;i++) {
+      simX[i]=px[i]=-i*.4;
+      simY[i]=py[i]=i*ds;
+    }
+    let time=0, prev=pose(0), lastDx=0, lastDy=0;
+    function step() {
+      time+=dt;
+      const t=time*.001;
+      const now=pose(time);
+      const dx=(now.hx-prev.hx)/now.size, dy=(now.hy-prev.hy)/now.size;
+      const ax=Math.max(-.42,Math.min(.42,dx-lastDx));
+      const ay=Math.max(-.24,Math.min(.24,dy-lastDy));
+      lastDx=dx; lastDy=dy; prev=now;
+      // Weak air drag builds as the cover displaces air. Waves reach the
+      // loose end later. Once behind the spine the bookmark comes to rest.
+      const fan=part(time,1030,1590)*(1-part(time,2610,3200));
+      const gust=sin(now.lid*PI)*.105;
+      for (let i=1;i<=n;i++) {
+        const u=i/n;
+        const wind=(.056+.060*fan)*sin(4.8*t-3.45*u)+.035*sin(8.2*t-5.8*u)+gust;
+        const vx=(simX[i]-px[i])*.951, vy=(simY[i]-py[i])*.949;
+        px[i]=simX[i]; py[i]=simY[i];
+        simX[i]+=vx-ax*.75-dx*.023+wind*(.55+.74*u)-.018+now.rot*.38;
+        simY[i]+=vy-ay*.78+.414;
+      }
+      // Project back onto the segment lengths. A little bending resistance
+      // at the head keeps the attachment from behaving like a ball joint.
+      for (let pass=0;pass<7;pass++) {
+        for(let j=1;j<=n;j++) {
+          const i=pass%2 ? n+1-j : j;
+          const vx=simX[i]-simX[i-1],vy=simY[i]-simY[i-1];
+          const f=1-ds/(Math.sqrt(vx*vx+vy*vy)||1);
+          const k=i===1?1:.5;
+          simX[i]-=vx*f*k; simY[i]-=vy*f*k;
+          if(i>1){ simX[i-1]+=vx*f*.5; simY[i-1]+=vy*f*.5; }
         }
       }
-
-      closeMix += ((dir > 0 ? 1 : 0) - closeMix) * Math.min(1, dt * 9);
-      hoverK += (hoverTarget - hoverK) * Math.min(1, dt * 8);
-
-      applyTimeline(animTime, now);
-      if (state === 'shelved') {
-        bookRig.position.z += hoverK * 0.08;
-        bookRig.position.y += hoverK * 0.015;
+      // Remove the small accumulated stretch left by the finite solver.
+      for(let i=1;i<=n;i++) {
+        const vx=simX[i]-simX[i-1], vy=simY[i]-simY[i-1];
+        const k=ds/(Math.sqrt(vx*vx+vy*vy)||1);
+        simX[i]=simX[i-1]+vx*k;
+        simY[i]=simY[i-1]+vy*k;
       }
-
-      const rp = ribbonGeo.attributes.position.array;
-      for (let i = 0; i < rp.length; i += 3) {
-        const t = (0.24 - ribbonBase[i + 1]) / 0.48;
-        rp[i] = ribbonBase[i] + Math.sin(now * 1.4 - t * 2.4) * 0.025 * t;
-        rp[i + 2] = ribbonBase[i + 2] + Math.cos(now * 1.1 - t * 2.0) * 0.018 * t;
-      }
-      ribbonGeo.attributes.position.needsUpdate = true;
-      ribbonGeo.computeVertexNormals();
-
-      const arr = moteGeo.attributes.position.array;
-      for (let i = 0; i < MOTES; i++) {
-        arr[i * 3 + 1] += moteSpd[i] * dt;
-        arr[i * 3] += Math.sin(now * 0.3 + i) * 0.04 * dt;
-        if (arr[i * 3 + 1] > 3.5) arr[i * 3 + 1] = -3.5;
-      }
-      moteGeo.attributes.position.needsUpdate = true;
-
-      renderer.render(scene, camera);
     }
-
-    /* 桥接接口：宿主把 CSS 书抽出姿态的矩形喂进来，飞行终点与之重合 */
-    window.closingBridge = {
-      setTarget(rect) {
-      renderer.setSize(stage.clientWidth, stage.clientHeight);
-        updateCameraMetrics();
-        const camEnd = camPath.getPoint(1, new THREE.Vector3());
-        const lookEnd = lookPath.getPoint(1, new THREE.Vector3());
-        camera.position.copy(camEnd);
-        camera.lookAt(lookEnd);
-        camera.updateMatrixWorld();
-        const ndc = new THREE.Vector3(
-          ((rect.left + rect.width / 2) / stage.clientWidth) * 2 - 1,
-          -(((rect.top + rect.height / 2) / stage.clientHeight) * 2 - 1),
-          0.5
-        ).unproject(camera);
-        const dirV = ndc.sub(camera.position).normalize();
-        const tHit = (SHELF_POS.z - camera.position.z) / dirV.z;
-        const pos = camera.position.clone().add(dirV.multiplyScalar(tHit));
-        const fwd = lookEnd.clone().sub(camEnd).normalize();
-        const depth = pos.clone().sub(camera.position).dot(fwd);
-        const scale = rect.height * 2 * depth * TAN / (stage.clientHeight * H);
-        const toCam = camera.position.clone().sub(pos);
-        const ry = Math.atan2(toCam.z, -toCam.x);
-        const rz = THREE.MathUtils.degToRad(rect.rzDeg ?? 9);
-        const spineOff = new THREE.Vector3(-W / 2 * scale, 0, 0)
-          .applyEuler(new THREE.Euler(0, ry, rz, 'ZYX'));
-        pos.sub(spineOff);
-        bridgeTarget = { pos, scale, ry, rz,
-          zScale: (rect.width / rect.height) / (CLOSED_T / H) };  // 厚度对齐 CSS 书脊面宽高比
-        flightCurve.v3.copy(pos);
-        flightCurve.v2.set(pos.x * 0.4, pos.y + 0.45, -2.45);
-      },
-      freezeEnd() {
-        state = 'shelved'; animTime = TL.end;
-        stage.classList.add('is-active');
-        applyTimeline(TL.end, 0);
-      },
-      debugSpine() {
-        bookRig.updateMatrixWorld();
-        const pts = [[-W/2, H/2, -CLOSED_T/2], [-W/2, H/2, CLOSED_T/2],
-                     [-W/2, -H/2, CLOSED_T/2], [-W/2, -H/2, -CLOSED_T/2]]
-          .map(([x, y, z]) => {
-            const v = new THREE.Vector3(x, y, z).applyMatrix4(bookRig.matrixWorld).project(camera);
-            return [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight];
-          });
-        return pts;
-      },
-      reset() {
-        resetSceneToReading();
-        buildRightTextureFromDOM();
-      },
-      setSpineImage(uri) {
-        const img = new Image();
-        img.onload = () => {
-          const t = new THREE.Texture(img);
-          t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = maxAniso;
-          t.needsUpdate = true;
-          tex.spineFace = t;
-          spineMat.map = t;
-          spineMat.needsUpdate = true;
-        };
-        img.src = uri;
-      },
+    function edge(s,begin,end,dir) {
+      for(let i=begin;i!==end;i+=dir) ctx.lineTo(x[i]+s*wx[i],y[i]+s*wy[i]);
+    }
+    let last=-Infinity;
+    return (ms,book) => {
+      if (ms-last<13 && ms<4180) return;
+      last=ms;
+      while(time+dt<=ms) step();
+      // As the book slides in, the tail passes under the text block and
+      // behind the spine. Its physical length doesn't change.
+      const tuck=part(ms,3610,4180);
+      ribbon.style.transform='translate('+book.rx+'px,'+(book.ry-4-(len+6)*tuck)+'px)';
+      if(tuck===1) { ribbon.style.visibility='hidden'; return; }
+      ctx.clearRect(-width/2,-9,width,height);
+      const t=time*.001;
+      // Smooth the drawn tangents, keeping the weave supple at the fork.
+      let tangent=0;
+      for(let i=1;i<=n;i++) {
+        const a=Math.max(0,i-3), b=Math.min(n,i+2);
+        const target=Math.atan2(simX[b]-simX[a],Math.max(.6,simY[b]-simY[a]));
+        tangent+=Math.max(-.145,Math.min(.145,(target-tangent)*.52));
+        x[i]=x[i-1]+ds*sin(tangent)*(1-.75*tuck);
+        y[i]=y[i-1]+ds*cos(tangent);
+      }
+      const satin=ctx.createLinearGradient(0,0,0,len);
+      satin.addColorStop(0,'#55161a');
+      for(let i=0;i<=n;i++) {
+        const a=Math.max(0,i-1), b=Math.min(n,i+1);
+        const vx=x[b]-x[a], vy=y[b]-y[a], u=i/n;
+        const turn=.89*sin(t*4.2-u*4.8)*u+book.yaw*(.76-.34*u)+.31*sin(7*u-2.8*t);
+        const k=4.55*(.29+.71*abs(cos(turn)))/Math.max(.1,Math.sqrt(vx*vx+vy*vy));
+        wx[i]=k*vy; wy[i]=-k*vx;
+        if(i && i%3===0) {
+          const l=Math.round(144+37*cos(7.1*u-4*t)+17*sin(12*u-5*t));
+          satin.addColorStop(u,'rgb('+l+','+Math.round(l*.206)+','+Math.round(l*.232)+')');
+        }
+      }
+      ctx.beginPath();
+      edge(-1,0,n+1,1);
+      ctx.lineTo(x[n-2],y[n-2]);
+      edge(1,n,-1,-1);
+      ctx.closePath();
+      ctx.fillStyle=satin;
+      ctx.fill();
+      ctx.lineWidth=.7;
+      ctx.strokeStyle='rgba(77,13,16,.62)';
+      ctx.stroke();
+      ctx.lineWidth=.46;
+      ctx.strokeStyle='rgba(255,198,131,.64)';
+      for(const s of [-.72,.72]) {
+        ctx.beginPath(); edge(s,0,n+1,1); ctx.stroke();
+      }
+      ctx.strokeStyle='rgba(71,19,14,.23)';
+      ctx.beginPath();
+      for(let i=1;i<n-1;i++) {
+        ctx.moveTo(x[i]-wx[i],y[i]-wy[i]);
+        ctx.lineTo(x[i]+wx[i],y[i]+wy[i]);
+      }
+      ctx.stroke();
     };
+  }
 
-    resetSceneToReading();
-    buildRightTextureFromDOM();
-    requestAnimationFrame(animate);
-  
+  // Project each plane around the same moving vanishing line. When docked
+  // the line coincides with the bottom of the spine, as on the CSS shelf.
+  function plane(el, slope, depth, dz, offset, horizon, pitch, baseY=0) {
+    const skew=horizon*dz+pitch;
+    el.style.transform='matrix3d('+[
+      slope,skew,0,dz, 0,1,0,0, 0,0,1,0,
+      offset,horizon*(depth-1)+baseY,0,depth
+    ].join(',')+')';
+  }
+  let running = false;
+  function close({target, reader, wrap, scrim}) {
+    if (running) return;
+    const shot = capture(reader);
+    const stage = wrap.querySelector('#stage');
+    const lock = target.closest('.drawer');
+    const viewport = target.closest('.drawer__body');
+    const box = target.querySelector('.b3d__box');
+    const w = box.offsetWidth, h = box.offsetHeight;
+    const spec = getComputedStyle(target);
+    const restZ = parseFloat(spec.getPropertyValue('--dz')) || 0;
+    const tilt = parseFloat(spec.getPropertyValue('--rz')) || 0;
+    const thick = parseFloat(spec.getPropertyValue('--t-rest'));
+    const lens = parseFloat(spec.perspective) || 1700;
+    const {x,y,width:vw,height:vh} = shot.rect;
+    // A single lens for both axes. At frame zero the page bleeds outside
+    // the screen and the original glyph coordinates are exactly preserved.
+    const cx=x+vw/2, cy=y+vh/2;
+    const fill=Math.max(vw/(shot.spread?2*w:w),vh/h);
+    const fit=Math.min(vw*.458/w,vh*.68/h);
+    const held=Math.max(fit,Math.min(1.055,vw*.60/w,vh*.73/h));
+    const mark=node(target,'return-pin');
+    const rig=node(stage,'flight-book');
+    rig.style.cssText = target.style.cssText;
+    rig.style.removeProperty('opacity');
+    rig.style.removeProperty('display');
+    rig.style.setProperty('--w',w+'px');
+    rig.style.setProperty('--t',thick+'px');
+    rig.style.setProperty('--h',h+'px');
+    rig.setAttribute('aria-hidden','true');
+    rig.inert=true;
+    // Rasterize this soft shadow only once. Scaling an oversized CSS
+    // gradient with the camera is costly in a software compositor.
+    const shadow=node(rig,'turn-shade','canvas');
+    shadow.width=shadow.height=96;
+    const brush=shadow.getContext('2d'), glow=brush.createRadialGradient(48,48,0,48,48,48);
+    glow.addColorStop(0,'#160a00b3');
+    glow.addColorStop(.5,'#190d0370');
+    glow.addColorStop(.8,'#1e100825');
+    glow.addColorStop(1,'rgba(30,16,8,0)');
+    brush.fillStyle=glow;brush.fillRect(0,0,96,96);
+    const block=node(rig,'turn-block');
+    const pages=node(rig,'turn-spread');
+    const inner=node(pages,'turn-inner');
+    const left=node(pages,'turn-left');
+    const right=node(pages,'turn-right');
+    const joint=node(pages,'turn-joint');
+    const contact=node(pages,'turn-contact');
+    // Clone just the preloaded art and lettering, not the CSS 3D box.
+    const lip=node(rig,'turn-lip');
+    const cover = box.querySelector('.b3d__front').cloneNode(true);
+    const spine = box.querySelector('.b3d__spine').cloneNode(true);
+    rig.append(cover,spine);
+    const art = cover.querySelector('img');
+    if (art?.decode) art.decode().catch(() => {});
+    target.style.visibility = 'hidden';
+    wrap.classList.remove('gone');
+    const pin = mark.getBoundingClientRect();
+    const endDepth = 1-(restZ+w/2)/lens;
+    const angle = tilt*PI/180;
+    let endX, endY, cropped, clip;
+    function measureShelf(p) {
+      const bounds=viewport.getBoundingClientRect();
+      endX=p.x+cos(angle)*thick/(2*endDepth);
+      endY=p.y+sin(angle)*thick/(2*endDepth);
+      cropped=bounds.bottom < p.y+1 || bounds.top > p.y-h/endDepth;
+      clip=[bounds.top,innerWidth-bounds.right,innerHeight-bounds.bottom,bounds.left];
+      if(!cropped) stage.style.clipPath='';
+    }
+    measureShelf(pin);
+    const pageTop=cy-h*fill/2, fold=cx-(shot.spread?0:w*fill/2);
+    shot.print(right,shot.right,fold,pageTop,fill);
+    const endpaper=node(right,'turn-flyleaf');
+    if (shot.left) shot.print(left,shot.left,fold-w*fill,pageTop,fill);
+    else node(left,'blank-seal').textContent='陟遐';
+    const fromWidth=innerWidth, fromHeight=innerHeight;
+    const portrait=fromHeight>=fromWidth;
+    let raf,timer,leaves,ribbon,finished=false;
+    const stopAt=4380;
+    const start=performance.now();
+
+    // Frame around the binding while the left board turns. Camera travel is
+    // logarithmic in apparent size. Transfer weight from the fore-edge to the
+    // spine on contact, then slide the last few pixels into the measured slot.
+    function pose(ms) {
+      const pull=part(ms,0,1330);
+      const lid=part(ms,2220,3070);
+      const reframe=part(ms,2260,3170);
+      const flight=part(ms,2980,4210);
+      const turn=part(ms,3060,4200);
+      const yaw=turn*PI*.5;
+      const arc=sin(PI*flight);
+      const lift=sin(PI*lid);
+      const press=part(ms,2900,3060)*(1-part(ms,3060,3360));
+      const size=fill*Math.pow(fit/fill,pull)*Math.pow(held/fit,part(ms,2200,3300))
+        *Math.pow(1/held,part(ms,3240,4210));
+      // Keep the full-screen text axis aligned. Roll only after the page
+      // fan has settled, when the book is small and the board takes its weight.
+      const roll=part(ms,2720,3080)*(1-flight);
+      const rot=(-1.2*roll+.7*press-2.9*arc)*PI/180 + angle*turn;
+      const open=shot.spread?0:1-part(ms,60,1210);
+      const center=cx-w*size*.5*(open+reframe);
+      const foot=cy+size*(h*.5-8*pull-5*lift+3.5*press);
+      const hx=mix(center,endX,flight)+Math.min(18,vw*.025)*arc;
+      const hy=mix(foot,endY,flight)-Math.min(25,vh*.032)*arc;
+      const pitch=.213*part(ms,2330,3010)*(1-part(ms,3210,4110));
+      const rx=7*cos(yaw)-.48*thick*sin(yaw);
+      const ry=4+.5*thick*pitch*cos(yaw);
+      return {hx,hy,size,rot,pull,lid,yaw,flight,pitch,rx,ry};
+    }
+    function paint(ms) {
+      const book=pose(ms);
+      const {hx,hy,size,rot,pull,lid,yaw,flight,pitch}=book;
+      rig.style.transform='translate('+hx+'px,'+hy+'px) rotate('+rot+'rad) scale('+size+')';
+      const sinY=sin(yaw),cosY=cos(yaw);
+      const d=1+(endDepth-1)*sinY;
+      const a=yaw-(1-lid)*PI;
+      const ca=cos(a),sa=sin(a);
+      const horizon=-h*.46*(1-flight);
+      const side=Math.max(0,-ca);
+      const width=(1+side)*cosY + thick/w*sinY;
+      shadow.style.transform='translate('+((cosY-side)*w/2-thick*sinY/2+6)+'px,12px) scaleX('+(width+.16)+')';
+      shadow.style.opacity=String(part(ms,460,1300)*(1-part(ms,3780,4210)));
+      if (ms<3070) {
+        joint.style.opacity=String(pull*(1-part(ms,2290,2820)));
+        left.style.opacity=String(1-part(ms,2050,2210));
+        endpaper.style.opacity=String(part(ms,1640,1730));
+        contact.style.opacity=String(part(ms,2390,2780)*(1-part(ms,3000,3070)));
+        contact.style.transform='scaleX('+(.06+.94*Math.max(0,ca))+')';
+        if(ms>460 && ms<sheetEnd && !leaves) leaves=makeLeaves(pages,w,h,shot,fit);
+      }
+      if(leaves && ms>=starts[0]) {
+        leaves(ms);
+        if(ms>=sheetEnd) leaves=null;
+      }
+      if(!ribbon && ms>0 && ms<4180) {
+        ribbon=makeRibbon(block,h,pose);
+      }
+      if(ribbon) {
+        ribbon(ms,book);
+        if(ms>=4180) ribbon=null;
+      }
+
+      // Only draw the near face. Fixed paint order avoids an edge flash
+      // where a nearly singular cover would otherwise change sides.
+      const inside=ms>=2000 && ca<-.002 && lid<.5;
+      inner.style.visibility=inside?'visible':'hidden';
+      if(inside) plane(inner,ca,1,sa/lens,0,horizon,pitch*sa);
+      lip.style.visibility=sa<-.03?'visible':'hidden';
+      if (sa<-.03) {
+        const edgeX=ca*w+sa*1.75;
+        plane(lip,-sa,1+sa*w/lens,ca/lens,edgeX,horizon,pitch*ca,pitch*w*sa);
+      }
+      cover.style.visibility=ca>.002?'visible':'hidden';
+      if(ca>.002) plane(cover,ca,d,sa/lens,0,horizon,pitch*sa);
+      spine.style.visibility=sinY>.002?'visible':'hidden';
+      if(sinY>.002) {
+        plane(spine,sinY,d+thick*cosY/lens,-cosY/lens,-thick*sinY,horizon,-cosY*pitch,thick*cosY*pitch);
+      }
+      const slope=pitch+horizon/lens;
+      block.style.visibility=slope>.002?'visible':'hidden';
+      if(slope>.002) block.style.transform='matrix3d('+[
+        cosY,sinY*slope,0,sinY/lens, -sinY,cosY*slope,0,cosY/lens,
+        0,0,1,0, 0,horizon*(d-1),0,d
+      ].join(',')+')';
+      pages.style.visibility=ms<3070?'visible':'hidden';
+      if(ms>=3000 && ms<3070) pages.style.opacity=String(1-part(ms,3000,3070));
+      scrim.style.opacity=String((.35+.65*pull)*(1-part(ms,3090,4210)));
+      // The adjoining volume may lean over the returned spine. Restore its
+      // actual stacking order only when both spines already coincide.
+      if(ms>=4210) {
+        target.style.visibility='';
+        rig.style.opacity=String(1-part(ms,4210,stopAt));
+      }
+      if(cropped && ms>3810) {
+        const k=part(ms,3810,4210);
+        stage.style.clipPath='inset('+clip.map(v=>Math.max(0,k*v)+'px').join(' ')+')';
+      }
+    }
+    function finish() {
+      if(finished) return;
+      finished=true;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      window.removeEventListener('resize',resize);
+      document.removeEventListener('visibilitychange',visibility);
+      target.style.visibility='';
+      lock.inert=false;
+      wrap.classList.add('gone');
+      rig.remove();
+      mark.remove();
+      stage.style.clipPath='';
+      scrim.style.opacity='0';
+      running=false;
+      emit('book:shelved');
+    }
+    function resize() {
+      // Chrome's address bar changes the height without an orientation change.
+      // Preserve the timeline and refresh the landing coordinates if it moves.
+      if(Math.abs(innerWidth-fromWidth)>1 || (innerHeight>=innerWidth)!==portrait) {
+        finish();
+      } else {
+        measureShelf(mark.getBoundingClientRect());
+      }
+    }
+    function visibility() { if(document.hidden) finish(); }
+    function tick(now) {
+      try {
+        const ms=Math.max(0,now-start);
+        paint(ms);
+        if(ms>=stopAt) {
+          target.style.visibility='';
+          raf=requestAnimationFrame(finish);
+        } else raf=requestAnimationFrame(tick);
+      } catch(error) { finish(); console.error(error); }
+    }
+    running=true;
+    lock.inert=true;
+    try { paint(0); } catch(e) { finish(); throw e; }
+    reader.classList.remove('on');
+    window.addEventListener('resize',resize);
+    document.addEventListener('visibilitychange',visibility);
+    timer=setTimeout(finish,stopAt+1200);
+    emit('book:closing');
+    raf=requestAnimationFrame(tick);
+  }
+  window.closingBridge={close};
+})();

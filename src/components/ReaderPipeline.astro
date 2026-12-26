@@ -1,9 +1,10 @@
 ---
 /**
  * 阅读管线（幕间·奥之细道）：翻页阅读器 → 合书归架 → 复刻书架 → 开书动画闭环。
- * 正文从 R2 拉取不进仓库；翻页/合书/开书模块懒加载带版本号。
- * 复刻书架与真首页书架抽屉一模一样，合书落点扫描与本地定版一致。
+ * 正文从 R2 拉取不进仓库；翻页与开书按需加载，合书随阅读器就绪。
+ * 两处书架共用抽书手势，合书按当前书的书脊和封面投影归位。
  */
+import ShelfMotion from './ShelfMotion.astro';
 import { shelfBooks } from '../data/books.ts';
 import collections from '../data/reader-collections.json';
 import { entries } from '../data/codex.ts';
@@ -31,7 +32,7 @@ const bookData = Object.fromEntries(
 );
 ---
 
-<link rel="stylesheet" href="/css/reader.css?v=13" />
+<link rel="stylesheet" href="/css/reader.css?v=16" />
 {manifest?.collectibles.length ? <link rel="stylesheet" href="/css/reader-collect.css?v=1" /> : null}
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
@@ -185,6 +186,8 @@ const bookData = Object.fromEntries(
   <script is:inline src="/js/reader-collect-account.js?v=1"></script>
   <script is:inline src="/js/reader-collect-ui.js?v=1"></script>
 </> : null}
+<ShelfMotion />
+<script is:inline src="/js/book-close.js?v=8" defer></script>
 <script is:inline>
 /* 阅读管线编排：R2 正文 → StPageFlip 翻页 → 合书归架 → 复刻书架 → 开书动画。
    DOM 查询全部限定在 #readerRoot 内。懒加载文件带版本查询。 */
@@ -330,9 +333,18 @@ const bookData = Object.fromEntries(
     collectSession.refresh();
   }
 
+  var parkedWidth = 0;
   function showReader() {
     state = 'reading'; root.classList.add('is-reading');
     flipWrap.classList.add('on');
+    if (flip && parkedWidth) {
+      if (Math.abs(parkedWidth - innerWidth) > 1) paginate();
+      else {
+        flip.update(); // A toolbar resize may have measured the hidden page at zero.
+        flip.getRender().resume?.();
+      }
+      parkedWidth = 0;
+    }
     flipClose.style.display = 'block';
   }
 
@@ -341,7 +353,7 @@ const bookData = Object.fromEntries(
     if (!flipLibPromise) {
       flipLibPromise = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = '/js/page-flip.js?v=11';
+        s.src = '/js/page-flip.js?v=13';
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);
@@ -376,103 +388,41 @@ const bookData = Object.fromEntries(
   });
 
   /* ---------- 合书归架 ---------- */
-  var closePromise = null;
-  function loadClose() {
-    if (!closePromise) {
-      closePromise = import('/js/book-close.js?v=5').then(function () {
-        return window.closingBridge;
-      });
-      closePromise.catch(function () { closePromise = null; });
-    }
-    return closePromise;
-  }
-
-  function armTarget() {
-    bkX.style.opacity = '0';
-    var spineEl = bkX.querySelector('.b3d__spine');
-    var bkR = bkX.getBoundingClientRect();
-    bkX.style.opacity = '1';
-    wrap.style.visibility = 'hidden';
-    flipWrap.style.visibility = 'hidden';
-    var pts = [];
-    for (var y = bkR.top - 40; y < bkR.bottom + 40; y += 2) {
-      for (var x = bkR.left - 60; x < bkR.right + 60; x += 2) {
-        var el = document.elementFromPoint(x, y);
-        if (el && el.closest && el.closest('.b3d__spine') === spineEl) pts.push([x, y]);
-      }
-    }
-    wrap.style.visibility = '';
-    flipWrap.style.visibility = '';
-    bkX.style.opacity = '0';
-    var rect;
-    if (pts.length > 50) {
-      var mx = pts.reduce(function (a, q) { return a + q[0]; }, 0) / pts.length;
-      var my = pts.reduce(function (a, q) { return a + q[1]; }, 0) / pts.length;
-      var cxx = 0, cyy = 0, cxy = 0;
-      pts.forEach(function (q) {
-        cxx += (q[0] - mx) * (q[0] - mx);
-        cyy += (q[1] - my) * (q[1] - my);
-        cxy += (q[0] - mx) * (q[1] - my);
-      });
-      var ang = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
-      var ax = Math.cos(ang), ay = Math.sin(ang);
-      if (ay < 0) { ax = -ax; ay = -ay; }
-      if (Math.abs(ay) < Math.abs(ax)) {
-        var t = ax; ax = ay; ay = t;
-        if (ay < 0) { ax = -ax; ay = -ay; }
-      }
-      var lo = 1e9, hi = -1e9, plo = 1e9, phi = -1e9;
-      pts.forEach(function (q) {
-        var d = (q[0] - mx) * ax + (q[1] - my) * ay;
-        var e = -(q[0] - mx) * ay + (q[1] - my) * ax;
-        lo = Math.min(lo, d); hi = Math.max(hi, d);
-        plo = Math.min(plo, e); phi = Math.max(phi, e);
-      });
-      var height = hi - lo, width = phi - plo;
-      var rzDeg = Math.atan2(ax, ay) * 180 / Math.PI;
-      rect = {
-        left: mx + 10 - width * 0.475, top: my - 5 - height * 0.475,
-        width: width * 0.95, height: height * 0.95, rzDeg: rzDeg,
-      };
-    } else {
-      var br = spineEl.getBoundingClientRect();
-      rect = { left: br.left + br.width/2 - 17, top: br.top + br.height/2 - 156, width: 34, height: 312, rzDeg: 9 };
-    }
-    window.closingBridge.setSpineImage(active.spineImage || '');
-    window.closingBridge.setTarget(rect);
-  }
-
-  /* 背景阴影幕：拉远/合书时压暗书架，飞行归架时阴影退去、书架推近 */
-  var scrim = $('#scrim');
-  var panel = $('.drawer__panel');
-  var segH = function (t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); };
-  var smoothH = function (t) { return t * t * (3 - 2 * t); };
-  var scrimRaf = 0;
-  window.addEventListener('book:closing', function () {
-    var t0 = performance.now();
-    cancelAnimationFrame(scrimRaf);
-    var step = function (now) {
-      var t = (now - t0) / 1000;
-      var dim = smoothH(segH(t, 0, 1.35)) * (1 - smoothH(segH(t, 4.2, 5.55)));
-      scrim.style.opacity = String(0.9 * dim);
-      var zoom = 1 - 0.045 * smoothH(segH(t, 0, 1.35)) + 0.045 * smoothH(segH(t, 4.2, 5.55));
-      panel.style.transform = 'scale(' + zoom.toFixed(4) + ')';
-      if (t < 5.9) scrimRaf = requestAnimationFrame(step);
-      else { scrim.style.opacity = '0'; panel.style.transform = ''; }
-    };
-    scrimRaf = requestAnimationFrame(step);
-  });
-
-  var closeFallbackT = 0;
-  window.addEventListener('book:shelved', function () {
-    clearTimeout(closeFallbackT);
-    $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
-    scrim.style.opacity = '0';
-    panel.style.transform = '';
+  function onShelf() {
+    flipWrap.classList.remove('on');
     wrap.classList.add('gone');
     state = 'shelf';
-  });
-
+    root.classList.remove('is-returning');
+  }
+  window.addEventListener('book:shelved',onShelf);
+  function exitReading() {
+    if (state !== 'reading' || !pages.length) return;
+    state = 'closing';
+    // Once hidden, StPageFlip need not scan pages or repaint alongside the cover.
+    parkedWidth = innerWidth;
+    if (flip) flip.getRender().pause?.();
+    clearTimeout(resizeT);
+    if (collectUI) collectUI.dismiss();
+    root.classList.add('is-returning');
+    root.classList.remove('is-reading');
+    flipClose.style.display='none';
+    if (!bkX || !window.closingBridge || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onShelf();
+      return;
+    }
+    try {
+      window.closingBridge.close({
+        target:bkX, reader:flipWrap, wrap:wrap, scrim:$('#scrim')
+      });
+    } catch (error) {
+      bkX.style.visibility='';
+      $('#shelfDrawer').inert=false;
+      bkX.querySelector('.return-pin')?.remove();
+      wrap.querySelector('.flight-book')?.remove();
+      onShelf();
+      console.error(error);
+    }
+  }
   ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchend', 'touchmove', 'pointerdown', 'pointerup', 'pointermove'].forEach(function (evName) {
     flipClose.addEventListener(evName, function (e) { e.stopPropagation(); }, { passive: false });
   });
@@ -488,63 +438,9 @@ const bookData = Object.fromEntries(
     }, true);
   });
 
-  flipClose.addEventListener('click', function () {
-    if (state !== 'reading' || !pages.length) return;
-    state = 'closing'; root.classList.remove('is-reading');
-    if (collectUI) collectUI.dismiss();
-    flipClose.style.display = 'none';
-    var pg = pages[pageIdx];
-    $('.chapter-title').textContent = BOOK[pg.ci].title;
-    probe.innerHTML = pg.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-    $$('.reader-footer span')[1].textContent = (pageIdx + 1) + ' / ' + pages.length;
-    loadClose().then(function () {
-      wrap.classList.remove('gone');
-      window.closingBridge.reset();
-      armTarget();
-      setTimeout(function () { $('#closeBtn').click(); }, 60);
-      setTimeout(function () { flipWrap.classList.remove('on'); }, 450);
-      clearTimeout(closeFallbackT);
-      closeFallbackT = setTimeout(function () {
-        if (state === 'closing') {
-          $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
-          wrap.classList.add('gone');
-          state = 'shelf';
-        }
-      }, 7000);
-    }).catch(function () {
-      /* 合书模块加载失败不挡路：直接露复刻书架 */
-      flipWrap.classList.remove('on');
-      $$('.bk').forEach(function (el) { el.style.opacity = '1'; });
-      state = 'shelf';
-    });
-  });
+  flipClose.addEventListener('click', exitReading);
 
   /* ---------- 复刻书架：抽出 / 开书 / 回首页 ---------- */
-  var REST_RY = -28;
-  var clearOut = function () {
-    $$('.bk').forEach(function (el) {
-      el.classList.remove('is-out', 'is-dim');
-      el.style.removeProperty('--ry-out');
-      el.style.removeProperty('--out-x');
-      el.style.opacity = '';
-      el.style.display = '';
-    });
-  };
-  var setOut = function (bk) { var h=$('#shelfHint'); if(h) h.textContent='已抽出 '+bk.dataset.id+' 再点打开';
-    var pr = plank.getBoundingClientRect();
-    var br = bk.getBoundingClientRect();
-    var dx = pr.left + pr.width / 2 - (br.left + br.width / 2);
-    bk.style.setProperty('--out-x', Math.round(dx) + 'px');
-    $$('.bk').forEach(function (el) {
-      if (el === bk) return;
-      el.classList.remove('is-out');
-      el.classList.add('is-dim');
-    });
-    bk.classList.remove('is-dim');
-    bk.classList.add('is-out');
-    preloadBookOpen(bk.dataset.id);
-  };
-
   var bookOpenEl = $('#bookOpen');
   var bookOpenPromise = null, bridging = false, bridgeFallbackT = 0;
   function loadBookOpen() {
@@ -553,16 +449,37 @@ const bookData = Object.fromEntries(
         var css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = '/css/book-open.css?v=4';
+        const cssReady = new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});
         document.head.appendChild(css);
-        await import('/js/book-open.js?v=4');
+        await Promise.all([cssReady,import('/js/book-open.js?v=5')]);
         return window.floatingBook;
       })();
       bookOpenPromise.catch(function () { bookOpenPromise = null; });
     }
     return bookOpenPromise;
   }
+  function configureBook(fb,id) {
+    var d = bookData[id] || {};
+    fb.setBookData({
+      coverImage: d.cover || placeholderCover(
+        (d.title && d.title.split('·')[1] && d.title.split('·')[1].trim()) || d.title || '',
+        d.vol || '', d.tone || ['#3d5170', '#22304a']),
+      spineImage: d.spineImage || '',
+      tone: d.tone,
+      title: d.title,
+      tagline: d.vol,
+      runningHead: d.title,
+      chapterTitle: d.chapterLabel,
+      seasonLabel: d.seasonLabel,
+      chapterLabel: d.chapterLabel,
+      tiantanTitle: d.tiantanTitle,
+      tiantanChapter: d.tiantanChapter,
+      tiantanHead: d.tiantanHead,
+    });
+  }
   function preloadBookOpen(id) {
-    loadBookOpen().catch(function () {});
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    loadBookOpen().then(function(fb){configureBook(fb,id);}).catch(function () {});
     var d = id ? bookData[id] : null;
     [d && d.cover, d && d.spineImage].forEach(function (src) {
       if (src) { var i = new Image(); i.src = src; }
@@ -598,29 +515,13 @@ const bookData = Object.fromEntries(
       else location.href = '/read/' + id;
       return;
     }
-    bridging = true; var h2=$('#shelfHint'); if(h2) h2.textContent='开书中 '+id;
+    bridging = true;
     state = 'opening';
     Promise.race([
       loadBookOpen(),
       new Promise(function (_, rej) { setTimeout(rej, 4000); }),
-    ]).then(function (fb) {
-      var d = bookData[id] || {};
-      fb.setBookData({
-        coverImage: d.cover || placeholderCover(
-          (d.title && d.title.split('·')[1] && d.title.split('·')[1].trim()) || d.title || '',
-          d.vol || '', d.tone || ['#3d5170', '#22304a']),
-        spineImage: d.spineImage || '',
-        tone: d.tone,
-        title: d.title,
-        tagline: d.vol,
-        runningHead: d.title,
-        chapterTitle: d.chapterLabel,
-        seasonLabel: d.seasonLabel,
-        chapterLabel: d.chapterLabel,
-        tiantanTitle: d.tiantanTitle,
-        tiantanChapter: d.tiantanChapter,
-        tiantanHead: d.tiantanHead,
-      });
+    ]).then(async function (fb) {
+      configureBook(fb,id);
       fb.config.loadResources = function () {
         return Promise.all([
           id === active.id ? Promise.resolve()
@@ -641,15 +542,7 @@ const bookData = Object.fromEntries(
           location.href = '/read/' + id;
         }
       };
-      if (fb.replay) fb.replay();
-      var curRy = parseFloat(bk.style.getPropertyValue('--ry-out'));
-      if (isNaN(curRy)) curRy = REST_RY;
-      var rect = bk.querySelector('.b3d__box').getBoundingClientRect();
-      fb.prepare({ angleDeg: curRy, rect: rect });
-      bookOpenEl.classList.add('show');
-      bk.style.opacity = '0';
-      setTimeout(function () { bk.style.display = 'none'; }, 260);
-      setTimeout(function () { fb.start(); }, 200);
+      await fb.reveal(bk);
       clearTimeout(bridgeFallbackT);
       bridgeFallbackT = setTimeout(function () {
         if (bridging) {
@@ -664,100 +557,15 @@ const bookData = Object.fromEntries(
     }).catch(function (err) {
       clearTimeout(bridgeFallbackT);
       bridging = false;
-      var h = $('#shelfHint'); if (h) h.textContent = '开书失败: ' + (err && err.message || err);
+      bookOpenEl.classList.remove('show');
       if (id === active.id) { clearOut(); showReader(); }
       else location.href = '/read/' + id;
     });
   }
 
-  var stageEl = $('.stage') || plank;
-  var dragBk = null, dragStartX = 0, dragStartY = 0, dragStartTime = 0, dragStartRy = REST_RY, dragTargetRy = REST_RY;
-  var dragRaf = 0, dragPid = null, didDrag = false, suppressClickUntil = 0;
-  var findHitOutBk = function (e) {
-    var bk = e.target && e.target.closest ? e.target.closest('.bk.is-out') : null;
-    if (bk) return bk;
-    var outBk = plank.querySelector('.bk.is-out');
-    if (!outBk) return null;
-    var box = outBk.querySelector('.b3d__box');
-    if (!box) return null;
-    var br = box.getBoundingClientRect();
-    if (e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom) {
-      return outBk;
-    }
-    return null;
-  };
-  stageEl.addEventListener('pointerdown', function (e) {
-    if (state === 'closing') state = 'shelf';
-    if (state !== 'shelf') return;
-    var bk = findHitOutBk(e);
-    if (!bk) return;
-    e.preventDefault();
-    dragBk = bk;
-    dragPid = e.pointerId;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    dragStartTime = Date.now();
-    var cur = parseFloat(bk.style.getPropertyValue('--ry-out'));
-    dragStartRy = isNaN(cur) ? REST_RY : cur;
-    dragTargetRy = dragStartRy;
-    didDrag = false;
-    bk.classList.add('is-rotating');
-    try { bk.setPointerCapture(e.pointerId); } catch (_) {}
-  });
-  window.addEventListener('pointermove', function (e) {
-    if (!dragBk) return;
-    var dx = e.clientX - dragStartX;
-    if (!didDrag && Math.abs(dx) > 5) didDrag = true;
-    if (!didDrag) return;
-    dragTargetRy = Math.max(-180, Math.min(180, dragStartRy + dx * 0.45));
-    if (!dragRaf) {
-      dragRaf = requestAnimationFrame(function () {
-        dragRaf = 0;
-        if (dragBk) dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
-      });
-    }
-  });
-  var endDrag = function (e) {
-    if (!dragBk) return;
-    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
-    var dx = e && typeof e.clientX === 'number' ? e.clientX - dragStartX : 0;
-    var dt = Date.now() - dragStartTime;
-    var shouldPutBack = didDrag && (dragTargetRy <= -75 || (dx <= -65) || (dx <= -40 && dt < 280));
-    if (didDrag) {
-      if (!shouldPutBack) dragBk.style.setProperty('--ry-out', dragTargetRy.toFixed(1) + 'deg');
-      suppressClickUntil = Date.now() + 140;
-    }
-    dragBk.classList.remove('is-rotating');
-    if (dragPid !== null) {
-      try { dragBk.releasePointerCapture(dragPid); } catch (_) {}
-      dragPid = null;
-    }
-    dragBk = null;
-    if (shouldPutBack) clearOut();
-  };
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
-
-  plank.addEventListener('click', function (e) {
-    if (Date.now() < suppressClickUntil) return;
-    if (state === 'closing') state = 'shelf';
-    if (state !== 'shelf') return;
-    var bk = findHitOutBk(e) || e.target.closest('.bk');
-    if (!bk) { clearOut(); return; }
-    if (bk.classList.contains('is-out')) bridgeOpen(bk);
-    else setOut(bk);
-  });
-
-  $$('.bookitem').forEach(function (li) {
-    li.addEventListener('click', function () {
-      if (state === 'closing') state = 'shelf';
-      if (state !== 'shelf') return;
-      var bk = plank.querySelector('.bk[data-id="' + li.dataset.id + '"]');
-      if (!bk) return;
-      if (bk.classList.contains('is-out')) bridgeOpen(bk);
-      else setOut(bk);
-    });
-  });
+  var clearOut = window.inukasaBindShelf(plank, function () {
+    return state === 'shelf' && !bridging;
+  }, preloadBookOpen, bridgeOpen, true);
 
   /* 点书架以外区域 / 关闭按钮 → 真首页 */
   $('.drawer__scrim').addEventListener('click', function () {

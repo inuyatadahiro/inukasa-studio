@@ -4,6 +4,10 @@
 
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 
+    // The shelf knows which book was pulled out before this module finished importing.
+    const catalog = JSON.parse((document.getElementById('reader-book-data') ||
+      document.getElementById('book-data'))?.textContent || '{}');
+    const first = catalog[document.querySelector('.plank .bk.is-out')?.dataset.id];
     const TIPS = [
       '大愿陟遐的 logo 来自于《南总里见八犬传》的古汉文拓印哦',
       '犬笠工作室的 logo 叫墨之助 是制作者曾经饲养的一只小黑柴，如今它已经去了汪星。',
@@ -38,6 +42,9 @@
     };
 
     /* ───────── 工具函数 ───────── */
+    if (first) Object.assign(CONFIG, first, {
+      runningHead:first.title, chapterTitle:first.chapterLabel, tagline:first.vol
+    });
     const { clamp, lerp } = THREE.MathUtils;
     const smooth = t => t * t * (3 - 2 * t);
     const smoother = t => t * t * t * (t * (t * 6 - 15) + 10);
@@ -85,7 +92,7 @@
       blackout.style.opacity = 0;
       throw error;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75,Math.sqrt(1750000/(innerWidth*innerHeight))));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -128,7 +135,8 @@
     const keyLight = new THREE.DirectionalLight(0xfffdf9, 2.15);
     keyLight.position.set(-3.6, 4.8, 5.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    const shadowSize = innerWidth < 800 ? 768 : 1536;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.left = -3.4;
     keyLight.shadow.camera.right = 3.4;
     keyLight.shadow.camera.top = 3.4;
@@ -162,7 +170,9 @@
       return t;
     }
 
+    let sharedBump;
     function makeLeatherBump() {
+      if (sharedBump) return sharedBump;
       const c = document.createElement('canvas');
       c.width = c.height = 256;
       const g = c.getContext('2d');
@@ -177,7 +187,7 @@
       const t = new THREE.CanvasTexture(c);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(3, 4);
-      return t;
+      return sharedBump=t;
     }
 
     function makeStripes(vertical) {
@@ -247,8 +257,10 @@
     }
     function drawPage(cfg) {
       const c = document.createElement('canvas');
-      c.width = PW; c.height = PH;
+      const density=innerWidth < 800 ? .65 : 1;
+      c.width = Math.round(PW*density); c.height = Math.round(PH*density);
       const g = c.getContext('2d');
+      g.scale(c.width/PW,c.height/PH);
       const rnd = rng(cfg.seed);
       const recto = cfg.side === 'recto';
       const x0 = recto ? 118 : 88;
@@ -393,7 +405,10 @@
         t.needsUpdate = true;
         if (onReady) onReady();
       };
-      img.src = src;
+      if (src) {
+        img.onerror = () => { if(onReady) onReady(false); };
+        img.src = src;
+      }
       return t;
     }
     function makeCoverWrapTextures(src, onReady) {
@@ -483,13 +498,18 @@
         inner.t.needsUpdate = true;
         if (onReady) onReady();
       };
-      img.src = src;
+      if (src) {
+        img.onerror = () => { if(onReady) onReady(false); };
+        img.src = src;
+      }
       return { front: front.t, inner: inner.t, edgeR: edgeR.t, edgeL: edgeL.t, edgeT: edgeT.t, edgeB: edgeB.t };
     }
     function drawEndpaperTexture() {
       const c = document.createElement('canvas');
-      c.width = PW; c.height = PH;
+      const density=innerWidth < 800 ? .65 : 1;
+      c.width = Math.round(PW*density); c.height = Math.round(PH*density);
       const g = c.getContext('2d');
+      g.scale(c.width/PW,c.height/PH);
       const rnd = rng(31);
       const base = g.createLinearGradient(0, 0, PW, PH);
       base.addColorStop(0, '#f8f4ea'); base.addColorStop(1, '#eee7d6');
@@ -844,10 +864,10 @@
       return raycaster.intersectObjects(pickables, false).length > 0;
     }
     function beginSequence() {
-      if (started) return;
+      if (started || !embedState) return;
       started = true;
       sequenceToken++;
-      startAt = last;
+      startAt = performance.now()/1000;
       camStart.copy(camera.position);
       buildCameraCurves();
       caption.classList.add('gone');
@@ -879,7 +899,7 @@
     window.addEventListener('keydown', ev => {
       if (bookOpenWrap && getComputedStyle(bookOpenWrap).pointerEvents === 'none') return;
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); beginSequence(); }
-      if ((ev.key === 'r' || ev.key === 'R') && completed) reset();
+
     });
     replayBtn.addEventListener('click', reset);
 
@@ -905,70 +925,113 @@
       if (typeof setBlackout === 'function') setBlackout(0);
     }
     /* 活数据：封面/书脊/季·章文案按书注入，动画本体共用一套 */
+    let artwork = Promise.resolve(), edition = 0, selectedKey = '';
     function setBookData(data = {}) {
+      const key=JSON.stringify(data);
+      if (selectedKey === key) return artwork;
+      selectedKey=key;
+      const token=++edition;
+      const pending=[];
+      const redo=['title','chapterTitle','runningHead','tiantanTitle','tiantanHead','tiantanChapter']
+        .some(k=>data[k]!==undefined && data[k]!==CONFIG[k]);
       Object.assign(CONFIG, Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)));
       if (data.tone) { leather.color.set(data.tone[0]); leatherEdge.color.set(data.tone[1]); }
-      sheetTex.forEach((pair, i) => {
-        const seed = 40 + i * 7;
-        pair[0].image = drawPage({ side: 'recto', kind: i === 0 ? 'title' : 'text', n: i * 2 + 3, seed }).image;
-        pair[0].needsUpdate = true;
-        pair[1].image = drawPage({ side: 'verso', kind: 'text', n: i * 2 + 4, seed: seed + 1 }).image;
-        pair[1].needsUpdate = true;
-      });
-      tex.leftBase.image = drawPage({ side: 'verso', kind: 'ornament', seed: 11 }).image;
-      tex.leftBase.needsUpdate = true;
-      tex.rightBase.image = drawPage({ side: 'recto', kind: 'chapter', n: 7, seed: 18 }).image;
-      tex.rightBase.needsUpdate = true;
-      if (data.coverImage) {
-        const wrap = makeCoverWrapTextures(data.coverImage, () => {
-          for (const k of Object.keys(coverWrap)) {
-            coverWrap[k].image = wrap[k].image;
-            coverWrap[k].needsUpdate = true;
-          }
+      if (redo) {
+        sheetTex.forEach((pair, i) => {
+          const seed = 40 + i * 7;
+          pair[0].image = drawPage({ side: 'recto', kind: i === 0 ? 'title' : 'text', n: i * 2 + 3, seed }).image;
+          pair[0].needsUpdate = true;
+          pair[1].image = drawPage({ side: 'verso', kind: 'text', n: i * 2 + 4, seed: seed + 1 }).image;
+          pair[1].needsUpdate = true;
         });
+        tex.leftBase.image = drawPage({ side: 'verso', kind: 'ornament', seed: 11 }).image;
+        tex.leftBase.needsUpdate = true;
+        tex.rightBase.image = drawPage({ side: 'recto', kind: 'chapter', n: 7, seed: 18 }).image;
+        tex.rightBase.needsUpdate = true;
+      }
+      if (data.coverImage) {
+        pending.push(new Promise(resolve=>{
+          const wrap = makeCoverWrapTextures(data.coverImage, (ok) => {
+            resolve(); if(ok===false || token!==edition) return;
+            for (const k of Object.keys(coverWrap)) {
+              coverWrap[k].image = wrap[k].image;
+              coverWrap[k].needsUpdate = true;
+            }
+          });
+        }));
       }
       if (data.spineImage) {
-        const st = imageTexture(data.spineImage, 170, 1270, (g, cw, ch) => {
-          const sh = g.createLinearGradient(0, 0, cw, 0);
-          sh.addColorStop(0, 'rgba(0,0,0,.42)'); sh.addColorStop(.18, 'rgba(0,0,0,0)');
-          sh.addColorStop(.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.42)');
-          g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
-        }, true, () => { spineTex.image = st.image; spineTex.needsUpdate = true; });
+        pending.push(new Promise(resolve=>{
+          const st = imageTexture(data.spineImage, 170, 1270, (g, cw, ch) => {
+            const sh = g.createLinearGradient(0, 0, cw, 0);
+            sh.addColorStop(0, 'rgba(0,0,0,.42)'); sh.addColorStop(.18, 'rgba(0,0,0,0)');
+            sh.addColorStop(.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.42)');
+            g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
+          }, true, (ok) => {
+            resolve(); if(ok===false || token!==edition) return;
+            spineTex.image = st.image; spineTex.needsUpdate = true;
+          });
+        }));
       }
+      artwork=Promise.all(pending);
+      return artwork;
     }
-    /* 桥接：按书架上书的屏幕矩形与当前角度对齐起始姿态 */
-    function prepare({ angleDeg = -28, rect } = {}) {
-      const vw = window.innerWidth, vh = window.innerHeight;
-      // FOV 对齐书架 CSS perspective:1700px，透视感一致
-      FOV = 2 * Math.atan(vh / 2 / 1700) * 180 / Math.PI;
-      TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+
+    // Match CSS perspective-origin: 50% 100% using an off-axis camera. This also
+    // handles a dragged yaw and the different trim sizes of the two editions.
+    function prepare({anchor, angleDeg=-28, rect}={}) {
+      const vw=innerWidth, vh=innerHeight;
+      const css=anchor && getComputedStyle(anchor);
+      const box=anchor?.querySelector('.b3d__box');
+      const m=box && new DOMMatrixReadOnly(getComputedStyle(box).transform);
+      const pin=anchor?.getBoundingClientRect();
+      const perspective=parseFloat(css?.perspective)||1700;
+      FOV=2*Math.atan(vh/2/perspective)*180/Math.PI;
+      TAN=Math.tan(THREE.MathUtils.degToRad(FOV/2));
       layout();
-      const bookH = H + 0.09;
-      const dist = rect ? bookH * vh / (2 * TAN * rect.height) : restDist;
-      BASE.ry = angleDeg * Math.PI / 180;
-      let offX = 0, offY = 0;
-      if (rect) {
-        const wpp = 2 * dist * TAN / vh;  // 该深度下每像素的世界单位
-        const dxPx = (rect.left + rect.width / 2) - vw / 2;
-        const dyPx = (rect.top + rect.height / 2) - vh / 2;
-        // 书视觉中心相对 look 点的水平偏移（绕书脊旋转后）
-        const cxw = Math.cos(BASE.ry) * W * 0.5 + Math.sin(BASE.ry) * 0.04;
-        offX = dxPx * wpp - (cxw - W * 0.44);
-        offY = -dyPx * wpp - (BASE.y + 0.05);
-      }
-      embedState = { dist, offX, offY, endDist };
-      restDist = dist;
+      const unit=(H+.09)/(box?.offsetHeight || rect?.height || 326);
+      const dist=(perspective-(m?.m43||0))*unit;
+      BASE.ry=m ? Math.atan2(m.m31,m.m11) : angleDeg*Math.PI/180;
+      const sx=(box?.offsetWidth||200)*unit/(W+.075);
+      const sz=(parseFloat(css?.getPropertyValue('--t'))||44)*unit/.323;
+      const px=pin ? pin.left+pin.width/2 : rect ? rect.left+rect.width/2 : vw/2;
+      const py=pin ? pin.bottom : rect ? rect.top+rect.height : vh/2+(H+.09)/unit/2;
+      const center=new THREE.Vector3(W*.5*sx,0,.0425*sz).applyAxisAngle(new THREE.Vector3(0,1,0),BASE.ry);
+      const offX=((m?.m41||0)+(box?.offsetWidth||0)/2)*unit-center.x;
+      const offY=(H+.09)/2-BASE.y;
+      embedState={dist,offX,offY,offZ:-center.z,endDist,sx,sz,dx:vw/2-px,dy:vh/2-py};
+      restDist=dist;
+      lookStart.set(0,0,0);
       caption.classList.add('gone');
       setBlackout(0);
     }
+
+    async function reveal(anchor) {
+      const settled=anchor.getAnimations({subtree:true})
+        .filter(a=>a.transitionProperty==='transform'||a.transitionProperty==='--t')
+        .map(a=>a.finished.catch(()=>{}));
+      await Promise.race([Promise.all([artwork,...settled]),new Promise(ok=>setTimeout(ok,900))]);
+      if(!anchor.classList.contains('is-out')) throw new Error('Book no longer on display');
+      reset();
+      prepare({anchor});
+      // Draw before switching visibility. Do not remove a flex item from the shelf.
+      frame(performance.now());
+      bookOpenWrap.classList.add('show');
+      anchor.style.opacity='0';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        beginSequence();
+        requestAnimationFrame(frame);
+      }));
+    }
     function unprepare() {
       embedState = null;
+      camera.clearViewOffset();
       FOV = 34;
       TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       BASE.ry = -28 * Math.PI / 180;
       layout();
     }
-    window.floatingBook = { start: beginSequence, replay: reset, prepare, unprepare, setBookData, config: CONFIG };
+    window.floatingBook = { start: beginSequence, replay: reset, reveal, prepare, unprepare, setBookData, config: CONFIG };
 
     /* ───────── 主循环 ───────── */
     let blackoutShown = 1;
@@ -982,7 +1045,7 @@
     const BASE = { rx: 0, ry: -28 * Math.PI / 180, rz: 0, y: 0.06, camY: 0.24 };
 
     function frame(ms) {
-      requestAnimationFrame(frame);
+      if (!embedState || completed) return;
       const now = ms / 1000;
       if (t0 === null) { t0 = now; last = now; }
       const dt = clamp(now - last, 0, 0.05);
@@ -1000,13 +1063,13 @@
       const openP = started ? smoother(seg(el, T.openA, T.openB)) : 0;
       const lift = started ? smooth(seg(el, 0, 0.9)) * (1 - smooth(seg(el, 1.8, 3.6))) : 0;
 
-      const swayAmp = embedState && !started ? 0 : 1;  // 交接前静止，与 CSS 书严丝合缝
+      const swayAmp = started ? smooth(seg(el,0,.55)) : 0;  // 交接前静止，与 CSS 书严丝合缝
       const oy = Math.sin(now * 0.82) * 0.065 * swayAmp;
       const rz = Math.sin(now * 0.48) * 0.011 * swayAmp;
       const ry = Math.sin(now * 0.37) * 0.011 * swayAmp;
       const rx = Math.sin(now * 0.6 + 1.0) * 0.008 * swayAmp;
-      const rotX = lerp(BASE.rx, 0, L) + (rx - par.y * 0.04) * damp;
-      const rotY = lerp(BASE.ry, 0, L) + (ry + par.x * 0.06) * damp;
+      const rotX = lerp(BASE.rx, 0, L) + (rx - par.y * 0.04*swayAmp) * damp;
+      const rotY = lerp(BASE.ry, 0, L) + (ry + par.x * 0.06*swayAmp) * damp;
       const rotZ = lerp(BASE.rz, 0, L) + rz * damp;
       const bookY = lerp(BASE.y, 0, L) + oy * damp + lift * 0.08 - 0.28 * (1 - intro);
       const baseScale = (0.94 + 0.06 * intro) * (1 + 0.025 * hoverT);
@@ -1014,8 +1077,9 @@
       book.rotation.set(rotX, rotY, rotZ);
       const offX = embedState ? lerp(embedState.offX, 0, L) : 0;
       const offY = embedState ? lerp(embedState.offY, 0, L) : 0;
-      book.position.set(offX, bookY + offY, 0);
-      book.scale.setScalar(baseScale);
+      book.position.set(offX, bookY + offY, lerp(embedState.offZ,0,L));
+      book.scale.set(lerp(embedState.sx,1,L)*baseScale,baseScale,lerp(embedState.sz,1,L)*baseScale);
+      camera.setViewOffset(innerWidth,innerHeight,embedState.dx*(1-L),embedState.dy*(1-L),innerWidth,innerHeight);
 
       coverPivot.rotation.y = -Math.PI * openP;
       spineGroup.position.set(lerp(-0.015, 0, openP), 0, lerp(0.0375, -0.10, openP));
@@ -1038,8 +1102,8 @@
       if (!started) {
         const rd = restDist * (1 + 0.08 * (1 - intro));
         camera.fov = FOV;
-        const parAmp = embedState ? 0 : 1;
-        camera.position.set(W * 0.44 + par.x * 0.16 * parAmp, BASE.camY + par.y * 0.12 * parAmp, rd);
+
+        camera.position.set(0,0,rd);
         camera.lookAt(lookStart);
         camera.updateProjectionMatrix();
       } else {
@@ -1092,12 +1156,12 @@
       }
 
       renderer.render(scene, camera);
+      if(started && !completed) requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
 
     window.addEventListener('resize', () => {
       layout();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75,Math.sqrt(1750000/(innerWidth*innerHeight))));
     });
   

@@ -2,8 +2,8 @@
 export const worldMapNav = {
   key: 'map',
   label: '地图',
-  title: '世界地图',
+  title: '剧情地图',
   href: '/map/',
-  published: false as boolean,
+  published: true as boolean,
   icon: '<path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21z"/><path d="M9 3v15.5M15 5.5V21"/>',
 };

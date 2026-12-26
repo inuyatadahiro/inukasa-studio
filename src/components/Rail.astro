@@ -1,4 +1,5 @@
 ---
+import ShelfMotion from './ShelfMotion.astro';
 import Book3D from './Book3D.astro';
 import VinylDrawer from './VinylDrawer.astro';
 import { shelfBooks } from '../data/books.ts';
@@ -124,7 +125,7 @@ const bookData = Object.fromEntries(
       <ul class="booklist">
         {
           shelfBooks.map((b, i) => (
-            <li class="bookitem">
+            <li class="bookitem" data-id={b.id}>
               <span class="bookitem__no">{String(i + 1).padStart(2, '0')}</span>
               <div class="bookitem__main">
                 <p class="bookitem__line">
@@ -494,6 +495,7 @@ const bookData = Object.fromEntries(
     padding: 2px 26px 12px;
   }
   .bookitem {
+    cursor: pointer;
     display: flex;
     align-items: baseline;
     gap: 12px;
@@ -611,6 +613,7 @@ const bookData = Object.fromEntries(
   }
 </style>
 
+<ShelfMotion />
 <script>
   /* ---------- 书架抽屉 ---------- */
   const drawer = document.getElementById('shelfDrawer');
@@ -649,19 +652,7 @@ const bookData = Object.fromEntries(
   /* ---------- 书架状态复位 ---------- */
   const plank = document.querySelector<HTMLElement>('.plank');
 
-  /** 把所有书收回架上（关抽屉、点空白、刷新状态都用它） */
-  const clearOut = () => {
-    plank?.querySelectorAll<HTMLElement>('.bk').forEach((el) => {
-      el.classList.remove('is-out');
-      el.classList.remove('is-dim');
-      el.classList.remove('is-rotating');
-      el.classList.remove('is-drag');
-      el.style.removeProperty('--ry-out');
-      el.style.removeProperty('--out-x');
-      el.style.opacity = '';
-      el.style.display = '';
-    });
-  };
+  let clearOut = () => {};
 
   const closeDrawer = () => {
     drawer?.classList.remove('is-open');
@@ -684,42 +675,10 @@ const bookData = Object.fromEntries(
      按住或横向拖动：把书拿起来，左右拖可以转着看封面和书脊
   */
   if (plank) {
-    const REST_RY = -28; // 抽出后的默认朝向
-    const RY_MIN = -55; // 转到封面（再多就翻过去了）
-    const RY_MAX = 62; // 转回书脊
-    const PER_PX = 0.6; // 每像素转多少度
-
-    let timer = 0;
-    let holding = false;
-    let startX = 0;
-    let startY = 0;
-    let baseRy = REST_RY;
-    let active: HTMLElement | null = null;
-    let rafId = 0; let pendingRy = REST_RY; let pendingEl: HTMLElement | null = null;
-
-    const setOut = (bk: HTMLElement) => {
-      // 抽出后让书停在架子正中，而不是原地往左顶到边框
-      const pr = plank.getBoundingClientRect();
-      const br = bk.getBoundingClientRect();
-      const dx = pr.left + pr.width / 2 - (br.left + br.width / 2);
-      bk.style.setProperty('--out-x', `${Math.round(dx)}px`);
-
-      plank.querySelectorAll('.bk').forEach((el) => {
-        if (el === bk) return;
-        el.classList.remove('is-out');
-        el.classList.add('is-dim');
-      });
-      bk.classList.remove('is-dim');
-      bk.classList.add('is-out');
-      preloadBookOpen(bk.dataset.id);
-    };
-
-    const currentRy = (bk: HTMLElement) => parseFloat(bk.style.getPropertyValue('--ry-out') || String(REST_RY));
-
     /* ---------- 开书桥接：CSS 书 → three.js 翻书 → 阅读器 ----------
        懒加载：抽出书时才预载动画 JS/CSS（three.js 走 CDN），首屏零负担；
        加载失败或用户开了减少动态效果，就直接跳阅读器，不挡路。 */
-    const bookOpenEl = document.getElementById('bookOpen');
+
     const bookData = JSON.parse(document.getElementById('book-data')?.textContent || '{}');
     let bookOpenPromise: Promise<any> | null = null;
     let bridging = false;
@@ -753,10 +712,11 @@ const bookData = Object.fromEntries(
           const css = document.createElement('link');
           css.rel = 'stylesheet';
           css.href = '/css/book-open.css?v=4';
+          const cssReady = new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});
           document.head.appendChild(css);
           // 运行时懒加载的静态脚本，不进打包
-          const url = '/js/book-open.js?v=4';
-          await import(/* @vite-ignore */ url);
+          const url = '/js/book-open.js?v=5';
+          await Promise.all([cssReady,import(/* @vite-ignore */ url)]);
           return (window as any).floatingBook;
         })();
         bookOpenPromise.catch(() => {
@@ -766,8 +726,32 @@ const bookData = Object.fromEntries(
       return bookOpenPromise;
     };
 
+    function configureBook(fb: any, id: string) {
+      const d = bookData[id] || {};
+      fb.setBookData({
+        coverImage:
+          d.cover ||
+          placeholderCover(
+            d.title?.split('·')[1]?.trim() || d.title || '',
+            d.vol || '',
+            d.tone || ['#3d5170', '#22304a'],
+          ),
+        spineImage: d.spineImage || '',
+        tone: d.tone,
+        title: d.title,
+        tagline: d.vol,
+        runningHead: d.title,
+        chapterTitle: d.chapterLabel,
+        seasonLabel: d.seasonLabel,
+        chapterLabel: d.chapterLabel,
+        tiantanTitle: d.tiantanTitle,
+        tiantanChapter: d.tiantanChapter,
+        tiantanHead: d.tiantanHead,
+      });
+    }
     const preloadBookOpen = (id?: string) => {
-      loadBookOpen().catch(() => {});
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      loadBookOpen().then(fb=>{if(id) configureBook(fb,id)}).catch(() => {});
       const d = id ? bookData[id] : null;
       [d?.cover, d?.spineImage].forEach((src) => {
         if (src) {
@@ -790,27 +774,7 @@ const bookData = Object.fromEntries(
           loadBookOpen(),
           new Promise((_, rej) => window.setTimeout(rej, 4000)),
         ]);
-        const d = bookData[id] || {};
-        fb.setBookData({
-          coverImage:
-            d.cover ||
-            placeholderCover(
-              d.title?.split('·')[1]?.trim() || d.title || '',
-              d.vol || '',
-              d.tone || ['#3d5170', '#22304a'],
-            ),
-          spineImage: d.spineImage || '',
-          tone: d.tone,
-          title: d.title,
-          tagline: d.vol,
-          runningHead: d.title,
-          chapterTitle: d.chapterLabel,
-          seasonLabel: d.seasonLabel,
-          chapterLabel: d.chapterLabel,
-          tiantanTitle: d.tiantanTitle,
-          tiantanChapter: d.tiantanChapter,
-          tiantanHead: d.tiantanHead,
-        });
+        configureBook(fb,id);
         // 黑屏期间预载阅读器页面，耳机提示至少停留 2.8s
         fb.config.loadResources = () =>
           Promise.all([
@@ -820,123 +784,16 @@ const bookData = Object.fromEntries(
         fb.config.onEnterReader = () => {
           window.location.href = `/read/${id}`;
         };
-        const rect = bk.querySelector('.b3d__box')?.getBoundingClientRect();
-        fb.prepare({ angleDeg: currentRy(bk), rect });
-        bookOpenEl?.classList.add('show');
-        bk.style.opacity = '0';
-        // 交叉淡化后停掉 CSS 书实体，播放期间不参与合成
-        window.setTimeout(() => {
-          bk.style.display = 'none';
-        }, 260);
-        window.setTimeout(() => fb.start(), 200);
+        await fb.reveal(bk);
       } catch {
         bridging = false;
         window.location.href = `/read/${id}`;
       }
     };
 
-    /** 进入"拿在手上"状态，从这个角度开始转 */
-    const beginHold = (bk: HTMLElement) => {
-      holding = true;
-      // 已经展示着的书从当前角度接着转，否则从书脊位置开始
-      const start = bk.classList.contains('is-out') ? currentRy(bk) : Number.parseFloat(getComputedStyle(bk).getPropertyValue('--ry')) || 90;
-      baseRy = start;
-      bk.style.setProperty('--ry-out', `${start}deg`);
-      if (!bk.classList.contains('is-out')) setOut(bk);
-      bk.classList.add('is-drag');
-    };
-
-    plank.addEventListener('pointerdown', (e) => {
-      let bk = (e.target as HTMLElement).closest<HTMLElement>('.bk');
-      if (!bk) {
-        // 3D 命中盲区兜底：按投影包围盒判定
-        for (const el of plank.querySelectorAll<HTMLElement>('.bk.is-out')) {
-          const r = el.querySelector('.b3d__box')?.getBoundingClientRect();
-          if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { bk = el; break; }
-        }
-      }
-      if (!bk) {
-        // 点架子空白处 = 收书
-        clearOut();
-        return;
-      }
-      if (!drawer?.classList.contains('is-open')) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-      active = bk;
-      try { bk.setPointerCapture(e.pointerId); } catch {}
-      holding = false;
-      startX = e.clientX;
-      startY = e.clientY;
-
-      // 按住不动 260ms 也算拿起
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (!active || holding) return;
-        beginHold(active);
-      }, 260);
-    });
-
-    plank.addEventListener('pointermove', (e) => {
-      if (!active) return;
-      const dx = e.clientX - startX;
-
-      if (!holding) {
-        // 横向拖超过 8px 直接拿起，不用等计时器（手一抖就取消是最坑的）
-        if (Math.abs(dx) > 8) {
-          window.clearTimeout(timer);
-          beginHold(active);
-        } else if (Math.abs(e.clientY - startY) > 10) {
-          // 明显是上下滑动，放手
-          window.clearTimeout(timer);
-          active = null;
-          return;
-        } else {
-          return;
-        }
-      }
-
-      if (!active) return;
-      // 左右拖动 = 转动书本
-      if (!active.classList.contains('is-rotating')) active.classList.add('is-rotating');
-      const ry = Math.max(RY_MIN, Math.min(RY_MAX, baseRy + dx * PER_PX));
-      pendingRy = ry; pendingEl = active;
-      if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; if (pendingEl) pendingEl.style.setProperty('--ry-out', `${pendingRy}deg`); });
-    });
-
-    const end = (e: PointerEvent) => {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      window.clearTimeout(timer);
-      if (!active) return;
-
-      const bk = active;
-      const wasHolding = holding;
-      active = null;
-      holding = false;
-      bk.classList.remove('is-drag');
-      bk.classList.remove('is-rotating');
-
-      if (wasHolding) {
-        // 松手吸附：还朝封面就停在封面，转回书脊就放回架上
-        if (currentRy(bk) > 8) {
-          bk.style.removeProperty('--ry-out');
-          clearOut();
-        } else {
-          bk.style.setProperty('--ry-out', `${REST_RY}deg`);
-        }
-        return;
-      }
-
-      if (bk.classList.contains('is-out')) {
-        // 已经展示着的书，再点一次：开书动画桥接进阅读器
-        void bridgeOpen(bk);
-      } else {
-        setOut(bk);
-      }
-    };
-
-    plank.addEventListener('pointerup', end);
-    plank.addEventListener('pointercancel', end);
+    clearOut = (window as any).inukasaBindShelf(
+      plank, () => drawer?.classList.contains('is-open') && !bridging, preloadBookOpen, bridgeOpen, false
+    );
   }
 
   // 滚动高亮
