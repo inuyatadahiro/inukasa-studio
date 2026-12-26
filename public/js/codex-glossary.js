@@ -12,7 +12,7 @@
   const summary=document.createElement('summary');summary.textContent='计算公式';
   const formula=document.createElement('p');formula.className='glossary-formula';
   details.append(summary,formula);dlg.append(close,cat,title,body,details);document.body.append(dlg);
-  const read=()=>dataPromise ||= fetch('/codex/glossary.v1.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('glossary unavailable');return r.json()}).then(o=>new Map(o.entries.map(e=>[e.name,e]))).catch(e=>{dataPromise=null;throw e});
+  const read=()=>dataPromise ||= fetch('/codex/glossary.v1.json?v=3',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('glossary unavailable');return r.json()}).then(o=>new Map(o.entries.map(e=>[e.name,e]))).catch(e=>{dataPromise=null;throw e});
   const dismiss=(restore=false)=>{
     seq++;cancelAnimationFrame(frame);
     const previous=origin;origin=null;dlg.removeAttribute('open');

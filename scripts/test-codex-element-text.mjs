@@ -29,7 +29,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,59);
+assert.equal(Object.keys(combatIconRegistry).length,61);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);

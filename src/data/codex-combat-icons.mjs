@@ -1,4 +1,4 @@
-// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements, 5 approved V4 assets. ID is the filename stem.
+// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements, 5 approved V4 assets, 2 secondary-critical variants. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -9,7 +9,9 @@ export const combatIconRegistry = {
   cast_speed: {label:'释放速度',aliases:['施法速度','施放速度','技能释放速度','技能施放速度']},
   move_speed: {label:'移动速度',aliases:['移速']},
   crit: {label:'暴击率',aliases:['暴击','暴率']},
-  crit_damage: {label:'暴击伤害',aliases:['暴伤']},
+  crit_damage: {label:'暴击伤害',aliases:['暴伤','爆伤']},
+  second_crit: {label:'二次暴击',aliases:['二次暴击判定','二次暴击判定概率']},
+  second_crit_damage: {label:'二次暴击伤害',aliases:['二次暴伤','二次爆伤']},
   status_resist: {label:'异常抗性',aliases:['异常状态抗性','状态异常抗性']},
   poise: {label:'抗打断',aliases:['抗打断能力','抗打断值']},
   mastery: {label:'元素精通',aliases:[]},

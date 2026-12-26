@@ -16,7 +16,7 @@ try{
   const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,colorScheme:mobile?'light':'dark',reducedMotion:'reduce'});
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));let glossaryRequests=0;
-  page.on('request',req=>{if(req.url().endsWith('/codex/glossary.v1.json'))glossaryRequests++;});
+  page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/codex/glossary.v1.json'))glossaryRequests++;});
   await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
   await page.goto(base+'/codex/entry/s1-tadataka/',{waitUntil:'domcontentloaded'});
   const act=async(loc)=>mobile?loc.tap():loc.click();
