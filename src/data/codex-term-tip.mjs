@@ -41,5 +41,5 @@ export function bindCodexTermTip(tip, show, hide) {
     else if(!e.target.closest?.('#codex-glossary-dialog'))close();
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor&&!document.getElementById('codex-glossary-dialog')?.open){e.preventDefault();closeWithFocus();}});
-  window.addEventListener('scroll',()=>{if(!document.getElementById('codex-glossary-dialog')?.open)close();},{passive:true});
+  window.addEventListener('scroll',()=>close(),{passive:true});
 }

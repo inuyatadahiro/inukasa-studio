@@ -1,4 +1,4 @@
-/* A link is semantic, not a new color or rank. Retain the existing glyph and theme. */
+/* Semantic text remains a theme-colored inline link, never a full-page action. */
 .codex-glossary-link {
   appearance:none;background:none;border:0;padding:0;margin:0;display:inline;
   font:inherit;color:inherit;line-height:inherit;cursor:pointer;text-decoration:underline;
@@ -6,22 +6,40 @@
   text-decoration-color:currentColor;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;
 }
-.codex-glossary-link:hover,.codex-glossary-link:focus-visible {text-decoration-style:solid}
-.codex-glossary-link:focus-visible,.codex-tip-close:focus-visible,#codex-glossary-dialog button:focus-visible,#codex-glossary-dialog summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.codex-glossary-link:hover,.codex-glossary-link:focus-visible{text-decoration-style:solid}
+.codex-glossary-link:focus-visible,.codex-tip-close:focus-visible,#codex-glossary-dialog button:focus-visible,#codex-glossary-dialog summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #tip{visibility:hidden;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 #tip.on{visibility:visible;pointer-events:auto}
-#tip .th{padding-inline-end:23px}
-.codex-tip-close{position:absolute;top:6px;right:7px;background:none;border:0;color:var(--muted,currentColor);font:inherit;font-size:22px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
-#codex-glossary-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-height:min(76dvh,540px);overflow:auto;overscroll-behavior:contain;background:var(--surface,#f8f8fc);color:var(--ink,#20243b);border:1px solid var(--line,#ccd0df);border-left:4px solid var(--glossary-color,var(--accent,#646d8c));padding:22px 20px 20px;box-shadow:0 20px 64px #10152645;font:inherit;line-height:1.65}
-#codex-glossary-dialog::backdrop{background:rgba(20,22,32,.25)}
-#codex-glossary-dialog[open]{animation:glossary-in .2s ease-out}
-@keyframes glossary-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#codex-glossary-dialog .glossary-category{font-size:12px;color:var(--muted,#626b86);letter-spacing:.06em;margin:0 40px 4px 0}
-#codex-glossary-dialog h2{margin:0 38px 12px 0;font-size:22px;line-height:1.3;color:var(--glossary-color,var(--ink));display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
-#codex-glossary-dialog .glossary-close{position:absolute;right:8px;top:8px;background:none;border:0;color:var(--muted,currentColor);font:inherit;font-size:25px;min-width:40px;min-height:40px;cursor:pointer}
-#codex-glossary-dialog .glossary-body{font-size:15px;margin:0;overflow-wrap:anywhere}
-#codex-glossary-dialog details{margin-top:16px;border-top:1px dashed var(--line,#ccd0df);padding-top:12px;font-size:14px}
-#codex-glossary-dialog summary{cursor:pointer;font-weight:700;color:var(--glossary-color,var(--accent,currentColor))}
-#codex-glossary-dialog .glossary-formula{padding:10px 12px;background:color-mix(in srgb,var(--ink,#20243b) 5%,var(--surface,#f8f8fc));border-left:2px solid var(--glossary-color,var(--line,#ccd0df));font-variant-numeric:tabular-nums;white-space:pre-line;overflow-wrap:anywhere;margin:9px 0 0}
+#tip .th{padding-inline-end:22px}
+.codex-tip-close{position:absolute;top:5px;right:5px;background:none;border:0;color:var(--muted,currentColor);font:inherit;font-size:17px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
+/* A nonmodal, compact card follows the tapped term. No screen tint or centered dialog. */
+#codex-glossary-dialog {
+  position:fixed;inset:auto;margin:0;z-index:300;box-sizing:border-box;
+  width:min(286px,calc(100vw - 24px));max-width:none;max-height:min(360px,calc(100dvh - 24px));
+  overflow:auto;overscroll-behavior:contain;
+  background:var(--surface,#f8f8fc);color:var(--ink,#20243b);
+  border:1px solid color-mix(in srgb,var(--line,#ccd0df) 84%,var(--glossary-color,var(--accent,#646d8c)) 16%);
+  border-top:2px solid var(--glossary-color,var(--accent,#646d8c));border-radius:7px;
+  padding:12px 14px 13px;box-shadow:0 5px 18px rgba(20,26,45,.16),0 1px 3px rgba(20,26,45,.08);
+  font:inherit;line-height:1.5;
+}
+#codex-glossary-dialog[open]{display:block;animation:glossary-in .13s ease-out}
+@keyframes glossary-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#codex-glossary-dialog:focus{outline:none}
+#codex-glossary-dialog .glossary-category{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--muted,#626b86);letter-spacing:.08em;margin:0 26px 3px 0}
+#codex-glossary-dialog .glossary-category::before{content:"";display:inline-block;width:4px;height:4px;transform:rotate(45deg);background:var(--glossary-color,var(--accent,#646d8c));flex:none}
+#codex-glossary-dialog h2{margin:0 24px 7px 0;font-size:17px;font-weight:700;line-height:1.35;color:var(--glossary-color,var(--ink));display:flex;gap:5px;align-items:center;overflow-wrap:anywhere}
+#codex-glossary-dialog h2 .codex-skill-icon{width:1em;height:1em}
+#codex-glossary-dialog .glossary-close{
+  position:absolute;right:3px;top:3px;background:none;border:0;border-radius:4px;
+  color:var(--muted,currentColor);font-family:system-ui,sans-serif;font-size:16px;line-height:1;
+  width:32px;height:32px;display:grid;place-items:center;padding:0;cursor:pointer
+}
+#codex-glossary-dialog .glossary-close:hover{background:color-mix(in srgb,var(--muted,#626b86) 7%,transparent)}
+#codex-glossary-dialog[data-keyboard="false"] .glossary-close:not(:focus-visible){outline:none}
+#codex-glossary-dialog .glossary-body{font-size:13px;line-height:1.58;margin:0;overflow-wrap:anywhere}
+#codex-glossary-dialog details{margin-top:9px;border-top:1px dashed var(--line,#ccd0df);padding-top:6px;font-size:12px}
+#codex-glossary-dialog summary{cursor:pointer;font-weight:600;color:var(--glossary-color,var(--accent,currentColor));padding:2px 0}
+#codex-glossary-dialog .glossary-formula{padding:7px 9px;background:color-mix(in srgb,var(--ink,#20243b) 4%,var(--surface,#f8f8fc));border-radius:3px;border-left:2px solid var(--glossary-color,var(--line,#ccd0df));font-variant-numeric:tabular-nums;white-space:pre-line;overflow-wrap:anywhere;margin:5px 0 0;font-size:12px;line-height:1.55}
 @media(prefers-reduced-motion:reduce){#codex-glossary-dialog[open]{animation:none}}
 @media(forced-colors:active){.codex-glossary-link{text-decoration-color:LinkText}#codex-glossary-dialog h2{color:CanvasText}}
