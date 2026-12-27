@@ -230,24 +230,24 @@ export function receiptMailHtml(p:{date:string;item:string;orderNo:string;orderT
 <tr><td style="padding:0;"><img src="https://inukasastudio.com/img/claude-receipt-top.svg" width="440" alt="" style="display:block;width:102%;max-width:none;margin-left:-1%;height:auto;"><div style="padding:26px 34px 30px;background:#fdfcf8;">
 <img src="https://inukasastudio.com/img/inukasa-wordmark-c.svg" width="150" alt="inukasa" style="display:block;width:150px;height:auto;">
 <div style="margin-top:26px;font-size:30px;font-weight:700;letter-spacing:.02em;">非常感谢</div>
-<p style="margin:14px 0 0;font-size:14px;line-height:1.8;color:#333;">您在 ${{p.date}}，购买了「${{p.item}}」。</p>
+<p style="margin:14px 0 0;font-size:14px;line-height:1.8;color:#333;">您在 ${p.date}，购买了「${p.item}」。</p>
 <div style="margin-top:22px;font-size:13px;line-height:1.9;color:#555;">
 <div>订单号：</div>
-<div style="color:#1a1a1a;">${{p.orderNo}}</div>
-<div>订购时间：${{p.orderTime}}</div></div>
+<div style="color:#1a1a1a;">${p.orderNo}</div>
+<div>订购时间：${p.orderTime}</div></div>
 <div style="margin-top:22px;border-top:1px solid #d9d9d9;"></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:13px;color:#888;">
 <tr><td>商品</td><td align="right">价格</td></tr></table>
 <div style="margin-top:12px;border-top:1px solid #d9d9d9;"></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;font-size:14px;">
 <tr><td>纪念活动币一套<div style="margin-top:3px;font-size:12px;color:#888;">（铁质纪念币）</div></td>
-<td align="right" valign="top">${{p.price}}（含税）</td></tr></table>
+<td align="right" valign="top">${p.price}（含税）</td></tr></table>
 <div style="margin-top:16px;border-top:1px solid #d9d9d9;"></div>
 <div style="margin-top:14px;text-align:right;font-size:15px;">总计：<span style="font-weight:700;">¥185</span>
 <div style="margin-top:3px;font-size:12px;color:#888;">（内含¥0 增值税）</div></div>
 <div style="margin-top:18px;border-top:1px solid #d9d9d9;"></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;font-size:13px;color:#555;">
-<tr><td>付款方式：</td><td align="right" style="color:#1a1a1a;"><img src="https://inukasastudio.com/img/mastercard-mark.svg" width="34" alt="Mastercard" style="display:inline-block;width:34px;height:auto;vertical-align:middle;margin-right:8px;">${{p.payment}}</td></tr></table>
+<tr><td>付款方式：</td><td align="right" style="color:#1a1a1a;"><img src="https://inukasastudio.com/img/mastercard-mark.svg" width="34" alt="Mastercard" style="display:inline-block;width:34px;height:auto;vertical-align:middle;margin-right:8px;">${p.payment}</td></tr></table>
 <p style="margin:22px 0 0;font-size:13px;line-height:1.8;color:#555;">如遇到任何问题，请访问 <a href="https://inukasastudio.com" style="color:#1a1a1a;">犬笠工作室</a> 的网站。</p>
 <div style="margin-top:30px;text-align:center;">
 <img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="110" alt="INUKASA" style="display:block;margin:0 auto;width:110px;height:auto;">
