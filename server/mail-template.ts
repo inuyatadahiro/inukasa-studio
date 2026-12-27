@@ -140,15 +140,14 @@ export function codeMailHtml(code: string): string {
 </html>`;
 }
 
-// 风控停用邮件 —— 左对齐方角按钮，严肃排版（2026-12-27 inuya 定版）
+// 风控停用邮件 —— INUKASA 字标 A，左对齐方角按钮（2026-12-27 inuya 定版）
 export function riskMailHtml(opts:{date:string;userId:string;reason:string}):string{
  const {date,userId,reason}=opts;
  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>账号安全通知 — 犬笠工作室</title></head>
 <body style="margin:0;padding:0;background:#eeeadf;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeadf;padding:32px 12px;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#faf7ef;border:1px solid #e2dccb;border-radius:14px;overflow:hidden;font-family:'Songti SC','SimSun',Georgia,serif;">
-<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/logo-studio-wide.png" width="130" alt="犬笠工作室" style="display:block;width:130px;height:auto;opacity:.95;">
-<div style="margin-top:12px;font-size:11px;letter-spacing:.3em;color:#8b8371;font-family:Arial,sans-serif;">犬笠工作室 · INUKASA STUDIO</div></td></tr>
+<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="180" alt="INUKASA" style="display:block;width:180px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">SECURITY TEAM</div></td></tr>
 <tr><td style="padding:24px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:28px 44px 0;"><div style="font-size:18px;font-weight:600;color:#1f1e1c;">账号安全通知</div></td></tr>
 <tr><td style="padding:20px 44px 0;">
@@ -163,7 +162,34 @@ export function riskMailHtml(opts:{date:string;userId:string;reason:string}):str
 <tr><td style="padding:30px 44px 0;"><p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">谨致问候<br>INUKASA · 安全团队</p></td></tr>
 <tr><td style="padding:26px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 44px 0;"><p style="margin:0;font-size:11.5px;line-height:1.9;color:#8b8371;">如您对本处理或相关条款有任何疑问，请查阅《服务条款》《隐私政策》《社群评论与网络暴力处理规范》。本服务根据所在国家（地区）及适用法律法规执行；使用本服务即视为您默认同意相关条款。</p></td></tr>
-<tr><td style="padding:22px 44px 30px;"><div style="font-size:11px;letter-spacing:.24em;color:#9c9585;font-family:Arial,sans-serif;">犬笠工作室 · INUKASA STUDIO</div>
+<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="110" alt="INUKASA" style="display:block;width:110px;height:auto;opacity:.55;">
+<p style="margin:12px 0 0;font-size:10.5px;line-height:1.8;color:#b3ab9c;">此邮件由系统自动发送，请勿直接回复。</p></td></tr>
+</table>
+<div style="margin-top:20px;font-size:11px;letter-spacing:.3em;color:#a8a192;">山水间 · 与您执手</div>
+</td></tr></table></body></html>
+`;
+}
+// 申诉回复（驳回）邮件 —— 同上定版
+export function appealRejectedMailHtml(opts:{receiptId:string}):string{
+ const {receiptId}=opts;
+ return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>申诉审核结果 — 犬笠工作室</title></head>
+<body style="margin:0;padding:0;background:#eeeadf;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeadf;padding:32px 12px;"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#faf7ef;border:1px solid #e2dccb;border-radius:14px;overflow:hidden;font-family:'Songti SC','SimSun',Georgia,serif;">
+<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="180" alt="INUKASA" style="display:block;width:180px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">SECURITY TEAM</div></td></tr>
+<tr><td style="padding:24px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
+<tr><td style="padding:28px 44px 0;"><div style="font-size:18px;font-weight:600;color:#1f1e1c;">申诉审核结果</div></td></tr>
+<tr><td style="padding:20px 44px 0;">
+<p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#3d3a30;">您好：</p>
+<p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#3d3a30;">感谢您抽出时间提交申诉，经安全团队仔细审核，我们决定不恢复您对 INUKASA 的访问权限。因为您违反了我们的《用户协议》。</p>
+<p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#3d3a30;">此为最终决定，意味着您无法继续申请复审。团队也无法受理来自于您提供的更多关于此决策的信息及反馈。</p>
+<p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">您的数据是安全的。我们致力于保障您的个人数据及隐私安全。</p></td></tr>
+<tr><td style="padding:30px 44px 0;"><div style="font-size:14px;color:#3d3a30;">您可以：</div>
+<div style="margin-top:12px;"><a href="https://inukasastudio.com" style="display:inline-block;width:168px;text-align:center;padding:9px 0;box-sizing:border-box;border:1px solid #b9b09a;border-radius:4px;color:#3d3a30;text-decoration:none;font-size:13px;">下载账户数据</a></div><div style="margin-top:10px;"><a href="https://inukasastudio.com" style="display:inline-block;width:168px;text-align:center;padding:9px 0;box-sizing:border-box;border:1px solid #b9b09a;border-radius:4px;color:#a8392a;text-decoration:none;font-size:13px;">删除账户数据</a></div></td></tr>
+<tr><td style="padding:30px 44px 0;"><p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">谨致问候<br>INUKASA · 安全团队</p></td></tr>
+<tr><td style="padding:26px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
+<tr><td style="padding:18px 44px 0;"><p style="margin:0;font-size:11.5px;line-height:1.9;color:#8b8371;">回执号：${receiptId}</p></td></tr>
+<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="110" alt="INUKASA" style="display:block;width:110px;height:auto;opacity:.55;">
 <p style="margin:12px 0 0;font-size:10.5px;line-height:1.8;color:#b3ab9c;">此邮件由系统自动发送，请勿直接回复。</p></td></tr>
 </table>
 <div style="margin-top:20px;font-size:11px;letter-spacing:.3em;color:#a8a192;">山水间 · 与您执手</div>
