@@ -139,3 +139,34 @@ export function codeMailHtml(code: string): string {
   </body>
 </html>`;
 }
+
+// 风控停用邮件 —— 左对齐方角按钮，严肃排版（2026-12-27 inuya 定版）
+export function riskMailHtml(opts:{date:string;userId:string;reason:string}):string{
+ const {date,userId,reason}=opts;
+ return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>账号安全通知 — 犬笠工作室</title></head>
+<body style="margin:0;padding:0;background:#eeeadf;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeadf;padding:32px 12px;"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#faf7ef;border:1px solid #e2dccb;border-radius:14px;overflow:hidden;font-family:'Songti SC','SimSun',Georgia,serif;">
+<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/logo-studio-wide.png" width="130" alt="犬笠工作室" style="display:block;width:130px;height:auto;opacity:.95;">
+<div style="margin-top:12px;font-size:11px;letter-spacing:.3em;color:#8b8371;font-family:Arial,sans-serif;">犬笠工作室 · INUKASA STUDIO</div></td></tr>
+<tr><td style="padding:24px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
+<tr><td style="padding:28px 44px 0;"><div style="font-size:18px;font-weight:600;color:#1f1e1c;">账号安全通知</div></td></tr>
+<tr><td style="padding:20px 44px 0;">
+<p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#3d3a30;">您好：</p>
+<p style="margin:0 0 10px;font-size:14px;line-height:1.9;color:#3d3a30;">在 ${date}的自动安全检测中（用户 ID：${userId}），系统发现您的账号存在可疑活动：</p>
+<p style="margin:0 0 14px 16px;font-size:14px;line-height:1.9;color:#3d3a30;">· ${reason}。</p>
+<p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#3d3a30;">该行为违反《用户协议》及相关条款，您的账号已被停用，这意味着您将无法继续访问本站服务。</p>
+<p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">若您认为本次处理有误，请点击下方按钮提交申诉。</p></td></tr>
+<tr><td style="padding:20px 44px 0;"><a href="https://inukasastudio.com" style="display:inline-block;width:168px;text-align:center;padding:11px 0;box-sizing:border-box;background:#1f1e1c;color:#faf7ef;text-decoration:none;border-radius:4px;font-size:14px;">提交申诉</a></td></tr>
+<tr><td style="padding:30px 44px 0;"><div style="font-size:14px;color:#3d3a30;">您可以做什么？</div>
+<div style="margin-top:12px;"><a href="https://inukasastudio.com" style="display:inline-block;width:168px;text-align:center;padding:9px 0;box-sizing:border-box;border:1px solid #b9b09a;border-radius:4px;color:#3d3a30;text-decoration:none;font-size:13px;">下载您的资料</a></div><div style="margin-top:10px;"><a href="https://inukasastudio.com" style="display:inline-block;width:168px;text-align:center;padding:9px 0;box-sizing:border-box;border:1px solid #b9b09a;border-radius:4px;color:#a8392a;text-decoration:none;font-size:13px;">删除账户数据</a></div></td></tr>
+<tr><td style="padding:30px 44px 0;"><p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">谨致问候<br>INUKASA · 安全团队</p></td></tr>
+<tr><td style="padding:26px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
+<tr><td style="padding:18px 44px 0;"><p style="margin:0;font-size:11.5px;line-height:1.9;color:#8b8371;">如您对本处理或相关条款有任何疑问，请查阅《服务条款》《隐私政策》《社群评论与网络暴力处理规范》。本服务根据所在国家（地区）及适用法律法规执行；使用本服务即视为您默认同意相关条款。</p></td></tr>
+<tr><td style="padding:22px 44px 30px;"><div style="font-size:11px;letter-spacing:.24em;color:#9c9585;font-family:Arial,sans-serif;">犬笠工作室 · INUKASA STUDIO</div>
+<p style="margin:12px 0 0;font-size:10.5px;line-height:1.8;color:#b3ab9c;">此邮件由系统自动发送，请勿直接回复。</p></td></tr>
+</table>
+<div style="margin-top:20px;font-size:11px;letter-spacing:.3em;color:#a8a192;">山水间 · 与您执手</div>
+</td></tr></table></body></html>
+`;
+}
