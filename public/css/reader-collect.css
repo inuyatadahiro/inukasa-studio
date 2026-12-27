@@ -1,67 +1,163 @@
-/* 设定集收集 v1 —— 全部使用 ink- 前缀。收集词保持纯行内：不加左右内外边距、不改字号字距 */
-.ink-star{position:relative;white-space:nowrap;color:#875000;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;
-  padding-block:5px;
-  background:radial-gradient(ellipse at center,rgba(255,211,89,.48) 0%,rgba(255,213,113,.17) 65%,transparent 100%);
-  text-shadow:0 0 3px #ffe9a7,0 0 8px #f5ba35,0 0 14px rgba(224,143,12,.68);
-  animation:ink-glow 2.6s ease-in-out infinite}
-.ink-star::before,.ink-star::after{content:"";position:absolute;pointer-events:none;z-index:1;
-  background:radial-gradient(circle,#fffde7 0 18%,#ffda64 40%,#d99417 72%,#9f5b03 100%);
-  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
-  animation:ink-twinkle 2.6s ease-in-out infinite;will-change:transform,opacity}
-.ink-star::before{width:14px;height:14px;left:-8px;top:0;--in:translate(9px,9px)}
-.ink-star::after{width:11px;height:11px;right:-6px;bottom:0;--in:translate(-9px,-9px);animation-delay:-1.3s}
-@keyframes ink-glow{0%,100%{text-shadow:0 0 3px #ffe7a1,0 0 7px #f0b428}50%{text-shadow:0 0 5px #fff4c1,0 0 11px #f6b82e,0 0 17px #e1a33b}}
-.ink-star:focus-visible{outline:2px solid #a8761f;outline-offset:1px;border-radius:2px}
-.ink-star.is-got{color:#8a681f;text-shadow:none;background:none;animation:none}
-.ink-star.is-got::before,.ink-star.is-got::after{display:none}
-.ink-star.is-got.is-gathering::before,.ink-star.is-got.is-gathering::after{display:block;animation:ink-gather .6s cubic-bezier(.5,0,.8,.4) forwards}
-@keyframes ink-twinkle{0%,100%{opacity:.65;transform:scale(.75)}50%{opacity:1;transform:scale(1.18)}}
-@keyframes ink-gather{0%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:var(--in) scale(0)}}
-
-.ink-layer{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:480;
-  display:flex;justify-content:center;pointer-events:none;padding:0 16px}
-.ink-toast{pointer-events:none;box-sizing:border-box;width:max-content;max-width:100%;padding:7px 14px;border-radius:18px;
-  background:rgba(66,46,30,.91);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  border:1px solid rgba(232,200,130,.32);box-shadow:0 5px 18px -8px rgba(30,18,8,.5);color:#f7ecd7;
-  font:15px/1.4 "LXGW WenKai","Noto Serif SC","Songti SC",serif;text-align:center;transform-origin:center bottom;animation:ink-rise .42s both}
-.ink-toast__line{white-space:nowrap;color:#f7ecd7}
-.ink-toast--first{pointer-events:auto;width:min(330px,100%);border-radius:16px;padding:13px 18px 11px}
-.ink-toast__title{font-size:15px;letter-spacing:.2em;color:#efcd84}
-.ink-toast__season{font-size:12px;letter-spacing:.12em;opacity:.8}
-.ink-toast--first .ink-toast__line{font-size:18px;margin:4px 0}
-.ink-toast__state,.ink-toast__login{font-size:12px;line-height:1.5;opacity:.9}
-.ink-toast__login{margin-top:5px;padding-top:5px;border-top:1px solid rgba(232,200,130,.24)}
-.ink-toast__link{display:inline-block;margin-top:4px;padding:5px 10px;color:#efcd84;text-decoration:none;font-size:14px}
-.ink-toast__link:focus-visible{outline:2px solid #efcd84;border-radius:6px}
-@media(max-width:340px){.ink-toast{font-size:14px;padding-inline:10px}}
-@keyframes ink-rise{
-  0%{opacity:0;transform:translateY(18px) scale(.93)}
-  55%{opacity:1;transform:translateY(-3px) scale(1.018)}
-  78%{transform:translateY(1px) scale(.996)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
+/* 设定集收集 · 精修版「纸墨与微光」。星光只画在伪元素里，不改行高与排版。 */
+.ink-star, .ink-layer {
+  --ink-glint:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 72'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%23eab84c' stop-opacity='0.6'/%3E%3Cstop offset='.45' stop-color='%23eab84c' stop-opacity='0.17'/%3E%3Cstop offset='1' stop-color='%23eab84c' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='t'%3E%3Cstop stop-color='%23bd8a24' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23bd8a24'/%3E%3Cstop offset='1' stop-color='%23bd8a24' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='36' r='22' fill='url(%23h)'/%3E%3Cpath fill='url(%23t)' d='M0 36Q60 33.2 120 36Q60 38.8 0 36Z'/%3E%3Cpath fill='%23b47a16' d='M60 6C61.3 27 66 34 84 36C66 38 61.3 45 60 66C58.7 45 54 38 36 36C54 34 58.7 27 60 6Z'/%3E%3Cpath fill='%23f3cd72' d='M60 23C60.8 32 64 35 71 36C64 37 60.8 40 60 49C59.2 40 56 37 49 36C56 35 59.2 32 60 23Z'/%3E%3C/svg%3E");
+  --ink-gold:#a87a2c; --ink-gold-soft:#c9a45c;
+  --ink-sheet:rgba(253,250,243,.86); --ink-fg:#2b2117; --ink-sub:#8a7a62;
+  --ink-hair:rgba(90,66,30,.12); --ink-shade:0 18px 48px -18px rgba(66,45,18,.34),0 3px 12px -4px rgba(66,45,18,.13);
 }
-@keyframes ink-fall{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(8px) scale(.97)}}
-.ink-toast.ink-toast--out{pointer-events:none;animation:ink-fall .2s ease-in both}
-.ink-layer:has(.ink-toast--out):has(.ink-toast:not(.ink-toast--out)) .ink-toast--out{display:none}
-
-.ink-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-[data-paper="night"] .ink-star{color:#ffe49e}
-[data-paper="night"] .ink-star.is-got{color:#cdac66}
-[data-paper="night"] .ink-toast{background:rgba(92,68,45,.92)}
-
-.ink-hidden .ink-star,.ink-hidden .ink-star::before,.ink-hidden .ink-star::after{animation-play-state:paused}
-.ink-still .ink-star{animation:none}
-.ink-still .ink-star::before,.ink-still .ink-star::after{animation:none;opacity:.8;transform:none}
-.ink-still .ink-star.is-got.is-gathering::before,.ink-still .ink-star.is-got.is-gathering::after{display:none}
-.ink-still .ink-toast,.ink-still .ink-toast--out{animation:none}
-@media (prefers-reduced-motion:reduce){
-  .ink-star{animation:none}
-  .ink-star::before,.ink-star::after{animation:none;opacity:.8;transform:none}
-  .ink-star.is-got.is-gathering::before,.ink-star.is-got.is-gathering::after{display:none}
-  .ink-toast,.ink-toast--out{animation:none}
+[data-paper="night"] .ink-star, [data-paper="night"] .ink-layer {
+  --ink-glint:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 72'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%23f2cd7c' stop-opacity='0.6'/%3E%3Cstop offset='.45' stop-color='%23f2cd7c' stop-opacity='0.17'/%3E%3Cstop offset='1' stop-color='%23f2cd7c' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='t'%3E%3Cstop stop-color='%23e6c174' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23e6c174'/%3E%3Cstop offset='1' stop-color='%23e6c174' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='36' r='22' fill='url(%23h)'/%3E%3Cpath fill='url(%23t)' d='M0 36Q60 33.2 120 36Q60 38.8 0 36Z'/%3E%3Cpath fill='%23f4d794' d='M60 6C61.3 27 66 34 84 36C66 38 61.3 45 60 66C58.7 45 54 38 36 36C54 34 58.7 27 60 6Z'/%3E%3Cpath fill='%23ffffff' d='M60 23C60.8 32 64 35 71 36C64 37 60.8 40 60 49C59.2 40 56 37 49 36C56 35 59.2 32 60 23Z'/%3E%3C/svg%3E");
+  --ink-gold:#e3c382; --ink-gold-soft:#b59659;
+  --ink-sheet:rgba(42,43,52,.84); --ink-fg:#eee8da; --ink-sub:#a69e8e;
+  --ink-hair:rgba(255,240,208,.09); --ink-shade:0 22px 54px -18px rgba(0,0,0,.7),0 4px 14px -6px rgba(0,0,0,.45);
 }
 
+/* ── 关键词与星光 ───────────────── */
+.ink-star {
+  display:inline; position:relative; white-space:nowrap; padding:4px 0; margin:0;
+  font:inherit; letter-spacing:inherit; text-decoration:none; color:#80561a; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+  transition:color .9s ease .2s;
+}
+[data-paper="night"] .ink-star { color:#f0d9a6; }
+.ink-star::before, .ink-star::after {
+  content:""; position:absolute; z-index:1; pointer-events:none; opacity:0;
+  background:center/contain no-repeat var(--ink-glint);
+}
+/* 一大一小，贴在词的左上与右下外缘 */
+.ink-star::before { width:2.2em; height:1.32em; left:-1.12em; top:-.42em;
+  animation:ink-breathe var(--t1,5.3s) var(--d1,0s) infinite; }
+.ink-star::after { width:1.4em; height:.84em; right:-.66em; bottom:-.18em;
+  animation:ink-blink var(--t2,6.7s) var(--d2,-2.9s) infinite; }
+/* 主星：长时间微亮，缓缓提亮再缓缓回落 */
+@keyframes ink-breathe {
+  0%,100% { opacity:.3; transform:scale(.72); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  34% { opacity:1; transform:scale(1); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  68% { opacity:.34; transform:scale(.75); }
+}
+/* 副星：大部分时间熄灭，偶尔一闪 */
+@keyframes ink-blink {
+  0%,46%,100% { opacity:0; transform:scale(.5); animation-timing-function:cubic-bezier(.4,0,.6,1); }
+  63% { opacity:.92; transform:scale(1); animation-timing-function:cubic-bezier(.4,0,.6,1); }
+  84% { opacity:0; transform:scale(.6); }
+}
+.ink-star:focus { outline:none; }
+.ink-star:focus-visible { outline:1px solid var(--ink-gold); outline-offset:3px; border-radius:3px; }
+.ink-star.is-got, [data-paper="night"] .ink-star.is-got {
+  color:inherit; text-shadow:inherit; transition:none;
+}
+.ink-star.is-got::before, .ink-star.is-got::after { animation:none; }
+/* 点击：两颗星原地提亮、化开，运动交给星尘粒子 */
+.ink-star.is-got.is-gathering::before, .ink-star.is-got.is-gathering::after { animation:ink-dissolve .42s cubic-bezier(.2,.7,.3,1) both; }
+.ink-star.is-gathering { animation:ink-word 1.1s ease-out; }
+@keyframes ink-dissolve { 0% { opacity:.9; transform:scale(.85); } 25% { opacity:1; transform:scale(1.3); } 100% { opacity:0; transform:scale(1.5); } }
+@keyframes ink-word { 18% { text-shadow:0 0 .55em var(--ink-gold), 0 0 .15em var(--ink-gold-soft); } }
+.ink-dust { position:fixed; left:0; top:0; width:100vw; height:100vh; z-index:481; pointer-events:none; }
+
+/* ── 提示层 ───────────────── */
+.ink-layer {
+  position:fixed; z-index:480; inset:auto 0 max(20px,calc(12px + env(safe-area-inset-bottom,0px)));
+  padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px));
+  display:flex; justify-content:center; pointer-events:none;
+}
+.ink-toast, .ink-toast * { box-sizing:border-box; }
+.ink-toast {
+  position:relative; width:max-content; max-width:100%; padding:10px 18px 10px 14px;
+  color:var(--ink-fg); background:var(--ink-sheet); border-radius:999px; pointer-events:none;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:var(--ink-shade), inset 0 0 0 .5px var(--ink-hair), inset 0 1px 0 rgba(255,255,255,.07);
+  font:14px/1.45 "LXGW WenKai","Songti SC","Noto Serif SC",serif; font-variant-numeric:tabular-nums lining-nums;
+  text-align:center; transform-origin:center bottom;
+  animation:ink-rise .7s var(--ink-delay,0s) both;
+  animation-timing-function:cubic-bezier(.22,1.2,.36,1);
+  animation-timing-function:linear(0,.19 8%,.58 18%,.88 29%,1.02 40%,1.035 49%,1.012 64%,.998 80%,1);
+}
+.ink-toast__row { display:flex; align-items:center; justify-content:center; gap:10px; }
+.ink-toast__line { white-space:nowrap; letter-spacing:.04em; }
+/* 进度小环 */
+.ink-ring { flex:none; width:17px; height:17px; border-radius:50%;
+  background:conic-gradient(var(--ink-gold) calc(var(--p) * 1turn), var(--ink-hair) 0);
+  -webkit-mask:radial-gradient(closest-side,transparent 70%,#000 76%); mask:radial-gradient(closest-side,transparent 70%,#000 76%); }
+
+/* 首次卡片 */
+.ink-toast--first::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(112deg,transparent 38%,rgba(255,226,160,.17) 50%,transparent 62%) no-repeat 180% 0 / 250% 100%;
+  animation:ink-sheen 1.3s calc(var(--ink-delay,0s) + .2s) cubic-bezier(.4,0,.2,1); }
+@keyframes ink-sheen { from { background-position:100% 0; } to { background-position:0 0; } }
+.ink-toast--first {
+  width:min(318px,100%); padding:20px 24px 6px; border-radius:26px; pointer-events:auto;
+  max-height:calc(100dvh - 44px); overflow:auto; scrollbar-width:none; overscroll-behavior:contain;
+}
+.ink-toast__mark { display:block; width:58px; height:34px; margin:-4px auto 2px;
+  background:center/contain no-repeat var(--ink-glint);
+  animation:ink-mark 1.5s calc(var(--ink-delay,0s) + .12s) cubic-bezier(.2,.8,.2,1) both; }
+.ink-toast__title { color:var(--ink-gold); font-size:12px; letter-spacing:.34em; text-indent:.34em; }
+.ink-toast__name { margin-top:9px; font-size:26px; line-height:1.3; font-weight:600; letter-spacing:.14em; text-indent:.14em; }
+.ink-toast__season { margin-top:3px; color:var(--ink-sub); font-size:12px; letter-spacing:.12em; }
+.ink-toast__meter { display:flex; align-items:center; gap:12px; margin:17px 0 12px; }
+.ink-toast__track { flex:1; height:2px; border-radius:2px; background:var(--ink-hair); overflow:hidden; }
+.ink-toast__fill { display:block; height:100%; width:calc(var(--p) * 100%); border-radius:2px;
+  background:linear-gradient(90deg,var(--ink-gold-soft),var(--ink-gold));
+  animation:ink-fill .9s calc(var(--ink-delay,0s) + .3s) cubic-bezier(.3,0,.1,1) both; }
+.ink-toast__progress { color:var(--ink-sub); font:13px/1 Georgia,serif; white-space:nowrap; }
+.ink-toast__state, .ink-toast__login { color:var(--ink-sub); font-size:11.5px; line-height:1.65; }
+.ink-toast:not(.ink-toast--first) .ink-toast__login { margin-top:3px; }
+.ink-toast__link { display:block; margin:12px -24px 0; padding:12px 16px 8px; border-top:.5px solid var(--ink-hair);
+  color:var(--ink-gold); font-size:14px; letter-spacing:.1em; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.ink-toast__link::after { content:" ›"; }
+.ink-toast__link:active { opacity:.55; }
+.ink-toast__link:focus-visible { outline:1px solid var(--ink-gold); outline-offset:-3px; border-radius:12px; }
+
+@keyframes ink-rise { from { opacity:0; transform:translateY(22px) scale(.94); } to { opacity:1; transform:none; } }
+@keyframes ink-mark { 0% { opacity:0; transform:scale(.3); } 40% { opacity:1; transform:scale(1.18); } 100% { opacity:.92; transform:scale(1); } }
+@keyframes ink-fill { from { width:calc(var(--from) * 100%); } }
+@keyframes ink-fall { to { opacity:0; transform:translateY(8px) scale(.975); filter:blur(3px); } }
+.ink-toast.ink-toast--out { pointer-events:none; animation:ink-fall .34s cubic-bezier(.4,0,.7,.4) forwards; }
+.ink-layer:has(.ink-toast--out):has(.ink-toast:not(.ink-toast--out)) .ink-toast--out { display:none; }
+
+.ink-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.ink-hidden .ink-star::before, .ink-hidden .ink-star::after { animation-play-state:paused; }
+.ink-still .ink-star::before, .ink-still .ink-star::after, .ink-still .ink-toast, .ink-still .ink-toast__mark,
+.ink-still .ink-toast__fill, .ink-still .ink-toast--out, .ink-still .ink-star, .ink-still .ink-toast--first::before { animation:none; }
+.ink-still .ink-star:not(.is-got)::before { opacity:.75; }
+.ink-still .ink-star.is-got::before, .ink-still .ink-star.is-got::after { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .ink-star, .ink-star.is-gathering, .ink-star::before, .ink-star::after, .ink-toast, .ink-toast.ink-toast--out, .ink-toast__mark, .ink-toast__fill { animation:none; transition:none; }
+  .ink-star:not(.is-got)::before { opacity:.75; }
+  .ink-star.is-got::before, .ink-star.is-got::after { display:none; }
+  .ink-dust, .ink-toast--first::before { display:none; animation:none; }
+}
+@media (max-height:460px) {
+  .ink-toast--first { padding-top:12px; }
+  .ink-toast__mark { display:none; }
+  .ink-toast__name { margin-top:2px; font-size:21px; }
+  .ink-toast__meter { margin:7px 0 5px; }
+  .ink-toast__link { margin-top:5px; padding-block:7px 3px; }
+}
+
+/* V5：关键词与主星同频，保留克劳德精修版的粒子/弹窗，不增加正文占位。 */
+.ink-star:not(.is-got) {
+  --word-gold:#865719; --word-bright:#9d6a13;
+  --word-glow:rgba(187,123,24,.24); --word-glow-soft:rgba(228,174,65,.09);
+  color:var(--word-gold);
+  text-shadow:0 0 .18em var(--word-glow-soft);
+  animation:ink-gold-word var(--t1,5.3s) var(--d1,0s) infinite;
+}
+[data-paper="night"] .ink-star:not(.is-got) {
+  --word-gold:#e4b963; --word-bright:#ffe3a0;
+  --word-glow:rgba(238,182,66,.39); --word-glow-soft:rgba(247,206,111,.12);
+}
+@keyframes ink-gold-word {
+  0%,100% { color:var(--word-gold); text-shadow:0 0 .18em var(--word-glow-soft); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  34% { color:var(--word-bright); text-shadow:0 0 .32em var(--word-glow),0 0 .08em var(--word-glow-soft); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  68% { color:var(--word-gold); text-shadow:0 0 .18em var(--word-glow-soft); }
+}
+.ink-hidden .ink-star:not(.is-got) { animation-play-state:paused; }
+.ink-still .ink-star:not(.is-got) { animation:none; text-shadow:none; }
+@media (prefers-reduced-motion:reduce) {
+  .ink-star:not(.is-got) { animation:none; text-shadow:none; }
+}
 
 /* 只有有效作者锚点时才启用 V3 阅读版式，不改变旧阅读器。 */
 .reader-collect-layout #flipBook,.reader-collect-layout #flipWrap .stf__wrapper,.reader-collect-layout #flipWrap .stf__block{width:100%;height:100%;padding:0!important;box-sizing:border-box}

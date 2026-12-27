@@ -33,7 +33,7 @@ const bookData = Object.fromEntries(
 ---
 
 <link rel="stylesheet" href="/css/reader.css?v=16" />
-{manifest?.collectibles.length ? <link rel="stylesheet" href="/css/reader-collect.css?v=1" /> : null}
+{manifest?.collectibles.length ? <link rel="stylesheet" href="/css/reader-collect.css?v=5" /> : null}
 <div id="readerRoot">
 <div class="drawer is-open" id="shelfDrawer">
   <div class="drawer__scrim"></div>
@@ -184,7 +184,7 @@ const bookData = Object.fromEntries(
 {manifest?.collectibles.length ? <>
   <script is:inline src="/js/reader-collect-core.js?v=1"></script>
   <script is:inline src="/js/reader-collect-account.js?v=1"></script>
-  <script is:inline src="/js/reader-collect-ui.js?v=1"></script>
+  <script is:inline src="/js/reader-collect-ui.js?v=5"></script>
 </> : null}
 <ShelfMotion />
 <script is:inline src="/js/book-close.js?v=8" defer></script>
@@ -290,9 +290,15 @@ const bookData = Object.fromEntries(
     }).join('');
     flip = makeFlip(book, Math.max(0,Math.min(pageIdx, pages.length - 1)));
     flip.on('flip', function (e) { pageIdx = e.data; if (collectUI) collectUI.dismiss(); });
-    if (collectUI) collectUI.paint();
+    if (collectUI) {
+      flip.on('changeState', function (e) {
+        if (e.data === 'user_fold' || e.data === 'flipping') collectUI.dismiss();
+      });
+      collectUI.paint();
+    }
   }
   function paginateCollection() {
+    collectUI.dismiss();
     var core = window.InkCollectCore;
     var old = pages[pageIdx], pos = old && old.parts ? {ci:old.ci,pi:old.parts[0].pi,from:old.parts[0].from} : {ci:0,pi:0,from:0};
     var book = newBook();
