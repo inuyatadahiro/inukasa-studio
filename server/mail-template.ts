@@ -147,7 +147,7 @@ export function riskMailHtml(opts:{date:string;userId:string;reason:string}):str
 <body style="margin:0;padding:0;background:#eeeadf;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeadf;padding:32px 12px;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#faf7ef;border:1px solid #e2dccb;border-radius:14px;overflow:hidden;font-family:'Songti SC','SimSun',Georgia,serif;">
-<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="180" alt="INUKASA" style="display:block;width:180px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">SECURITY TEAM</div></td></tr>
+<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="140" alt="INUKASA" style="display:block;width:140px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">犬笠工作室 · SECURITY TEAM</div></td></tr>
 <tr><td style="padding:24px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:28px 44px 0;"><div style="font-size:18px;font-weight:600;color:#1f1e1c;">账号安全通知</div></td></tr>
 <tr><td style="padding:20px 44px 0;">
@@ -162,7 +162,7 @@ export function riskMailHtml(opts:{date:string;userId:string;reason:string}):str
 <tr><td style="padding:30px 44px 0;"><p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">谨致问候<br>INUKASA · 安全团队</p></td></tr>
 <tr><td style="padding:26px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 44px 0;"><p style="margin:0;font-size:11.5px;line-height:1.9;color:#8b8371;">如您对本处理或相关条款有任何疑问，请查阅《服务条款》《隐私政策》《社群评论与网络暴力处理规范》。本服务根据所在国家（地区）及适用法律法规执行；使用本服务即视为您默认同意相关条款。</p></td></tr>
-<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="110" alt="INUKASA" style="display:block;width:110px;height:auto;opacity:.55;">
+<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="84" alt="INUKASA" style="display:block;width:84px;height:auto;opacity:.55;">
 <p style="margin:12px 0 0;font-size:10.5px;line-height:1.8;color:#b3ab9c;">此邮件由系统自动发送，请勿直接回复。</p></td></tr>
 </table>
 <div style="margin-top:20px;font-size:11px;letter-spacing:.3em;color:#a8a192;">山水间 · 与您执手</div>
@@ -176,7 +176,7 @@ export function appealRejectedMailHtml(opts:{receiptId:string}):string{
 <body style="margin:0;padding:0;background:#eeeadf;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeadf;padding:32px 12px;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#faf7ef;border:1px solid #e2dccb;border-radius:14px;overflow:hidden;font-family:'Songti SC','SimSun',Georgia,serif;">
-<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="180" alt="INUKASA" style="display:block;width:180px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">SECURITY TEAM</div></td></tr>
+<tr><td style="padding:32px 44px 0;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="140" alt="INUKASA" style="display:block;width:140px;height:auto;"><div style="margin-top:8px;font-size:10px;letter-spacing:.34em;color:#8b8371;font-family:Arial,sans-serif;">犬笠工作室 · SECURITY TEAM</div></td></tr>
 <tr><td style="padding:24px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:28px 44px 0;"><div style="font-size:18px;font-weight:600;color:#1f1e1c;">申诉审核结果</div></td></tr>
 <tr><td style="padding:20px 44px 0;">
@@ -189,7 +189,7 @@ export function appealRejectedMailHtml(opts:{receiptId:string}):string{
 <tr><td style="padding:30px 44px 0;"><p style="margin:0;font-size:14px;line-height:1.9;color:#3d3a30;">谨致问候<br>INUKASA · 安全团队</p></td></tr>
 <tr><td style="padding:26px 44px 0;"><div style="height:1px;background:#e2dccb;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 44px 0;"><p style="margin:0;font-size:11.5px;line-height:1.9;color:#8b8371;">回执号：${receiptId}</p></td></tr>
-<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="110" alt="INUKASA" style="display:block;width:110px;height:auto;opacity:.55;">
+<tr><td style="padding:22px 44px 30px;"><img src="https://inukasastudio.com/img/inukasa-wordmark-a.svg" width="84" alt="INUKASA" style="display:block;width:84px;height:auto;opacity:.55;">
 <p style="margin:12px 0 0;font-size:10.5px;line-height:1.8;color:#b3ab9c;">此邮件由系统自动发送，请勿直接回复。</p></td></tr>
 </table>
 <div style="margin-top:20px;font-size:11px;letter-spacing:.3em;color:#a8a192;">山水间 · 与您执手</div>
