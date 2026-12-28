@@ -6,14 +6,16 @@
 #storeFX{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 #storeFlightWordmark{position:absolute;z-index:7;display:none;overflow:visible;pointer-events:none}
 #entryBanner .entry-launch-hide{visibility:hidden}
-#storeSurface{position:absolute;inset:0;z-index:3;visibility:hidden;overflow:hidden;transform-origin:0 0;background:#f7f8fa}
+#storeSurface{position:absolute;inset:0;z-index:3;visibility:hidden;overflow:hidden;contain:paint;background:#f7f8fa}
+#storeViewport{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;backface-visibility:hidden}
+#storeLaunch.launch-running #storeViewport{will-change:transform}
 #storeFrame{border:0;display:block;width:100%;height:100%;background:#fff}
 #storeProxyLogo{position:absolute;left:clamp(18px,4vw,40px);top:33px;transform:translateY(-50%);width:clamp(132px,30vw,167px);height:auto;pointer-events:none;visibility:hidden}
 #storeStage{position:absolute;left:0;top:0;width:clamp(196px,58vw,244px);z-index:5;transform-origin:0 0;pointer-events:none;display:none}
 #storeStage svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
 #storeOriginalDot{opacity:0}
 #storeRing,#storeOrb,#storeVeil,#storeWave{display:none;position:absolute;pointer-events:none}
-#storeRing{z-index:5;border-radius:50%;box-shadow:0 0 0 1px #20212414,0 10px 48px #2021242e}
+#storeRing{z-index:5;border-radius:50%;border:0 solid #2456d6}
 #storeOrb{z-index:2;background:#2456d6}
 #storeVeil{inset:0;z-index:4;background:#fff}
 #storeWave{z-index:5;border:3px solid #2456d6;border-radius:50%}
