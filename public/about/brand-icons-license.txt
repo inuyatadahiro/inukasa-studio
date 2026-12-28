@@ -1,0 +1,5 @@
+Font Awesome Free 6.7.2 (Brands); Bilibili and Weibo icons by Fonticons, Inc. https://fontawesome.com/
+Icons under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands
+QQ: CoreUI Icons Brands, original cib-tencent-qq.svg, https://github.com/coreui/coreui-icons/blob/main/svg/brand/cib-tencent-qq.svg (CC BY 4.0; CoreUI Icons Free https://coreui.io/icons/license/).
+Bilibili, QQ and Weibo are trademarks of their respective owners. Used for platform identification; original paths and viewBoxes retained, colors set in CSS.

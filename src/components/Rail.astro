@@ -53,7 +53,7 @@ const bookData = Object.fromEntries(
       <span class="rail__label">设定集</span>
     </a>
 
-    <a class="rail__item" href="#about" data-spy="about">
+    <a class="rail__item" href="/about/" aria-label="关于">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
         <circle cx="10" cy="6.7" r="3" />
         <path d="M3.8 17c0-3.3 2.8-5.3 6.2-5.3s6.2 2 6.2 5.3" />
@@ -794,22 +794,5 @@ const bookData = Object.fromEntries(
     clearOut = (window as any).inukasaBindShelf(
       plank, () => drawer?.classList.contains('is-open') && !bridging, preloadBookOpen, bridgeOpen, false
     );
-  }
-
-  // 滚动高亮
-  const sections = [...document.querySelectorAll<HTMLElement>('section[id]')];
-  const items = [...document.querySelectorAll<HTMLElement>('.rail__item[data-spy]')];
-  if (sections.length) {
-    const io = new IntersectionObserver(
-      (es) => {
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const id = e.target.id;
-          items.forEach((i) => i.classList.toggle('is-active', i.dataset.spy === id));
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    sections.forEach((s) => io.observe(s));
   }
 </script>

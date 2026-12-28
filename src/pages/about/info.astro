@@ -1,0 +1,62 @@
+---
+import About from '../../layouts/About.astro';
+---
+<About page="info" title="法律信息" description="犬笠工作室的服务条款、隐私政策、版权与授权及工作室标志。">
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/about/legal.css" />
+    <script is:inline defer src="/about/marks.js"></script>
+  </Fragment>
+<main class="legal-page" id="overview">
+  <header class="mast">
+    <img alt="" src="/about/img/inland.webp" fetchpriority="high">
+    <div class="page-width">
+      <a class="return" href="/about/#legal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回关于页</a>
+      <h1>法律信息</h1>
+    </div>
+  </header>
+  <div class="page-width layout">
+    <nav class="contents" aria-label="本页目录">
+      <a href="#policies" aria-current="location">网站政策</a>
+      <a href="#use">版权与授权</a>
+      <a href="#marks">工作室标志</a>
+    </nav>
+    <div class="information">
+      <section id="policies" aria-labelledby="policies-title">
+        <h2 id="policies-title">网站政策</h2>
+        <a class="policy" href="/terms/">
+          <svg class="pict" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M9 7q0-2 2-2h15l6 6v22q0 2-2 2H11q-2 0-2-2ZM25 5v7h7M15 18h11M15 23h10M15 28h5"/>
+            <path class="red" d="M14 5v8l3.1-2.6 3 2.6V5z"/>
+          </svg>
+          <span><b>服务条款</b><span>了解使用本站时需要遵守的规则，以及作品的版权归属。</span></span><svg class="jump" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+        <a class="policy" href="/privacy/">
+          <svg class="pict" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M13 17v-5a7 7 0 0 1 14 0v5M11 17h18q3 0 3 3v12q0 3-3 3H11q-3 0-3-3V20q0-3 3-3Z"/>
+            <path class="red" d="M19 26a2 2 0 1 1 2 0v3h-2Z"/>
+          </svg>
+          <span><b>隐私政策</b><span>查看本站会收集哪些个人信息，以及这些信息的用途。</span></span><svg class="jump" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </section>
+      <section id="use" aria-labelledby="use-title">
+        <h2 id="use-title">版权与授权</h2>
+        <blockquote>本站刊载的作品、图像与文字，版权归作者或本工作室所有。未经许可，不得复制、转载、改编或用于商业用途。<cite><a href="/terms/">《服务条款》第三条 · 内容与版权<svg class="jump" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></cite></blockquote>
+        <h3>使用标志或作品</h3>
+        <p>如需在报道、活动或合作项目中使用，请提前来信，说明用途、展示位置和预计发布时间。</p>
+        <a class="contact" href="mailto:info@inukasastudio.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>info@inukasastudio.com</a>
+      </section>
+      <section id="marks" aria-labelledby="marks-title">
+        <h2 id="marks-title">工作室标志</h2>
+        <div class="specimen">
+          <div class="samples" aria-live="polite"><img src="/about/img/brush.webp" alt="犬笠工作室横版标志"><img hidden src="/img/logo-inu.png" alt="犬笠工作室圆形标志"><img hidden src="/img/inukasa-wordmark-a.svg" alt="INUKASA 英文标志"></div>
+          <div class="options" role="group" aria-label="选择标志样式">
+          <button aria-pressed="true" type="button">横版</button><button aria-pressed="false" type="button">圆形</button><button aria-pressed="false" type="button">英文</button>
+        </div>
+        </div>
+        <dl class="names"><dt>中文名称</dt><dd>犬笠工作室</dd><dt>英文名称</dt><dd>INUKASA STUDIO</dd></dl>
+      </section>
+      <div class="bottomline"><span lang="en">© INUKASA STUDIO™</span><a href="#overview">回到页首<svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
+    </div>
+  </div>
+</main>
+</About>

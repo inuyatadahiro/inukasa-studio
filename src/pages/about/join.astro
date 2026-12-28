@@ -1,0 +1,56 @@
+---
+import About from '../../layouts/About.astro';
+---
+<About page="join" title="加入我们" description="了解犬笠工作室的创作方向，整理并导出你的加入申请。">
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/about/pages.css" />
+    <script is:inline defer src="/about/application.js"></script>
+  </Fragment>
+<main class="leaf-main">
+  <div class="chapter">
+    <a class="return" href="/about/#meet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>返回关于页</a>
+    <h1>加入我们</h1>
+    <p class="recruit-intro">如果您具备 Spine 动画、插画或漫画能力，我们诚挚地邀请您加入犬笠团队。我们不会歧视任何阶段的创作者，只要您热爱并愿意投入创作和精力，即可尝试加入我们！！！</p>
+    <div class="vignette" aria-hidden="true"><img src="/about/img/inland.webp" alt=""><img src="/about/img/kasa-900.webp" alt=""></div>
+  </div>
+  <div class="sheet tea">
+    <ol class="steps" aria-label="填写进度">
+      <li aria-current="step"><span>1</span>参与方向</li><li><span>2</span>个人资料</li><li><span>3</span>核对申请</li>
+    </ol>
+    <form id="application" class="paper" autocomplete="off" method="dialog">
+      <section>
+        <h2 tabindex="-1">你想参与什么？</h2>
+        <fieldset><legend>选择一个你最感兴趣的方向</legend>
+          <div class="jobs">
+            <label><input type="radio" name="方向" value="插画与角色" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3l8 8-3 3-8-8zm8 8q8-1 8 10-9 0-11-7m7 2 4 5M4 4l-2-2"/></svg>插画与角色</label>
+            <label><input type="radio" name="方向" value="动画与分镜" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 6l18-4 1 4-18 4zm5-1 3 3m3-5 3 3m-6 7 5 2.5-5 2.5z"/></svg>动画与分镜</label>
+            <label><input type="radio" name="方向" value="音乐与声音" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 17V6l12-3v12M8 10l12-3M8 17q0-3-4-1t-1 5q5 1 5-4m12-2q0-3-4-1t-1 5q5 1 5-4"/></svg>音乐与声音</label>
+            <label><input type="radio" name="方向" value="其他合作" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8l7-5 8 4v9l-8 5-8-5zm0 0 7 4 8-5m-8 5v9M1 4h5M3.5 1.5v5"/></svg>其他合作</label>
+          </div>
+        </fieldset>
+        <label for="idea">聊聊你的想法</label>
+        <p class="hint" id="guide">可以写下你喜欢的场景，或是正在做的作品。</p>
+        <textarea name="想法" rows="4" required id="idea" maxlength="1200" aria-describedby="guide"></textarea>
+        <div class="count" aria-hidden="true">0 / 1200</div>
+        <div class="advance go"><button type="submit" class="action">下一步</button></div>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">怎么称呼你？</h2>
+        <label>名字或笔名<input name="称呼" type="text" required maxlength="36" placeholder="你希望我们使用的名字"></label>
+        <label>联系邮箱<input name="联系邮箱" type="email" inputmode="email" required maxlength="254" autocapitalize="none" spellcheck="false" placeholder="name@example.com"></label>
+        <label>作品链接 <small>选填</small><input name="作品链接" type="url" inputmode="url" pattern="https?://.+" maxlength="512" placeholder="https://" title="请填写以 https:// 或 http:// 开头的完整链接" autocapitalize="none"></label>
+        <label>参与方式 <small>选填</small><select name="参与方式"><option value="">还没想好</option><option>想先试着做一件小事</option><option>参与一个完整项目</option><option>希望长期参与</option></select></label>
+        <div class="advance go"><button type="submit" class="action">核对申请</button><button type="button" class="text" data-step="0">上一步</button></div>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">核对申请</h2>
+        <dl id="proof"></dl>
+        <div class="edit"><button type="button" data-step="0">修改参与方向</button><button type="button" data-step="1">修改个人资料</button></div>
+        <div class="advance go"><button class="action" type="button" id="copy">复制申请</button><a class="text" id="download" download="犬笠工作室_加入申请.txt">下载文本</a></div>
+        <div class="result" role="status"></div>
+      </section>
+      <p class="privacy">申请可复制或下载，不会自动发送。刷新后草稿会清空。</p>
+    </form>
+  </div>
+</main>
+</About>

@@ -1,0 +1,127 @@
+---
+import { shelfBooks } from '../data/books.ts';
+import { worldMapNav } from '../data/world-map-nav.ts';
+
+interface Props {
+  page: 'overview' | 'info' | 'join';
+  title: string;
+  description: string;
+}
+const { page, title, description } = Astro.props;
+const overview = page === 'overview';
+const fullTitle = title + ' · 犬笠工作室 INUKASA';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f0e4" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <link rel="icon" href="/about/img/emblem.webp" />
+  <link rel="stylesheet" href="/about/shell.css" />
+  {overview && <link rel="preload" as="image" href="/about/img/inland.webp" />}
+  {overview && <link rel="stylesheet" href="/about/hero.css" />}
+  <link rel="stylesheet" href="/about/studio.css" />
+  <script is:inline defer src="/about/overlays.js"></script>
+  <slot name="head" />
+</head>
+<body class:list={{ leaf: !overview, brand: page === 'info', apply: page === 'join' }}>
+<svg style="position:absolute" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M16 4l4 4M15 5l3-3 4 4-3 3-11 11-6 2 2-6zM4 16l4 4"/></symbol>
+</svg>
+<header class:list={['topbar', { 'is-compact': !overview }]} id="topbar">
+  <div class="topbar__inner tea">
+    <a class="topbar__brand" href="/" aria-label="返回首页">
+      <img class="topbar__logo topbar__logo--studio" src="/img/logo-studio-wide.png" alt="犬笠工作室">
+      <span class="topbar__cross" aria-hidden="true">×</span>
+      <img class="topbar__logo topbar__logo--title" src="/img/logo-title.png" alt="大願陟遐">
+    </a>
+    <nav class="topbar__nav" aria-label="关于页导航">
+    <a class="navitem" href={overview ? '#letter' : '/about/#letter'} aria-label="了解我们" title="了解我们"><span class="navitem__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg></span><span class="navitem__txt">了解我们</span></a>
+    <a class="navitem" href={overview ? '#works' : '/about/#works'} aria-label="作品" title="作品"><span class="navitem__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2zM12 6v15"/></svg></span><span class="navitem__txt">作品</span></a>
+    <a class:list={['navitem', { 'is-active': page === 'join' }]} href="/about/join/" aria-current={page === 'join' ? 'page' : undefined} aria-label="加入我们" title="加入我们"><span class="navitem__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20q0-6 7-6t7 6m0-10h6m-3-3v6"/></svg></span><span class="navitem__txt">加入我们</span></a>
+    <button class="navitem" data-open="feedback" aria-label="反馈问题" title="反馈问题"><span class="navitem__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v9q0 2-2 2h-8l-5 4v-4H5q-2 0-2-2V6q0-2 2-2zM7 9h10m-10 4h6"/></svg></span><span class="navitem__txt">反馈问题</span></button>
+    </nav>
+  </div>
+</header>
+<aside class="rail tea" id="rail" aria-label="站点导航">
+  <a class="rail__mark" href="/" aria-label="犬笠工作室 首页">
+    <img src="/img/logo-inu.png" alt="犬笠工作室" />
+  </a>
+
+  <nav class="rail__nav">
+    <button class="rail__item" type="button" data-open="shelf" aria-label="书架">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <path d="M3.2 3.4h5.9v13.2H3.2z" /><path d="M10.9 3.4h5.9v13.2h-5.9z" />
+        <path d="M5.1 6.3h2.1M5.1 8.8h2.1M12.8 6.3h2.1M12.8 8.8h2.1" />
+      </svg>
+      <span class="rail__label">书架</span>
+    </button>
+
+    <a class="rail__item" aria-label="音乐" href="/music/">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.2" />
+        <circle cx="10" cy="10" r="2.1" />
+        <path d="M10 2.8v2.1" />
+      </svg>
+      <span class="rail__label">音乐</span>
+    </a>
+
+    <a class="rail__item" href="/codex/" aria-label="设定集">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <path d="M5.2 2.8h9.6v14.4H5.2z" />
+        <path d="M7.6 6.4h4.8M7.6 9.4h4.8M7.6 12.4h2.8" />
+        <circle cx="13.4" cy="14.2" r="1.5" />
+      </svg>
+      <span class="rail__label">设定集</span>
+    </a>
+
+    <a class:list={['rail__item', { 'is-active': overview }]} href={overview ? '#studio' : '/about/'} aria-current={overview ? 'page' : undefined} aria-label={overview ? '关于，回到页首' : '关于'}>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <circle cx="10" cy="6.7" r="3" />
+        <path d="M3.8 17c0-3.3 2.8-5.3 6.2-5.3s6.2 2 6.2 5.3" />
+      </svg>
+      <span class="rail__label">关于</span>
+    </a>
+
+    {worldMapNav.published && (
+      <a class="rail__item" href={worldMapNav.href} aria-label={worldMapNav.title}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={worldMapNav.icon} />
+        <span class="rail__label">{worldMapNav.title}</span>
+      </a>
+    )}
+  </nav>
+
+  <div class="rail__foot">
+    <span class="rail__cn">犬笠</span>
+    <span class="rail__dot" aria-hidden="true"></span>
+  </div>
+</aside>
+
+<slot />
+
+<dialog id="shelf" aria-labelledby="shelf-title" class="tea"><div class="paper">
+  <button class="close" type="button" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  <p class="eyebrow">大愿陟遐</p><h2 id="shelf-title">书架</h2>
+  <div class="routes">
+    {shelfBooks.map(({ id, title }) => (
+      <a href={`/read/${id}/`}>{title}<svg aria-hidden="true"><use href="#book"/></svg></a>
+    ))}
+  </div>
+</div></dialog>
+<dialog class="tea" id="feedback" aria-labelledby="feedback-title"><form class="paper" method="dialog" autocomplete="off">
+<button class="close" type="button" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button><p class="eyebrow">FEEDBACK</p><h2 id="feedback-title">反馈问题</h2><p>发现了错字，或是哪个按钮点不动？告诉我们你当时看到了什么。</p>
+<label>出现问题的地方<select name="页面"><option>工作室介绍</option><option>首页与活动</option><option>小说阅读器</option><option>剧情地图</option><option>人物设定集</option><option>音乐</option><option>其他</option></select></label>
+<label>问题描述<textarea name="问题" maxlength="1600" placeholder="在哪一章、哪一页？做了什么，随后发生了什么？" required></textarea></label>
+<label>设备与浏览器 <small>选填</small><input name="设备与浏览器" maxlength="96" placeholder="例如 iPhone，Safari"></label>
+<p class="note">草稿仅保存在当前页面，不会自动发送。刷新后清空。</p>
+<div class="go"><button class="action" type="submit" value="copy">复制草稿</button><button class="text" type="submit" value="download">下载文本</button></div><div class="result" role="status"></div></form></dialog>
+</body>
+</html>
