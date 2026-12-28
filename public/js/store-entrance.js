@@ -132,8 +132,8 @@ function drawLogo(t){
 let G=null;
 function geometry(){const w=innerWidth,h=innerHeight;stage.style.transform='none';const sw=stage.offsetWidth,sh=stage.offsetHeight;
   const x=(w-sw)/2,y=(h-sh)/2-h*.03,k=sw/5603;
-  page.style.transform='none';shakers.forEach(e=>e.style.transform='');headerLogo.style.transform='';
-  const b=headerLogo.getBoundingClientRect();
+  page.style.transform='none';shakers.forEach(e=>e.style.transform='');headerLogo.style.transform='';if(storeBrand)storeBrand.style.transform='';
+  const b=(storeBrand||headerLogo).getBoundingClientRect();
   G={w,h,x,y,k,sw,sh,b:{x:b.left,y:b.top,s:b.width/sw,cx:b.left+b.width/2,cy:b.top+b.height/2},
      dot:{x:x+(onTop(0).x+60)*k,y:y+(onTop(0).y+190)*k},D:Math.min(w,h)*.34,
      shake:shakers.map((e,i)=>{const r=e.getBoundingClientRect();return{e,i,d:Math.hypot(r.left+r.width/2-b.left,r.top+r.height/2-b.top)}})}}
@@ -184,28 +184,35 @@ function drawScene(t){
   stage.style.visibility=hit>=0?'hidden':'';
   headerLogo.style.visibility='hidden'; if(hit>=0&&frameReady&&!logoRevealed){logoRevealed=true;storeFrame.contentWindow.postMessage({type:'INUKASA_STORE_REVEAL'},location.origin)}
   // ④ 落地：压扁回弹，震波扫过所有橱窗
-  if(hit>=0){const q=.3*spring(hit,110,260);headerLogo.style.transform=`scale(${1+q*.6},${1-q})`;
+  if(hit>=0){const q=.3*spring(hit,110,260);root.dataset.impact='active';if(storeBrand)storeBrand.style.transform=`scale(${1+q*.6},${1-q})`;
     for(const{e,i,d}of G.shake){const v=spring(hit-d*.22,150,230),big=e.matches('.card,.hero');
       e.style.transform=v?`translateY(${v*(big?19:10)}px) rotate(${v*(e.matches('.card')?(i%2?1.8:-1.8):0)}deg) scale(${1+v*(big?.018:.04)})`:''}}
 }
 function render(t){extend(t);drawLogo(t);drawScene(t);return land!=null&&t>=land+HIT+SHAKE+200}
 
 
+let storeBrand=null;
 let active=false, raf=0, flightRAF=0, start=0, frameReady=false, logoRevealed=false, launchState='idle', timeout=0, savedInert=[], originalOverflow='', originalTitle='', bgmWasPlaying=false, launchHref='/store/';
 const storeFrame=$('#storeFrame'),curtain=$('#storeCurtain'),fx=$('#storeFX'),flightLogo=$('#storeFlightWordmark'),wait=$('#storeWait'),waitText=$('#storeWaitText'),retry=$('#storeRetry');
 const NS='http://www.w3.org/2000/svg',E_COLORS=['#10A34A','#F23232','#009ADE','#2459FF'],E_TARGETS=[6,0,4,2],E_CENTERS=[[95,90],[939,60],[59,577],[990,526]];
 const prefers=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const markReady=()=>{if(!['flight','loading'].includes(launchState))return;frameReady=true;clearTimeout(timeout);if(active&&readyAt===Infinity)readyAt=performance.now()-start;if(prefers())completeEntry()};
+const markReady=()=>{if(!['flight','loading'].includes(launchState)||frameReady)return;
+ const doc=storeFrame.contentDocument; if(!doc?.body||doc.body.dataset.storeReady!=='true')return;
+ storeBrand=doc.getElementById('headerLogo');
+ shakers.splice(0,shakers.length,...doc.querySelectorAll('.search,.chips span,.hero,.card,nav>*'));
+ frameReady=true;clearTimeout(timeout);
+ if(active&&readyAt===Infinity){geometry();readyAt=performance.now()-start}
+ if(prefers())completeEntry()};
 function toggleHome(on){
  if(!on){originalOverflow=document.body.style.overflow;originalTitle=document.title;document.body.style.overflow='hidden';savedInert=[...document.body.children].filter(e=>e!==root).map(e=>[e,e.inert]);savedInert.forEach(([e])=>e.inert=true);
  const audio=document.getElementById('bgmAudio');bgmWasPlaying=Boolean(audio&&!audio.paused);audio?.pause();window.inukasaAtmo?.(false);window.inukasaDeck?.(false)}
  else{document.body.style.overflow=originalOverflow;document.title=originalTitle||document.title;savedInert.forEach(([e,v])=>e.inert=v);savedInert=[];window.inukasaAtmo?.(true);window.inukasaDeck?.(true);if(bgmWasPlaying)document.getElementById('bgmAudio')?.play().catch(()=>{});bgmWasPlaying=false}
 }
-function clearMotion(){cancelAnimationFrame(raf);cancelAnimationFrame(flightRAF);clearTimeout(timeout);active=false;for(const el of [orb,veil,wave,ring])el.style.display='none';stage.style.cssText='';headerLogo.style.cssText='';page.style.cssText='';shakers.forEach(e=>e.style.transform='');root.classList.remove('launch-running','launch-flight','launch-error');fx.replaceChildren();flightLogo.replaceChildren();curtain.style.opacity='0';document.querySelectorAll('#entryBanner .entry-launch-hide').forEach(el=>el.classList.remove('entry-launch-hide'))}
-function closeEntry(){if(launchState==='idle')return;clearMotion();launchState='idle';frameReady=logoRevealed=false;root.hidden=true;storeFrame.removeAttribute('src');toggleHome(true);document.getElementById('homePrimaryCTA')?.focus({preventScroll:true})}
+function clearMotion(){cancelAnimationFrame(raf);cancelAnimationFrame(flightRAF);clearTimeout(timeout);active=false;for(const el of [orb,veil,wave,ring])el.style.display='none';stage.style.cssText='';headerLogo.style.cssText='';page.style.cssText='';shakers.forEach(e=>e.style.transform='');if(storeBrand)storeBrand.style.transform='';delete root.dataset.impact;root.classList.remove('launch-running','launch-flight','launch-error');fx.replaceChildren();flightLogo.replaceChildren();curtain.style.opacity='0';document.querySelectorAll('#entryBanner .entry-launch-hide').forEach(el=>el.classList.remove('entry-launch-hide'))}
+function closeEntry(){if(launchState==='idle')return;clearMotion();launchState='idle';frameReady=logoRevealed=false;storeBrand=null;shakers.length=0;root.hidden=true;storeFrame.removeAttribute('src');toggleHome(true);document.getElementById('homePrimaryCTA')?.focus({preventScroll:true})}
 function completeEntry(){if(!frameReady||launchState==='open'||launchState==='idle')return;clearMotion();launchState='open';page.style.visibility='visible';page.style.transform='none';page.style.clipPath='none';storeFrame.contentWindow?.postMessage({type:'INUKASA_STORE_REVEAL'},location.origin);wait.hidden=true;root.classList.add('launch-open');root.setAttribute('aria-label','犬笠商城');if(location.pathname!=='/store/')history.pushState({inukasaStore:true},'',launchHref);document.title='犬笠商城 · INUKASA store';storeFrame.focus()}
 function errorEntry(){if(launchState==='idle'||launchState==='open')return;clearMotion();launchState='error';root.classList.add('launch-error');wait.hidden=false;waitText.textContent='暂时无法加载商城，请重试。';retry.hidden=false}
-function requestFrame(){frameReady=logoRevealed=false;storeFrame.src='/store/?embed=1';clearTimeout(timeout);timeout=setTimeout(errorEntry,20000)}
+function requestFrame(){frameReady=logoRevealed=false;storeBrand=null;shakers.length=0;storeFrame.src='/store/?embed=1&v=2';clearTimeout(timeout);timeout=setTimeout(errorEntry,20000)}
 function runLoading(){
  if(launchState==='idle'||launchState==='error')return;launchState='loading';root.classList.remove('launch-flight');root.classList.add('launch-running');curtain.style.opacity='1';flightLogo.style.display='none';fx.style.display='none';wait.hidden=false;waitText.textContent='正在进入商城…';retry.hidden=true;
  if(prefers()){if(frameReady)completeEntry();return}
@@ -243,7 +250,7 @@ storeFrame.addEventListener('load',()=>{try{if(storeFrame.contentDocument?.body?
 document.addEventListener('pointerdown',e=>{const a=e.target.closest?.('#homePrimaryCTA');if(a?.getAttribute('href')==='/store/')window.inukasaDeck?.(false)},true);
 document.addEventListener('pointercancel',()=>{if(launchState==='idle')window.inukasaDeck?.(true)},{passive:true});
 document.addEventListener('click',e=>{const a=e.target.closest?.('#homePrimaryCTA');if(!a||a.getAttribute('href')!=='/store/'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();beginEntry()},true);
-window.addEventListener('inukasa:store-poster-visible',()=>{if(document.getElementById('storePrefetch'))return;const link=document.createElement('link');link.id='storePrefetch';link.rel='prefetch';link.href='/store/?embed=1';document.head.append(link)},{once:true});
+window.addEventListener('inukasa:store-poster-visible',()=>{if(document.getElementById('storePrefetch'))return;const link=document.createElement('link');link.id='storePrefetch';link.rel='prefetch';link.href='/store/?embed=1&v=2';document.head.append(link)},{once:true});
 $('#storeReturn').addEventListener('click',closeEntry);retry.addEventListener('click',()=>{if(launchState==='error'){closeEntry();beginEntry()}});
 window.addEventListener('popstate',()=>{if(location.pathname==='/store/'&&launchState==='idle')beginEntry();else if(location.pathname!=='/store/'&&launchState!=='idle')closeEntry()});
 window.addEventListener('resize',()=>{if(launchState==='flight') {cancelAnimationFrame(flightRAF);runLoading()}else if(active)geometry()});

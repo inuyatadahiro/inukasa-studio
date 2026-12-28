@@ -25,5 +25,5 @@
 #storeWait{position:absolute;z-index:9;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;color:#72757c;font-size:12px;display:flex;flex-direction:column;gap:12px;align-items:center;white-space:nowrap}
 #storeWait button{font:inherit;border-radius:999px;border:1px solid #e6e8eb;padding:9px 18px;background:#fff;color:#51565e}
 #storeWait button[hidden]{display:none!important}
-@media(max-width:620px){#storeProxyLogo{top:31px}}
+@media(max-width:640px){#storeProxyLogo{top:31px;width:clamp(128px,34vw,154px)}}
 @media(prefers-reduced-motion:reduce){#storeLaunch.launch-running{background:#fff}}
