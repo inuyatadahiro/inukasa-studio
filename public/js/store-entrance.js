@@ -151,6 +151,8 @@ function drawScene(t){
   const since=land==null?-1:t-land,{w:W,h:H}=G;
   // ① 小球就是一扇窗：一条曲线从圆点长到全屏，中途不停
   const a=since<0?0:clamp((since-Z_AT)/GROW),open=since>=Z_AT,full=since>=FULL;
+  // Once the actual storefront starts to reveal, the loading controls no longer belong on-screen.
+  if(open&&!wait.hidden)wait.hidden=true;
   if(!open){page.style.visibility='visible';page.style.zIndex='-1';orb.style.display=ring.style.display='none'}
   else if(!full){const u=growEase(a),d0=2*R*G.k,
     // 尺寸按比例增长（指数与线性混合），眼睛看到的是匀顺的推近
