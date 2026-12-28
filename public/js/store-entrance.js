@@ -217,8 +217,20 @@ function toggleHome(on){
  else{document.body.style.overflow=originalOverflow;document.title=originalTitle||document.title;savedInert.forEach(([e,v])=>e.inert=v);savedInert=[];window.inukasaAtmo?.(true);window.inukasaDeck?.(true);if(bgmWasPlaying)document.getElementById('bgmAudio')?.play().catch(()=>{});bgmWasPlaying=false}
 }
 function clearMotion(){cancelAnimationFrame(raf);cancelAnimationFrame(flightRAF);clearTimeout(timeout);active=false;for(const el of [orb,veil,wave,ring])el.style.display='none';stage.style.cssText='';headerLogo.style.cssText='';page.style.cssText='';viewport.style.cssText='';shakers.forEach(e=>e.style.transform='');if(storeBrand)storeBrand.style.transform='';delete root.dataset.impact;root.classList.remove('launch-running','launch-flight','launch-error');fx.replaceChildren();flightLogo.replaceChildren();curtain.style.opacity='0';document.querySelectorAll('#entryBanner .entry-launch-hide').forEach(el=>el.classList.remove('entry-launch-hide'))}
-function closeEntry(){if(launchState==='idle')return;clearMotion();launchState='idle';frameReady=logoRevealed=false;storeBrand=null;shakers.length=0;root.hidden=true;storeFrame.removeAttribute('src');toggleHome(true);document.getElementById('homePrimaryCTA')?.focus({preventScroll:true})}
+function closeEntry(){if(launchState==='idle')return;clearMotion();launchState='idle';frameReady=logoRevealed=false;storeBrand=null;shakers.length=0;root.hidden=true;root.inert=false;storeFrame.removeAttribute('src');toggleHome(true);document.getElementById('homePrimaryCTA')?.focus({preventScroll:true})}
 function completeEntry(){if(!frameReady||launchState==='open'||launchState==='idle')return;clearMotion();launchState='open';page.style.visibility='visible';fullSurface();storeFrame.contentWindow?.postMessage({type:'INUKASA_STORE_REVEAL'},location.origin);wait.hidden=true;root.classList.add('launch-open');root.setAttribute('aria-label','犬笠商城');if(location.pathname!=='/store/')history.pushState({inukasaStore:true},'',launchHref);document.title='犬笠商城 · INUKASA store';storeFrame.focus()}
+function exitEntry(){
+ if(launchState!=='open')return;
+ launchState='exiting';root.inert=true;
+ const finish=()=>{
+  if(launchState!=='exiting')return;
+  const onStore=location.pathname==='/store/',owned=history.state?.inukasaStore;
+  closeEntry();
+  if(onStore){if(owned)history.back();else location.assign('/')}
+ };
+ if(typeof window.inukasaStoreExit!=='function'){finish();return}
+ window.inukasaStoreExit({brand:storeBrand,onCover:()=>{root.hidden=true},onDone:finish});
+}
 function errorEntry(){if(launchState==='idle'||launchState==='open')return;clearMotion();launchState='error';root.classList.add('launch-error');wait.hidden=false;waitText.textContent='暂时无法加载商城，请重试。';retry.hidden=false}
 function requestFrame(){frameReady=logoRevealed=false;storeBrand=null;shakers.length=0;storeFrame.src='/store/?embed=1&v=2';clearTimeout(timeout);timeout=setTimeout(errorEntry,20000)}
 function runLoading(){
@@ -253,14 +265,14 @@ function beginEntry(){
  root.hidden=false;root.classList.remove('launch-open');root.setAttribute('aria-label','正在进入犬笠商城');launchState='flight';wait.hidden=true;toggleHome(false);requestFrame();flight()
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==storeFrame.contentWindow)return;
- if(e.data?.type==='INUKASA_STORE_READY')markReady();if(e.data?.type==='INUKASA_STORE_EXIT'&&launchState==='open'){if(history.state?.inukasaStore)history.back();else location.assign('/')}});
+ if(e.data?.type==='INUKASA_STORE_READY')markReady();if(e.data?.type==='INUKASA_STORE_EXIT'&&launchState==='open')exitEntry()});
 storeFrame.addEventListener('load',()=>{try{if(storeFrame.contentDocument?.body?.dataset.storeReady==='true')markReady()}catch{}});
 document.addEventListener('pointerdown',e=>{const a=e.target.closest?.('#homePrimaryCTA');if(a?.getAttribute('href')==='/store/')window.inukasaDeck?.(false)},true);
 document.addEventListener('pointercancel',()=>{if(launchState==='idle')window.inukasaDeck?.(true)},{passive:true});
 document.addEventListener('click',e=>{const a=e.target.closest?.('#homePrimaryCTA');if(!a||a.getAttribute('href')!=='/store/'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();beginEntry()},true);
 window.addEventListener('inukasa:store-poster-visible',()=>{if(document.getElementById('storePrefetch'))return;const link=document.createElement('link');link.id='storePrefetch';link.rel='prefetch';link.href='/store/?embed=1&v=2';document.head.append(link)},{once:true});
 $('#storeReturn').addEventListener('click',closeEntry);retry.addEventListener('click',()=>{if(launchState==='error'){closeEntry();beginEntry()}});
-window.addEventListener('popstate',()=>{if(location.pathname==='/store/'&&launchState==='idle')beginEntry();else if(location.pathname!=='/store/'&&launchState!=='idle')closeEntry()});
+window.addEventListener('popstate',()=>{if(location.pathname==='/store/'&&launchState==='idle')beginEntry();else if(location.pathname!=='/store/'&&launchState==='open')exitEntry();else if(location.pathname!=='/store/'&&!['idle','exiting'].includes(launchState))closeEntry()});
 window.addEventListener('resize',()=>{if(launchState==='flight') {cancelAnimationFrame(flightRAF);runLoading()}else if(active&&land===null)geometry()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&['flight','loading','error'].includes(launchState))closeEntry()});
 
