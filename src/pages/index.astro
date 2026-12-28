@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Atmosphere from '../components/Atmosphere.astro';
 import EventStage from '../components/EventStage.astro';
+import StoreBanner from '../components/StoreBanner.astro';
 import { site } from '../data/site.ts';
 
 /**
@@ -30,7 +31,7 @@ const serial = {
 type Board = {
   image: string;
   /** board = 空白木牌，需要叠字；art = 已经排好版的成品图 */
-  mode: 'board' | 'art';
+  mode: 'board' | 'art' | 'store';
   kicker?: string;
   year?: string;
   title?: string;
@@ -54,6 +55,7 @@ const source: Board[] = [
     year: '2027 年',
     title: '第一期企划',
   },
+  { image: '', mode: 'store' },
 ];
 
 const boards: Board[] = source;
@@ -166,8 +168,8 @@ const boards: Board[] = source;
           <div class="stack" id="stack">
             {
               boards.map((b, i) => (
-                <figure class={`stack-card stack-card--${b.mode}`} data-i={i}>
-                  <img class="stack-card__img" src={b.image} alt={b.kicker ?? '公告'} />
+                <figure class={`stack-card stack-card--${b.mode}`} data-i={i} data-mode={b.mode}>
+                  {b.mode === 'store' ? <StoreBanner /> : <img class="stack-card__img" src={b.image} alt={b.kicker ?? '公告'} />}
                   {b.mode === 'board' && (
                     <figcaption class="stack-card__text">
                       <p class="stack-card__line">{b.kicker} · {b.year}</p>
@@ -199,15 +201,17 @@ const boards: Board[] = source;
       <!-- 下方说明与入口 -->
       <div class="caption">
         <div class="caption__text">
-          <p class="caption__season">第一季 · 启航篇</p>
-          <p class="caption__state">开催中</p>
+          <p class="caption__season" id="homeCaptionSeason">第一季 · 启航篇</p>
+          <p class="caption__state" id="homeCaptionState">开催中</p>
         </div>
-        <a class="cta" href="#read">去阅读</a>
+        <a class="cta" id="homePrimaryCTA" href="#read">去阅读</a>
       </div>
       </div>
     </main>
   </div>
   <EventStage />
+  <link rel="stylesheet" href="/css/store-entrance.css?v=1" />
+  <script is:inline src="/js/store-entrance.js?v=1" defer></script>
 
   <!-- 登录 / 注册弹层 -->
   <div class="auth" id="authModal" aria-hidden="true">
@@ -776,6 +780,7 @@ const boards: Board[] = source;
     filter: drop-shadow(0 18px 34px rgba(20, 30, 20, 0.32))
       drop-shadow(0 2px 6px rgba(20, 30, 20, 0.18));
   }
+  .stack-card[data-pos='hidden'] { opacity: 0; transform: translateX(0) scale(0.45); pointer-events:none; visibility:hidden; }
   .stack-card[data-pos='right'] {
     transform: translateX(50%) scale(0.52);
     z-index: 2;
@@ -794,6 +799,8 @@ const boards: Board[] = source;
     height: 100%;
     display: block;
   }
+  .stack-card--store { overflow:hidden; pointer-events:none; }
+  .stack-card--store :global(svg#entryBanner) { display:block; width:100%; height:100%; }
   .stack-card--art .stack-card__img {
     object-fit: cover;
     border-radius: 4px;
@@ -1838,9 +1845,18 @@ const boards: Board[] = source;
     const render = () => {
       cards.forEach((card, i) => {
         const off = (i - current + total) % total;
-        card.dataset.pos = off === 0 ? 'center' : off === 1 ? 'right' : 'left';
+        card.dataset.pos = off === 0 ? 'center' : off === 1 ? 'right' : off === total - 1 ? 'left' : 'hidden';
+        card.setAttribute('aria-hidden', String(off !== 0));
       });
       if (nowEl) nowEl.textContent = String(current + 1).padStart(2, '0');
+      const isStore = cards[current]?.dataset.mode === 'store';
+      const cta = document.getElementById('homePrimaryCTA');
+      const season = document.getElementById('homeCaptionSeason');
+      const state = document.getElementById('homeCaptionState');
+      if (cta) { cta.textContent = isStore ? '探索商城' : '去阅读'; cta.setAttribute('href', isStore ? '/store/' : '#read'); }
+      if (season) season.textContent = isStore ? '犬笠商城' : '第一季 · 启航篇';
+      if (state) state.hidden = isStore;
+      if (isStore) window.dispatchEvent(new Event('inukasa:store-poster-visible'));
     };
 
     const go = (step: number) => {
