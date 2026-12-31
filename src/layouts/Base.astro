@@ -10,11 +10,13 @@ interface Props {
   description?: string;
   /** 公告等长文页不需要侧栏 */
   bare?: boolean;
+  bodyClass?: string;
 }
 const {
   title = `${site.name} — ${site.nameCn}`,
   description = site.tagline,
   bare = false,
+  bodyClass = "",
 } = Astro.props;
 ---
 
@@ -29,6 +31,10 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="preload" href="/fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {bodyClass === "home-typography" && <>
+      <link rel="preload" href="/fonts/home/home-sans-sc-400-ui-v1.woff2" as="font" type="font/woff2" crossorigin />
+      <link rel="preload" href="/fonts/home/home-serif-sc-400-ui-v1.woff2" as="font" type="font/woff2" crossorigin />
+    </>}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -37,7 +43,7 @@ const {
     <meta name="theme-color" content="#f5f0e4" />
   </head>
 
-  <body>
+  <body class={bodyClass || undefined}>
     <!-- 页面切换加载层 -->
     <div class="page-loader" id="pageLoader" aria-hidden="true">
       <img src="/img/loader.gif" alt="加载中" />

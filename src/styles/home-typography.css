@@ -1,0 +1,41 @@
+/* The homepage alone uses its complete, self-hosted CJK UI fonts.
+   Display titles keep their Song/Mincho character; controls use sans.
+   Illustrations, wordmarks, reader typefaces and all other pages are untouched. */
+@import './home-font-faces.css';
+
+body.home-typography {
+  --home-sans: 'Inukasa Home Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --home-serif: 'Inukasa Home Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans: var(--home-sans);
+  --font-serif: var(--home-serif);
+  --font-body: var(--home-sans);
+  --font-mono: 'IBM Plex Mono', 'Inukasa Home Sans SC', ui-monospace, Consolas, monospace;
+  font-family: var(--home-sans);
+}
+
+/* Typography roles, not page-wide font-size overrides. */
+body.home-typography :is(button, input, select, textarea, .cta, .caption__state,
+  .status__brief, .status__head, .status__resume, .plan__list li,
+  .status__more, .user__menu a, .guest__txt, .user__name,
+  .rail__label, .rail__cn, .stack-card__line, .auth__slogan-cn,
+  .yz-controls button, .yz-actions .yz-join, .yz-dialog button,
+  .yz-dialog label, .yz-dialog input, .yz-guide, .yz-result,
+  .bookitem__st, .bookitem__meta, .vditem__words) {
+  font-family: var(--home-sans);
+}
+
+body.home-typography :is(.top__name, .caption__season, .stack-card__title,
+  .drawer__title, .bookitem__title, .vditem__title, .auth__title,
+  .yz-heading, .yz-opening, .yz-caption, .yz-dialog h3, .event-title,
+  .rec__title, .fly-sleeve__title) {
+  font-family: var(--home-serif);
+}
+body.home-typography :is(.vditem__title, .rec__title, .fly-sleeve__title) {
+  font-family: var(--home-serif);
+}
+body.home-typography #vdrawer {font-family: var(--home-sans)}
+body.home-typography #vdrawer :is(h1, h2, .notes h2, .rec__title) {font-family: var(--home-serif)}
+body.home-typography #btnJoinEvent, body.home-typography #btnConfirmJoin,
+body.home-typography #homePrimaryCTA, body.home-typography #authSubmit {
+  font-family: var(--home-sans);
+}
