@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/activity-typography.css';
 import TopBar from '../../components/TopBar.astro';
 
 // First-season probability table; each entry is a per-card probability.
@@ -24,7 +25,7 @@ const icons: Record<string,string> = {
 };
 ---
 
-<Base bare title="第一季启航篇完结特别活动 — 大愿陟遐" description="犬笠工作室第一季限定收藏卡活动详情、卡包获取方式及抽取概率。">
+<Base bare bodyClass="home-typography" title="第一季启航篇完结特别活动 — 大愿陟遐" description="犬笠工作室第一季限定收藏卡活动详情、卡包获取方式及抽取概率。">
   <TopBar active="event"/>
   <div class="event-atmosphere" aria-hidden="true"><span></span><span></span></div>
   <article class="event-page">

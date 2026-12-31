@@ -1,0 +1,16 @@
+/* Share the same two typefaces as the homepage; the additional faces supply
+   campaign-specific characters without enlarging the homepage downloads. */
+@import './home-typography.css';
+@import './activity-font-faces.css';
+
+body.home-typography :is(.navitem, .topbar__user-name, .event-back, .event-home,
+  .event-status, .task-copy, .memory, .rate-table, .rate-note, .section-lead) {
+  font-family: var(--home-sans);
+}
+body.home-typography :is(.event-intro h1, .event-subtitle, .section-heading h2,
+  .event-letter p, .event-sign) {
+  font-family: var(--home-serif);
+}
+body.home-typography :is(.rate-val, .reward b, .event-period, .collection-count, .event-kicker) {
+  font-family: var(--font-mono);
+}
