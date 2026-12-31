@@ -35,6 +35,7 @@ type Board = {
   kicker?: string;
   year?: string;
   title?: string;
+  alt?: string;
 };
 
 // 以后加公告：往这个数组里追加一项即可，左右箭头会自动启用
@@ -45,8 +46,9 @@ const source: Board[] = [
     mode: 'art',
   },
   {
-    image: '/img/notice-event.jpg',
+    image: '/img/notice-s1-cards.webp',
     mode: 'art',
+    alt: '第一季启航篇完结特别活动：四张剪纸收藏卡、忠孝晴空棱彩太阳卡与恍如隔世皇冠卡即将登场。',
   },
   {
     image: '/img/notice-board.png',
@@ -169,7 +171,7 @@ const boards: Board[] = source;
             {
               boards.map((b, i) => (
                 <figure class={`stack-card stack-card--${b.mode}`} data-i={i} data-mode={b.mode}>
-                  {b.mode === 'store' ? <StoreBanner /> : <img class="stack-card__img" src={b.image} alt={b.kicker ?? '公告'} />}
+                  {b.mode === 'store' ? <StoreBanner /> : <img class="stack-card__img" src={b.image} alt={b.alt ?? b.kicker ?? '公告'} />}
                   {b.mode === 'board' && (
                     <figcaption class="stack-card__text">
                       <p class="stack-card__line">{b.kicker} · {b.year}</p>
