@@ -1,0 +1,173 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopBar from '../../components/TopBar.astro';
+
+// First-season probability table; each entry is a per-card probability.
+const rates = [
+  {name:'神秘卡牌 I',rarity:'棱彩异色皇冠',icon:'crown',finish:'prism',rate:0.5},
+  {name:'恍如隔世',rarity:'皇冠',icon:'crown',finish:'gold',rate:0.5},
+  {name:'忠孝（晴空）',rarity:'棱彩太阳',icon:'sun',finish:'prism',rate:1},
+  {name:'神秘卡牌 II',rarity:'异色棱彩太阳',icon:'sun',finish:'prism',rate:1},
+  {name:'忠孝（剪纸）',rarity:'月亮',icon:'moon',finish:'gold',rate:6},
+  {name:'小武（剪纸）',rarity:'月亮',icon:'moon',finish:'gold',rate:6},
+  {name:'间田刚（剪纸）',rarity:'月亮',icon:'moon',finish:'gold',rate:6},
+  {name:'帕鲁（剪纸）',rarity:'月亮',icon:'moon',finish:'gold',rate:6},
+  {name:'所有基础卡',rarity:'星星',icon:'star',finish:'neutral',rate:73},
+];
+const total = rates.reduce((sum,r)=>sum+r.rate,0);
+if(total !== 100) throw new Error('Card drop rates must sum to 100%');
+const icons: Record<string,string> = {
+  crown:'<path d="M3 7.5 8.5 12l3.5-8 3.5 8L21 7.5l-2 12H5L3 7.5ZM5 21h14"/>',
+  sun:'<circle cx="12" cy="12" r="4.7"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3m14.4 0h3M4.8 4.8l2.1 2.1m10.2 10.2 2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/>',
+  moon:'<path d="M19.5 15.5A9 9 0 1 1 8.5 4.5a7 7 0 0 0 11 11Z"/>',
+  star:'<path d="m12 2.5 2.8 6 6.6.8-4.9 4.8 1.2 6.5-5.7-3.1-5.7 3.1 1.2-6.5-4.9-4.8 6.6-.8Z"/>',
+};
+---
+
+<Base bare title="第一季启航篇完结特别活动 — 大愿陟遐" description="犬笠工作室第一季限定收藏卡活动详情、卡包获取方式及抽取概率。">
+  <TopBar active="event"/>
+  <div class="event-atmosphere" aria-hidden="true"><span></span><span></span></div>
+  <article class="event-page">
+    <header class="event-intro">
+      <a class="event-back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 5-7 7 7 7"/></svg>返回首页</a>
+      <p class="event-kicker">DAIGAN CHOKUKA <i></i> SEASON 01</p>
+      <h1>启航篇 · 完结特别活动</h1>
+      <p class="event-subtitle">第一季限定收藏卡</p>
+      <div class="event-period"><span class="event-dot"></span><time datetime="2027-02-28">2027.02.28</time><i></i><time datetime="2027-03-28">2027.03.28</time></div>
+      <p class="event-status">活动将于 2 月 28 日开启</p>
+    </header>
+
+    <figure class="event-poster">
+      <img src="/img/notice-s1-cards.webp?v=2" width="1400" height="781" alt="第一季限定收藏卡：四张剪纸卡、忠孝晴空和恍如隔世，另有两张隐藏神秘卡牌。" fetchpriority="high"/>
+    </figure>
+
+    <section class="event-letter" aria-label="制作人的话">
+      <div class="letter-cap"><span>来自制作人的信</span><span class="letter-index">01 / 2027</span></div>
+      <p>新年刚过，我们很荣幸地能够将《大愿陟遐》的故事展示给您，这是犬笠工作室第一次宣发，也是我们工作室刚成立不久的第一个作品。</p>
+      <p>就像第一季的标题——启航篇，我们的故事才刚刚启航，接下来我们会竭尽全力创造出更多的作品和企划。</p>
+      <p class="letter-thanks">感谢陪伴！</p>
+    </section>
+
+    <section class="event-section" aria-labelledby="rules">
+      <div class="section-heading"><span class="section-num">01</span><h2 id="rules">活动规则</h2><span class="section-label">EVENT RULES</span></div>
+      <p class="section-lead">活动期间：2 月 28 日至 3 月 28 日。每包卡包内含 <strong>3 张卡牌</strong>。</p>
+      <div class="task-list">
+        <div class="task-row">
+          <div class="task-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="7" width="20" height="21" rx="3"/><path d="M12 4v6M21 4v6M6 13h20m-13 7 3 3 5-6"/></svg></div>
+          <div class="task-copy"><h3>登录卡包</h3><p>活动期间每天首次登录，即可在官网首页第二页获得一包登录卡包。</p></div>
+          <span class="reward"><b>×1</b><small>卡包 / 日</small></span>
+        </div>
+        <div class="task-row">
+          <div class="task-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 9c-4-3-8-3-12-2v19c5-1 9-1 12 2 3-3 7-3 12-2V7c-4-1-8-1-12 2Zm0 0v19m-8-14 5 1m-5 4 5 1m6-5 5-1m-5 6 5-1"/></svg></div>
+          <div class="task-copy"><h3>阅读完整第一季故事</h3><p>阅读完整《大愿陟遐》第一季故事，即送三包卡包。</p></div>
+          <span class="reward"><b>×3</b><small>卡包</small></span>
+        </div>
+        <div class="task-row">
+          <div class="task-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="4" width="20" height="24" rx="2"/><path d="M11 10h10m-10 5h10m-10 5h6m3 2 2 2 4-5"/></svg></div>
+          <div class="task-copy"><h3>参与设定集活动</h3><p>参与查看设定集，即可获得三包卡包。</p></div>
+          <span class="reward"><b>×3</b><small>卡包</small></span>
+        </div>
+      </div>
+      <aside class="memory"><span class="memory-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3"/></svg></span><div><h3>永久感谢 · 留下您的名字</h3><p>活动期间集齐剪纸系列全部角色，即可在官网永久感谢中留下您的名字。</p></div><span class="collection-count">4 / 4</span></aside>
+    </section>
+
+    <section class="event-section rates-section" aria-labelledby="rates">
+      <div class="section-heading"><span class="section-num">02</span><h2 id="rates">概率公示</h2><span class="section-label">DROP RATES</span></div>
+      <p class="section-lead">每包包含三张卡牌。下表为单张卡牌抽取的基础概率；两张隐藏神秘卡牌的真实卡面及名称暂不公开。</p>
+      <div class="rate-table-wrap">
+        <table class="rate-table">
+          <thead><tr><th scope="col">卡名</th><th scope="col">品质</th><th scope="col">概率</th></tr></thead>
+          <tbody>
+          {rates.map((r) => (
+            <tr>
+              <th scope="row" class:list={{secret:r.name.startsWith('神秘')}}>{r.name}</th>
+              <td><span class:list={['rarity',r.finish]}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[r.icon]}/><span>{r.rarity}</span></span></td>
+              <td class="rate-val">{r.rate}%</td>
+            </tr>
+          ))}
+          </tbody>
+          <tfoot><tr><th scope="row" colspan="2">合计</th><td class="rate-val">{total}%</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="rate-note">其中两张皇冠品质卡合计概率为 1%；所有基础卡共享基础卡池概率。</p>
+    </section>
+
+    <footer class="event-sign">
+      <p>祝您在大愿陟遐的世界中度过愉快的时光！</p>
+      <div class="sign-name"><span class="sign-brand"><img src="/img/inukasa-wordmark-a.svg" width="115" height="22" alt="INUKASA" /> <i aria-hidden="true"></i>制作人：犬弥</span><span>谨致问候　敬上</span></div>
+      <div class="sign-rule"></div>
+      <p class="event-motto" lang="en">Miles to go · hand in hand</p>
+      <p class="event-motto-cn">山水间 · 与您执手</p>
+      <a class="event-home" href="/">返回首页 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+.event-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.event-atmosphere span{position:absolute;width:70vw;height:70vw;border-radius:50%;filter:blur(50px);opacity:.42;background:radial-gradient(ellipse,#c1a7798c,transparent 65%);right:-35vw;top:-34vw}
+.event-atmosphere span+span{background:radial-gradient(ellipse,#7f95b66e,transparent 64%);left:-29vw;top:32vh;right:auto}
+.event-page{position:relative;width:min(900px,100%);padding:clamp(190px,23vh,222px) clamp(18px,4.5vw,40px) clamp(60px,10vh,100px);margin:0 auto;color:var(--ink-2)}
+.event-intro{text-align:center;position:relative;padding:5px 0 27px}
+.event-back{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:var(--ink-3);margin-bottom:16px}
+.event-back svg,.event-home svg{width:17px;height:17px}
+.event-kicker{display:flex;justify-content:center;align-items:center;gap:12px;font:500 clamp(10px,2.5vw,13px)/1.5 var(--font-mono);letter-spacing:.09em;color:#8b6e46;margin:0 0 10px}
+.event-kicker i{width:26px;height:1px;background:#ae8b56}
+.event-intro h1{font-family:var(--font-serif);font-size:clamp(26px,5vw,46px);font-weight:600;letter-spacing:.055em;line-height:1.35;margin:0;color:#4b3026}
+.event-subtitle{font-family:var(--font-serif);margin:8px 0 17px;color:#9b5035;font-size:clamp(17px,3.4vw,23px);letter-spacing:.17em;text-indent:.17em}
+.event-period{display:inline-flex;align-items:center;gap:11px;background:linear-gradient(145deg,#fff9,#eee3ce83);border:1px solid #fff9;border-radius:999px;padding:7px 14px;color:#775a3d;font-family:var(--font-mono);font-size:clamp(11px,2.8vw,13px);font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 #fff8,0 3px 14px #7761330a}
+.event-status{margin:12px 0 0;color:var(--ink-3);font-size:12px;letter-spacing:.06em}.event-period i{width:13px;height:1px;background:#b69a72}.event-dot{width:7px;height:7px;border-radius:50%;background:#b06344;box-shadow:0 0 0 3px #bb805c24}
+.event-poster{margin:0;isolation:isolate;overflow:hidden;border-radius:14px;border:1px solid #fff;box-shadow:0 15px 45px -28px #55412c80}
+.event-poster img{width:100%;height:auto}
+.event-letter{position:relative;padding:clamp(24px,4vw,39px);margin:27px 0 42px;border:1px solid #fff9;background:linear-gradient(151deg,#fff9,#fffbf249);border-radius:21px;box-shadow:0 18px 45px -33px #69543260,inset 0 1px 0 #fff8}
+.letter-cap{display:flex;justify-content:space-between;align-items:center;color:#916c47;border-bottom:1px solid #b4997339;padding-bottom:12px;margin:0 0 20px;font-size:13px;letter-spacing:.09em}.letter-index{font:400 11px var(--font-mono);letter-spacing:.06em}
+.event-letter p{font:400 clamp(15px,2vw,18px)/1.95 var(--font-serif);margin:0 0 16px;text-indent:2em;letter-spacing:.025em}
+.event-letter .letter-thanks{margin:0;color:#934631;font-weight:600}
+.event-section{margin:0 0 48px;scroll-margin-top:100px}
+.section-heading{display:flex;align-items:baseline;gap:11px;margin:0 0 12px;padding-bottom:13px;border-bottom:1px solid #b89b6e55}
+.section-num{font:400 17px var(--font-latin);color:#a78551;font-style:italic}
+.section-heading h2{font-family:var(--font-serif);font-size:clamp(21px,3.4vw,27px);font-weight:650;color:#4e3427;letter-spacing:.1em;margin:0}
+.section-label{font:400 10px var(--font-mono);letter-spacing:.06em;color:#a08b71;margin-left:auto;white-space:nowrap}
+.section-lead{margin:0 0 18px;color:var(--ink-3);line-height:1.85;font-size:clamp(14px,2.1vw,16px)}
+.section-lead strong{color:#8c4f31}
+.task-list{padding:0 18px;border:1px solid #fff;background:linear-gradient(145deg,#fff8,#f7eee66b);border-radius:19px;box-shadow:inset 0 1px 0 #fff8,0 14px 36px -30px #6d54295c}
+.task-row{display:grid;grid-template-columns:46px 1fr auto;gap:15px;align-items:center;padding:18px 0}
+.task-row+.task-row{border-top:1px solid #c5b39848}
+.task-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#9e7045;background:linear-gradient(145deg,#f8e7cf,#e5c69655);border:1px solid #f7e8d6}
+.task-icon svg{width:25px;height:25px}
+.task-copy h3,.memory h3{font-size:16px;font-weight:650;margin:0 0 3px;color:#5c402d}
+.task-copy p,.memory p{margin:0;color:var(--ink-3);font-size:13.5px;line-height:1.65}
+.reward{min-width:61px;display:grid;justify-items:center;line-height:1.22;color:#8e582d}
+.reward b{font:650 26px var(--font-mono);letter-spacing:-.08em}
+.reward small{font-size:10px;color:#85705a;margin-top:2px;white-space:nowrap}
+.memory{margin-top:14px;padding:18px;display:grid;grid-template-columns:39px 1fr auto;align-items:center;gap:13px;border:1px solid #c49c5c72;border-radius:16px;background:linear-gradient(135deg,#f9e7c699,#fff9e970);box-shadow:inset 0 1px 0 #fff8}
+.memory-emblem{display:grid;place-items:center;background:#9c6b32;color:#fff3d2;border-radius:10px;width:37px;height:37px}.memory-emblem svg{width:23px;height:23px}
+.collection-count{font:500 14px var(--font-mono);color:#987145;white-space:nowrap}
+.rate-table-wrap{border-radius:17px;overflow:hidden;border:1px solid #fff;background:#fff9;box-shadow:0 15px 36px -29px #66543b55}
+.rate-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.rate-table th,.rate-table td{text-align:left;padding:13px clamp(8px,2.5vw,20px);vertical-align:middle}
+.rate-table th:first-child{width:43%}.rate-table th:nth-child(2){width:37%}
+.rate-table th:last-child,.rate-table td:last-child{text-align:right}
+.rate-table thead{background:#e6d6bc66;color:#906e45;font-size:12px;letter-spacing:.08em}
+.rate-table tbody tr+tr{border-top:1px solid #c6b39837}
+.rate-table tbody th{font-weight:500;line-height:1.5}
+.rate-table .secret{color:#81745e;font-style:italic}
+.rate-table tfoot{border-top:1px solid #b49a7155;background:#eee0c64f;color:#7d5b34;font-weight:650}
+.rarity{display:inline-flex;gap:6px;align-items:center;font-size:12px;line-height:1.35;font-weight:550;color:#906a34}
+.rarity svg{width:19px;height:19px;flex:0 0 19px;color:#ba934f}
+.rarity.prism{color:#7d5965}
+.rarity.prism svg{color:#af83b8;filter:drop-shadow(1px 0 #63aab4) drop-shadow(-1px 0 #e1b657)}
+.rarity.neutral,.rarity.neutral svg{color:#8b887f}
+.rate-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:#6d4d2c;white-space:nowrap}
+.rate-note{font-size:12px;color:var(--ink-3);margin:12px 2px;line-height:1.7}
+.event-sign{font-family:var(--font-serif);font-size:17px;color:#664b37;text-align:left;margin-top:8px}
+.event-sign>p:first-child{line-height:1.8;margin:0 0 24px}
+.sign-name{display:grid;justify-items:end;gap:6px;font-size:15px}
+.sign-brand{display:flex;align-items:center;gap:8px;white-space:nowrap}.sign-brand img{width:115px;height:auto}.sign-brand i{display:inline-block;width:1px;height:15px;background:#b9a383}.sign-name span+span{color:var(--ink-3);font-size:14px}
+.sign-rule{width:76px;height:1px;background:#b48e5c;margin:34px auto 16px}
+.event-motto{font:italic 23px var(--font-latin);text-align:center;margin:0;color:#a17e53}
+.event-motto-cn{text-align:center;letter-spacing:.15em;font-size:13px;color:#937a5b;margin:8px 0 24px}
+.event-home{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin:0 auto;padding:11px 27px;border-radius:999px;border:1px solid #fff;background:linear-gradient(145deg,#fff,#f8efe1);font:550 14px var(--font-sans);color:#735439;box-shadow:0 9px 26px -19px #6c4928a0}
+@media (max-width:520px){.event-page{padding-top:175px}.event-intro{padding-bottom:20px}.event-poster{border-radius:10px}.event-letter{margin:20px 0 34px;padding:20px}.event-section{margin-bottom:36px}.task-list{padding:0 12px}.task-row{grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding:15px 0}.task-icon{width:35px;height:35px;border-radius:10px}.task-icon svg{width:21px;height:21px}.task-copy h3,.memory h3{font-size:15px}.task-copy p,.memory p{font-size:12px}.memory{padding:14px;grid-template-columns:32px minmax(0,1fr) auto;gap:9px}.memory-emblem{width:31px;height:31px}.collection-count{font-size:11px}.reward{min-width:52px}.reward b{font-size:23px}.rate-table{font-size:12px}.rate-table th,.rate-table td{padding:12px 9px}.rarity{font-size:11px;gap:4px}.rarity svg{width:15px;height:15px;flex-basis:15px}.rate-val{font-size:13px}.section-label{font-size:9px}.event-sign{font-size:15px}}
+@media(max-width:350px){.rate-table th,.rate-table td{padding:11px 5px}.rarity svg{display:none}.section-heading{gap:8px}.event-intro h1{font-size:23px}}
+</style>

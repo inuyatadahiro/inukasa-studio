@@ -36,6 +36,7 @@ type Board = {
   year?: string;
   title?: string;
   alt?: string;
+  href?: string;
 };
 
 // 以后加公告：往这个数组里追加一项即可，左右箭头会自动启用
@@ -48,6 +49,7 @@ const source: Board[] = [
   {
     image: '/img/notice-s1-cards.webp?v=2',
     mode: 'art',
+    href: '/event/s1/',
     alt: '第一季启航篇完结特别活动：四张剪纸收藏卡、忠孝晴空棱彩太阳卡与恍如隔世皇冠卡即将登场。另有两张隐藏神秘卡牌等你收集哦！',
   },
   {
@@ -170,8 +172,12 @@ const boards: Board[] = source;
           <div class="stack" id="stack">
             {
               boards.map((b, i) => (
-                <figure class={`stack-card stack-card--${b.mode}`} data-i={i} data-mode={b.mode}>
-                  {b.mode === 'store' ? <StoreBanner /> : <img class="stack-card__img" src={b.image} alt={b.alt ?? b.kicker ?? '公告'} />}
+                <figure class={`stack-card stack-card--${b.mode}`} data-i={i} data-mode={b.mode} data-href={b.href}>
+                  {b.mode === 'store' ? <StoreBanner /> : b.href ? (
+                    <a href={b.href} class="stack-card__link" tabindex="-1" aria-label="查看第一季启航篇完结特别活动">
+                      <img class="stack-card__img" src={b.image} alt={b.alt ?? b.kicker ?? '公告'} />
+                    </a>
+                  ) : <img class="stack-card__img" src={b.image} alt={b.alt ?? b.kicker ?? '公告'} />}
                   {b.mode === 'board' && (
                     <figcaption class="stack-card__text">
                       <p class="stack-card__line">{b.kicker} · {b.year}</p>
@@ -797,6 +803,9 @@ const boards: Board[] = source;
     filter: brightness(0.9) saturate(0.9);
   }
 
+  .stack-card__link { display:block; width:100%; height:100%; border-radius:4px; pointer-events:none; }
+  .stack-card[data-pos='center'] .stack-card__link { pointer-events:auto; cursor:pointer; }
+  .stack-card__link:focus-visible { outline:2px solid #a8392a; outline-offset:4px; }
   .stack-card__img {
     width: 100%;
     height: 100%;
@@ -1850,15 +1859,19 @@ const boards: Board[] = source;
         const off = (i - current + total) % total;
         card.dataset.pos = off === 0 ? 'center' : off === 1 ? 'right' : off === total - 1 ? 'left' : 'hidden';
         card.setAttribute('aria-hidden', String(off !== 0));
+        const link = card.querySelector<HTMLAnchorElement>('.stack-card__link');
+        if (link) link.tabIndex = off === 0 ? 0 : -1;
       });
       if (nowEl) nowEl.textContent = String(current + 1).padStart(2, '0');
       const isStore = cards[current]?.dataset.mode === 'store';
+      const eventHref = cards[current]?.dataset.href;
+      const isEvent = Boolean(eventHref);
       const cta = document.getElementById('homePrimaryCTA');
       const season = document.getElementById('homeCaptionSeason');
       const state = document.getElementById('homeCaptionState');
-      if (cta) { cta.textContent = isStore ? '探索商城' : '去阅读'; cta.setAttribute('href', isStore ? '/store/' : '#read'); }
+      if (cta) { cta.textContent = isStore ? '探索商城' : isEvent ? '查看活动' : '去阅读'; cta.setAttribute('href', isStore ? '/store/' : eventHref || '#read'); }
       if (season) season.textContent = isStore ? '犬笠商城' : '第一季 · 启航篇';
-      if (state) state.hidden = isStore;
+      if (state) { state.hidden = isStore; state.textContent = isEvent ? '即将登场' : '开催中'; }
       if (isStore) window.dispatchEvent(new Event('inukasa:store-poster-visible'));
     };
 
