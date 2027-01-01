@@ -45,7 +45,7 @@ assert.match(html, /无被攻击/);
 assert.equal((html.match(/data-equipment-pending="true"/g)||[]).length,0);
 assert.match(html,/href="\/codex\/entry\/s1-wuming-shizhu-weapon\/"/);
 assert.match(html,/href="\/codex\/entry\/s1-wuming-ina-weapon\/"/);
-assert.match(html, /codex\/portraits\/s1-wuming-profile.png/);
+assert.match(html, /media.inukasastudio.com\/characters\/s1-wuming-profile.png/);
 assert.match(readFileSync('dist/codex/s1/index.html','utf8'), /s1-wuming/);
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()) new Script(m[1]);
 console.log('PASS: Wuming canonical data, independent psychic transcend, dual attributes, two equipment slots, original portrait, season route, valid scripts');
