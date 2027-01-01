@@ -115,8 +115,9 @@
             <li class="af-timeline-step ${esc(r.cls || '')}">
               <span class="af-timeline-marker" aria-hidden="true"></span>
               <div class="af-timeline-content">
+                ${r.narrative ? `<b class="af-timeline-name af-timeline-narrative">${glitchMarkup(r.narrative)}</b>` : `
                 ${LORE.entryHref(r.name) ? `<a class="af-timeline-name" href="${esc(LORE.entryHref(r.name))}">${esc(r.name)} <span aria-hidden="true">↗</span></a>` : `<b class="af-timeline-name">${esc(r.name)}</b>`}
-                <span class="af-timeline-role">${esc(r.role)}</span>
+                <span class="af-timeline-role">${esc(r.role)}</span>`}
               </div>
               ${i < d.timeline.length - 1 ? '<span class="af-timeline-arrow" aria-hidden="true">↓</span>' : ''}
             </li>`).join('')}
@@ -127,6 +128,14 @@
   function init(root, d) {
     // The shared badge renderer is remounted and disposed with the form.
     window.mountCodexAttributeBadges?.(root, LORE.onCleanup);
+    const glitchGroups = root.querySelectorAll('.af-timeline-narrative');
+    if (glitchGroups.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        entry.target.dataset.glitchVisible = String(entry.isIntersecting);
+      }), {rootMargin:'120px'});
+      glitchGroups.forEach(el => { el.dataset.glitchVisible='false'; observer.observe(el); });
+      LORE.onCleanup(() => observer.disconnect());
+    }
     // 切换状态
     root.querySelectorAll('[data-state-idx]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -218,7 +227,8 @@
       .af-timeline-content{display:flex;justify-content:space-between;align-items:baseline;gap:10px 24px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
       .af-timeline-name{font-family:var(--font-display);font-size:clamp(19px,3.5vw,25px);font-weight:900;line-height:1.35;color:var(--ink);text-decoration:none}
       a.af-timeline-name:hover,a.af-timeline-name:focus-visible{color:var(--accent);text-decoration:underline}
-      .af-timeline-name span{font-size:12px;color:var(--muted);font-family:var(--font-body)}
+      .af-timeline-name > span[aria-hidden="true"]{font-size:12px;color:var(--muted);font-family:var(--font-body)}
+      .af-timeline-narrative{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.65}
       .af-timeline-role{color:var(--muted);font-size:14px;letter-spacing:.06em}
       .af-timeline-step.accent .af-timeline-name,.af-timeline-step.accent .af-timeline-role{color:var(--accent)}
       .af-timeline-arrow{position:absolute;bottom:0;left:2px;z-index:1;background:var(--surface);color:var(--gold);width:16px;text-align:center;font-size:17px;line-height:20px}

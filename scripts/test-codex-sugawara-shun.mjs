@@ -17,15 +17,15 @@ assert.deepEqual(d.terms.strategist.effects,[['移动速度','+10%'],['攻击速
 assert.match(elementTextMarkup(d.terms.ghost.desc),/data-glossary="命中率"/);
 assert.match(elementTextMarkup(d.terms.ghost.desc),/data-glossary="恐惧"/);
 assert.equal(d.character.skills[0].name,'言灵·驱驭');assert.match(d.character.skills[0].desc,/详细未阐明/);assert.ok(!d.character.skills[0].effects);
-assert.deepEqual(d.weapon,{name:'言灵·天行健书',element:'minghui'});
+assert.deepEqual(d.weapon,{name:'言灵·天行健书',element:'minghui',relicId:'s1-sugawara-shun-tianxing-weapon'});
 const html=readFileSync('dist/codex/entry/s1-sugawara-shun/index.html','utf8');
 assert.match(html,/--character-accent:#56565b/);assert.match(html,/--character-accent-dark:#c2c2c7/);
 assert.equal((html.match(/class="codex-element-fx" data-effect="minghui"/g)||[]).length,1);
 assert.equal((html.match(/class="codex-element-fx profile-badge-fx" data-effect="minghui"/g)||[]).length,2);
-assert.match(html,/data-equipment-pending="true"/);assert.match(html,/<strong>言灵·天行健书<\/strong>/);
+assert.doesNotMatch(html,/data-equipment-pending="true"/);assert.match(html,/href="\/codex\/entry\/s1-sugawara-shun-tianxing-weapon\/"/);assert.match(html,/<strong>言灵·天行健书<\/strong>/);
 assert.match(html,/画师：暂时没有预约画师/);
 assert.match(html,/EX\+\+超越！/);
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Script(m[1]);
 const list=readFileSync('dist/codex/s1/index.html','utf8');
 assert.match(list,/s1-sugawara-shun/);assert.match(list,/菅旬/);
-console.log('PASS: Sugawara Shun authored six talents, two finite transcend states, separate gray theme and Minghui render, no portrait or invented relic, season list, valid scripts');
+console.log('PASS: Sugawara Shun authored six talents, two finite transcend states, separate gray theme and Minghui render, no portrait, actual linked relic, season list, valid scripts');

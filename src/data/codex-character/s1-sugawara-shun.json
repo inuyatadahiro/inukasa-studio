@@ -226,6 +226,7 @@
   },
   "weapon": {
     "name": "言灵·天行健书",
-    "element": "minghui"
+    "element": "minghui",
+    "relicId": "s1-sugawara-shun-tianxing-weapon"
   }
 }

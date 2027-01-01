@@ -1,0 +1,132 @@
+{
+  "entry": {
+    "id": "s1-sugawara-shun-tianxing-weapon",
+    "season": "s1",
+    "category": "relic",
+    "name": "言灵·天行健书",
+    "quality": "A++",
+    "alias": [
+      "コトダマ・テンコウケンショ",
+      "竹简"
+    ],
+    "summary": "菅旬常拿在手里的竹简，上面写有各种晦涩的文字。",
+    "unlocked": true,
+    "tags": [
+      "神器",
+      "明晦",
+      "书籍"
+    ]
+  },
+  "elements": [
+    "minghui"
+  ],
+  "states": [
+    {
+      "key": "current",
+      "stateTag": "当前状态",
+      "label": "书籍",
+      "element": "minghui",
+      "seal": "天",
+      "ghost": "言灵·天行健书",
+      "glow": "100,116,139",
+      "kana": "コトダマ・テンコウケンショ",
+      "aliases": [
+        "竹简"
+      ],
+      "image": "",
+      "artist": "",
+      "facts": [
+        [
+          "铸造者",
+          "未知"
+        ],
+        [
+          "产地",
+          "疑似相竹地区"
+        ],
+        [
+          "材质",
+          "竹制"
+        ],
+        [
+          "现持有者",
+          {
+            "link": "菅旬"
+          }
+        ]
+      ],
+      "specs": [
+        [
+          "尺寸",
+          "长约 23厘米左右（汉尺一尺），宽约 0.5—1厘米，厚约 0.1—0.2厘米。",
+          false
+        ],
+        [
+          "类型",
+          "书籍",
+          false
+        ],
+        [
+          "外观",
+          "常规竹简的外观，有红绳捆扎。",
+          false
+        ]
+      ],
+      "traitKeys": [
+        "hitokotonushi-blessing",
+        "dazaifu-relic",
+        "thunder-reflection"
+      ],
+      "materials": [
+        [
+          "竹子",
+          "武器制作",
+          "E"
+        ]
+      ],
+      "materialsSubtitle": "构成神器的材料",
+      "legend": [
+        "未知"
+      ],
+      "timelineSubtitle": "传承记录",
+      "timeline": [
+        {
+          "narrative": "⟦菅原信义死后……|菅原信义死后……⟧…传给其⟦儿子|儿子⟧ ⟦旬十郎|旬十郎⟧",
+          "cls": "accent"
+        }
+      ]
+    }
+  ],
+  "terms": {
+    "hitokotonushi-blessing": {
+      "name": "一言主神的恩宠",
+      "rank": "EX",
+      "kind": "附带词条",
+      "desc": "每次攻击命中敌人时有概率使其陷入魅惑状态，持续3秒。",
+      "effects": [
+        [
+          "魅惑状态持续时间",
+          "3秒"
+        ]
+      ]
+    },
+    "dazaifu-relic": {
+      "name": "太宰府的尘封物",
+      "rank": "E-",
+      "kind": "附带词条",
+      "desc": "暴击率始终为0（负面效果）",
+      "effects": [
+        [
+          "暴击率",
+          "始终为0"
+        ]
+      ]
+    },
+    "thunder-reflection": {
+      "name": "火雷天神的身反",
+      "rank": "EX-未知",
+      "kind": "附带词条",
+      "desc": "火属性与雷属性的最大元素精通始终等于最高的那个元素精通数值，造成火属性伤害时有概率追加一次雷击，造成雷属性伤害时有概率追加一次火焰伤害。"
+    }
+  }
+}

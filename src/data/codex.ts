@@ -12,6 +12,7 @@ import featherArtifact from './codex-lore/s1-haishihagiri-weapon.json';
 import shizhuArtifact from './codex-lore/s1-shizhu-weapon.json';
 import wumingShizhuArtifact from './codex-lore/s1-wuming-shizhu-weapon.json';
 import wumingInaArtifact from './codex-lore/s1-wuming-ina-weapon.json';
+import tianxingArtifact from './codex-lore/s1-sugawara-shun-tianxing-weapon.json';
 import type { CharacterElement } from './codex-character-effects';
 
 export type CodexCategory = 'character' | 'event' | 'relic' | 'place' | 'faction';
@@ -76,6 +77,7 @@ export const entries: CodexEntry[] = [
   shizhuArtifact.entry as CodexEntry,
   wumingShizhuArtifact.entry as CodexEntry,
   wumingInaArtifact.entry as CodexEntry,
+  tianxingArtifact.entry as CodexEntry,
   { id: 's1-akasha-weapon', season: 's1', category: 'relic', name: '无界·虚空万藏（Ākāśagarbha）', quality: 'EX—未知', qualityNote: '无法判定的阶级', alias: ['无界·虚空万藏','Ākāśagarbha','アーカーシャ・ガルバ','佛珠'], summary: '见川拓在北之国拓森城战死时由马基里佩戴。现在被小武拥有。', unlocked: true, tags: ['神器','空间','佛珠'] },
 ];
 
