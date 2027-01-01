@@ -27,7 +27,7 @@
     "url": "https://b23.tv/mGOihel"
   },
   "character": {
-    "portrait": "/codex/portraits/s1-wuming-profile.png",
+    "portrait": "https://media.inukasastudio.com/characters/s1-wuming-profile.png",
     "portraitFit": "contain",
     "element": "fire",
     "name": "无名",
