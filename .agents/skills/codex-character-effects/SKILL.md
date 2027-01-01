@@ -180,4 +180,4 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 变体武器「势竹-祟神」「伊那-嗤炎」分别使用 minghui、fire。尚未录入这两个变体的独立神器档案，仅显示两张已知名称与属性的待补充武器槽，不擅自链接其他时间线神器或推断品质。新 JSON 支持有序 secondaryElements、artist 和 weapons 数组，旧单武器数据继续兼容。
 - 发布前运行 `node scripts/test-codex-wuming.mjs`、`node scripts/test-character-badges.mjs`、`node scripts/test-codex-wuqing.mjs`、`node scripts/test-codex-palu.mjs`。未获作者公开授权的世界线及结局不写入源码。
 
-- 无名技能组（作者最新原文）：独立「嗤杀剑」「祟神刀」两张普攻技能卡，CD 0 秒，逐段与防反成功／失败／无攻击分支原文完整录入，不再使用「参考被动」占位。域外生命 EX∞ 精神铭牌须保留真正精神 shader 并提供可辨识的紫绿发光底色与小型越框竖瞳、荧光触须；无 WebGL2 时仍显示眼和触须，超越扫光限于铭牌面内。此规范仅适用于明确 rankEffect 为 psychic 的 EX∞，不得改变人物属性珠及其他来源品阶。
+- 无名技能组（作者最新原文）：独立「嗤杀剑」「祟神刀」两张普攻技能卡，CD 0 秒，逐段与防反成功／失败／无攻击分支原文完整录入，不再使用「参考被动」占位。域外生命 EX∞ 精神铭牌必须直接复用原版精神 GLSL 的 evalProceduralEyeSlot 与 evalTentacleSlot；紧凑 mode 11.25 仅缩放坐标、框轨与减弱雾气，禁用另画 SVG 或简化模型。降级使用同一 shader 在 Mesa EGL 渲染出的透明 WebP 动画及静态 PNG，保留原模型的虹膜纤维、竖瞳、伸缩触须；超越扫光限于铭牌面内。此规范仅适用于明确 rankEffect 为 psychic 的 EX∞，不得改变人物属性珠及其他来源品阶。

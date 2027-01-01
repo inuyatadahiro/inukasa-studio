@@ -34,6 +34,6 @@ assert(css.includes('radial-gradient(ellipse at 50% 45%,#343d83'));
 assert(!css.includes('lightning-arcs.svg') && !css.includes('rank-lightning-flare'));
 assert(css.includes('filter:brightness(1.5) saturate(1.13)'));
 assert(css.includes('[data-rank="EX∞"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23'));
-assert(raw.includes('/css/codex-ranks.css?v=9'));
+assert(raw.includes('/css/codex-ranks.css?v=10'));
 assert(page.includes('data-effect="lightning"') && !page.includes('lightning-arcs.svg'));
 console.log('PASS: scoped lightning-only plaque color, no static decorative arcs and existing dark style preserved');
