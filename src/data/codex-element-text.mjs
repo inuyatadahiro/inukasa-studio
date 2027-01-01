@@ -1,5 +1,5 @@
 import { bindCodexTermTip } from './codex-term-tip.mjs';
-import { glossaryLookup as CODEX_GLOSSARY_LOOKUP, glossaryPattern as CODEX_GLOSSARY_PATTERN } from './codex-glossary.mjs';
+import { glossaryLookup as CODEX_GLOSSARY_LOOKUP, inlineTermPattern as CODEX_GLOSSARY_PATTERN } from './codex-glossary.mjs';
 import { combatIconRegistry, combatIconLookup as CODEX_COMBAT_LOOKUP, combatIconPattern as CODEX_COMBAT_PATTERN } from './codex-combat-icons.mjs';
 /** Semantic inline element colors, independent from rank plaques and portrait/weapon badges.
  * The renderer receives plain authored text, escapes it, and only wraps explicit mechanical terms.

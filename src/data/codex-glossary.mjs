@@ -1,6 +1,6 @@
 // Public, author-approved glossary. Do not import private manuscripts or review notes.
 import data from '../../public/codex/glossary.v1.json' with { type: 'json' };
-import { combatIconRegistry } from './codex-combat-icons.mjs';
+import { combatIconRegistry, combatIconLookup } from './codex-combat-icons.mjs';
 
 export const glossaryEntries = data.entries;
 const names = new Set(glossaryEntries.map(x => x.name));
@@ -8,7 +8,10 @@ const lookup = Object.fromEntries(glossaryEntries.map(x => [x.name, x.name]));
 const canonical = { resistance:'物理/魔法抗性', dodge:'闪避率', multi_skill:'多子技能（特殊技能）' };
 for (const [id, entry] of Object.entries(combatIconRegistry)) {
   const key = canonical[id] || entry.label;
-  if (!names.has(key)) throw new Error('Missing public glossary entry for '+id);
+  if (!names.has(key)) {
+    if (entry.iconOnly === true) continue;
+    throw new Error('Missing public glossary entry for '+id);
+  }
   for (const term of [entry.label, ...entry.aliases]) lookup[term] = key;
 }
 const extras = {
@@ -26,3 +29,6 @@ const extras = {
 for (const [term,key] of Object.entries(extras)) { if (!names.has(key)) throw new Error(key); lookup[term]=key; }
 export const glossaryLookup = Object.freeze(lookup);
 export const glossaryPattern = Object.keys(lookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');
+
+// Match both approved glossary terms and explicitly icon-only authored mechanics, longest first.
+export const inlineTermPattern = [...new Set([...Object.keys(lookup), ...Object.keys(combatIconLookup)])].sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');

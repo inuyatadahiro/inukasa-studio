@@ -1,4 +1,4 @@
-// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements, 5 approved V4 assets, 2 secondary-critical variants. ID is the filename stem.
+// SVG registry: 36 original assets, 4 studio supplements, 12 author-approved V3 assets, 2 semantic refinements, 5 approved V4 assets, 2 secondary-critical variants, 14 author-supplied V5 mechanics. ID is the filename stem.
 // Labels are from the supplied preview. Aliases are explicit mechanical phrases only.
 export const combatIconRegistry = {
   hp: {label:'生命值',aliases:['生命值上限','生命上限','最大生命值']},
@@ -62,6 +62,23 @@ export const combatIconRegistry = {
   block: {label:'格挡',aliases:['格挡率','格挡成功']},
   parry: {label:'招架',aliases:['招架率','招架成功']},
   multi_skill: {label:'多子技能',aliases:['多分支技能','多效果技能','架势']},
+  burn: {label:'灼烧',aliases:['灼烧状态']},
+  poison: {label:'中毒',aliases:['中毒状态']},
+  frostbite: {label:'冻伤',aliases:['冻伤状态']},
+  shock: {label:'感电',aliases:['感电状态']},
+  bleed: {label:'流血',aliases:['流血状态']},
+  corrosion: {label:'侵蚀',aliases:['侵蚀状态']},
+  escape: {label:'逃脱',aliases:[]},
+  flat_reduction: {label:'固定减伤抗性',aliases:['固定减伤']},
+  // Existing authored phrases, no unapproved stand-alone rule or tooltip.
+  karma_small: {label:'业障',aliases:[],iconOnly:true},
+  wrath_fire: {label:'嗔火',aliases:[],iconOnly:true},
+  untargetable: {label:'无法选中',aliases:[],iconOnly:true},
+  final_damage: {label:'最终伤害',aliases:[],iconOnly:true},
+  counter: {label:'防反',aliases:[],iconOnly:true},
+  blink: {label:'瞬移',aliases:[],iconOnly:true},
+  // Reserved source assets: karma (large), annihilate, collapse, attribute_reverse,
+  // thunder_armor, construct. Do not auto-match or invent definitions for these.
 };
 export const combatIconLookup = Object.fromEntries(Object.entries(combatIconRegistry).flatMap(([id, {label, aliases}])=>[label,...aliases].map(term=>[term,id])));
 export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');

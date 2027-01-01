@@ -29,10 +29,11 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,61);
+assert.equal(Object.keys(combatIconRegistry).length,75);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
- assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
+ assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:href|on\w+)=/i);
+ assert.doesNotMatch(svg.replace(/<mask\b[\s\S]*?<\/mask>/g,''),/(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/combat-icons/'+id+'.svg'));
  for(const term of [label,...aliases]){
   assert.equal(combatIconLookup[term],id);
@@ -68,6 +69,24 @@ assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("护盾、格�
 assert.equal(markup('暴击之章',false),'暴击之章');
 assert.equal(markup('雷属性元素精通',false),span('雷属性元素精通','lightning'));
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("暴击率")'),combat('暴击率','crit'));
+
+// Author-supplied batch: distinct icons and no invented glossary for new mechanics.
+for(const [label,id] of [['灼烧','burn'],['中毒','poison'],['冻伤','frostbite'],['感电','shock'],['流血','bleed'],['侵蚀','corrosion'],['逃脱','escape'],['固定减伤抗性','flat_reduction']]){
+ assert.match(linkedMarkup(label),new RegExp('data-glossary="'+label+'"'));
+ assert.equal(markup(label),combat(label,id));
+}
+for(const [label,id] of [['业障','karma_small'],['嗔火','wrath_fire'],['无法选中','untargetable'],['最终伤害','final_damage'],['防反','counter'],['瞬移','blink']]){
+ assert.equal(linkedMarkup(label),combat(label,id));
+ assert.equal(runInNewContext(elementTextScript+'elementTextMarkup('+JSON.stringify(label)+')'),combat(label,id));
+ assert.equal(markup(label,false),label);
+}
+assert.equal(markup('每点业障提升5%最终伤害'), '每点'+combat('业障','karma_small')+'提升5%'+combat('最终伤害','final_damage'));
+assert.equal(markup('免疫、逃脱、无法选中、招架、防反'),combat('免疫','immune')+'、'+combat('逃脱','escape')+'、'+combat('无法选中','untargetable')+'、'+combat('招架','parry')+'、'+combat('防反','counter'));
+for(const id of ['karma','annihilate','collapse','attribute_reverse','thunder_armor','construct']){
+ assert.ok(readFileSync('public/codex/combat-icons/'+id+'.svg','utf8').includes('viewBox="0 0 64 64"'));
+ assert.ok(!Object.hasOwn(combatIconRegistry,id));
+}
+
 const luminance=hex=>{const rgb=hex.match(/../g).slice(-3).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
 const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 const pure=[...elementTextCss.matchAll(/data-element-text="pure"\]\{--element-text-color:#([0-9a-f]{6})\}/g)].map(x=>x[1]);
