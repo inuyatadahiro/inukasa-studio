@@ -24,7 +24,15 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern, gl
   const physical='物理(?:伤害|攻击力|攻击|抗性|伤承受)|视为物理(?!伤害|攻击|抗性|伤承受)';
   // Preserve authored word order: only mark the verb when its explicit object is armour.
   const armorContext='(?:削弱|降低)(?=[ \\t]*(?:(?:敌人|目标|对方|敌方)的?[ \\t]*)?(?:[+-]?\\d+(?:\\.\\d+)?[ \\t]*[%％]?[ \\t]*)?护甲)';
-  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+glossaryPattern+')|'+armorContext:''),'gu');
+  // Context-only markers preserve element names, wording and numbers. Receiving
+  // increased damage is not the same as increasing outgoing damage.
+  const inboundTail='[ \\t]*的?[ \\t]*(?:(?:敌人|目标|对方|敌方)的?[ \\t]*)?(?:(?:'+names+'|物理|元素|真实|最终)(?:属性)?[ \\t]*)?伤害(?:[ \\t]*时)?[ \\t]*(?:增加|提升|提高|[+＋])';
+  const inboundContext='(?:承受|受到|受)(?='+inboundTail+')';
+  const damageIncreaseContext='(?<=伤害)(?:提升|提高|增加)';
+  const hpCostContext='(?:扣除|消耗)(?=[ \\t]*(?:[+-]?\\d+(?:\\.\\d+)?[ \\t]*(?:点|[%％])?[ \\t]*的?[ \\t]*)?(?:最大)?生命值)';
+  const saveLifeContext='(?:保存|保留)(?=[ \\t]*1[ \\t]*点[ \\t]*生命值)';
+  const switchContext='切换(?=为[^，。；！？\\n]{1,12}主武器)';
+  const re=new RegExp(masteryList+chooseList+'|'+explicit+'|'+short+'|'+physical+'|元素(?:伤害|攻击(?!力))'+(includeCombat?'|(?:'+glossaryPattern+')|'+armorContext+'|'+inboundContext+'|'+damageIncreaseContext+'|'+hpCostContext+'|'+saveLifeContext+'|'+switchContext:''),'gu');
   const damageLabel=(word,type)=>'<span class="codex-inline-damage"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const combatLabel=(word,type)=>'<span class="codex-inline-combat"><i class="codex-skill-icon" data-skill-icon="'+type+'" aria-hidden="true"></i>'+esc(word)+'</span>';
   const glossaryRef=(word,key,markup)=>includeCombat&&key?'<button type="button" class="codex-glossary-link" data-glossary="'+esc(key)+'" data-glossary-label="'+esc(word)+'" aria-haspopup="dialog">'+markup+'</button>':markup;
@@ -50,7 +58,7 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern, gl
     }
     return out+esc(part.slice(i));
   };
-  let result='',start=0;
+  let result='',start=0,inboundEnd=-1;
   for(const m of text.matchAll(re)){
     result+=esc(text.slice(start,m.index));
     const term=m[0];
@@ -63,6 +71,20 @@ function renderElementText(value, includeCombat, combatLookup, combatPattern, gl
     else if(term.startsWith('物理') && !/[／/与]/.test(term))result+=mark(term,'physical');
     else if(term==='元素伤害'||term==='元素攻击')result+=glossaryRef(term,'元素伤害',damageLabel(term,'elemental'));
     else if(includeCombat && (term==='削弱'||term==='降低'))result+=glossaryRef(term,'护甲削弱',combatLabel(term,'armor_weaken'));
+    else if(includeCombat && /^(?:承受|受到|受)$/.test(term)){
+      const tail=text.slice(m.index+term.length).match(new RegExp('^'+inboundTail,'u'));
+      if(tail)inboundEnd=m.index+term.length+tail[0].length;
+      result+=glossaryRef(term,'受到伤害增加',combatLabel(term,'vulnerability'));
+    }
+    else if(includeCombat && /^(?:提升|提高|增加|伤害提升|伤害提高)$/.test(term) && m.index<inboundEnd)result+=esc(term);
+    else if(includeCombat && /^(?:提升|提高|增加)$/.test(term)){
+      result+=text.slice(0,m.index).endsWith('最终伤害')?esc(term):glossaryRef(term,'伤害提升',combatLabel(term,'damage_bonus'));
+    }
+    else if(includeCombat && /^(?:扣除|消耗)$/.test(term))result+=glossaryRef(term,'生命值消耗',combatLabel(term,'hp_cost'));
+    else if(includeCombat && /^(?:保存|保留)$/.test(term)){
+      result+=/(?:致命伤害|免死|避免死亡|免疫死亡)/.test(text.slice(Math.max(0,m.index-50),m.index))?glossaryRef(term,'免死',combatLabel(term,'death_prevention')):esc(term);
+    }
+    else if(includeCombat && term==='切换')result+=glossaryRef(term,'武器／形态切换',combatLabel(term,'weapon_switch'));
     else if(includeCombat && Object.prototype.hasOwnProperty.call(combatLookup,term))result+=glossaryRef(term,glossaryLookup[term],combatLabel(term,combatLookup[term]));
     else {
       const name=term.match(nameRe)?.[0];

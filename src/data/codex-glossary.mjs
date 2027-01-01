@@ -28,7 +28,7 @@ const extras = {
 };
 for (const [term,key] of Object.entries(extras)) { if (!names.has(key)) throw new Error(key); lookup[term]=key; }
 export const glossaryLookup = Object.freeze(lookup);
-export const glossaryPattern = Object.keys(lookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');
+export const glossaryPattern = Object.keys(lookup).sort((a,b)=>b.length-a.length).map(s=>(s==='CD'||s==='DOT')?'(?<![A-Za-z])'+s+'(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');
 
 // Match both approved glossary terms and explicitly icon-only authored mechanics, longest first.
-export const inlineTermPattern = [...new Set([...Object.keys(lookup), ...Object.keys(combatIconLookup)])].sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');
+export const inlineTermPattern = [...new Set([...Object.keys(lookup), ...Object.keys(combatIconLookup)])].sort((a,b)=>b.length-a.length).map(s=>(s==='CD'||s==='DOT')?'(?<![A-Za-z])'+s+'(?![A-Za-z])':s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|');

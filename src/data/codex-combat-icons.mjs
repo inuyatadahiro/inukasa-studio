@@ -20,7 +20,7 @@ export const combatIconRegistry = {
   dodge: {label:'闪避',aliases:['闪避率','闪避值']},
   true_damage: {label:'真实伤害',aliases:['真伤']},
   conducted: {label:'传导伤害',aliases:['连锁伤害','连锁']},
-  dot: {label:'持续伤害',aliases:['持续性伤害']},
+  dot: {label:'持续伤害',aliases:['持续性伤害','DOT']},
   execute: {label:'斩杀',aliases:[]},
   slow: {label:'减速',aliases:['减速状态']},
   stasis: {label:'凝滞',aliases:['凝滞状态']},
@@ -78,8 +78,21 @@ export const combatIconRegistry = {
   counter: {label:'防反',aliases:[]},
   blink: {label:'瞬移',aliases:[]},
   annihilate: {label:'泯灭',aliases:[]},
+  buff: {label:'增益效果',aliases:['增益']},
+  debuff: {label:'负面效果',aliases:['减益效果','减益']},
+  damage_bonus: {label:'伤害提升',aliases:['伤害提高','伤害加成']},
+  vulnerability: {label:'受到伤害增加',aliases:['易伤','承受伤害增加']},
+  hp_cost: {label:'生命值消耗',aliases:['消耗生命值']},
+  death_prevention: {label:'免死',aliases:[]},
+  gathering: {label:'采集物',aliases:[]},
+  rare_gathering: {label:'珍贵采集物获取概率',aliases:['获得珍贵采集物的概率','珍贵采集物的概率']},
+  double_yield: {label:'双倍采集物',aliases:[]},
+  coin: {label:'铜钱',aliases:[]},
+  charge: {label:'蓄力',aliases:[]},
+  weapon_switch: {label:'武器／形态切换',aliases:['切换主武器形态','武器切换','切换武器','形态切换','切刀']},
+  swap: {label:'换位',aliases:[]},
   // Reserved source assets: karma (large), collapse, attribute_reverse,
   // thunder_armor, construct. Do not auto-match or invent definitions for these.
 };
 export const combatIconLookup = Object.fromEntries(Object.entries(combatIconRegistry).flatMap(([id, {label, aliases}])=>[label,...aliases].map(term=>[term,id])));
-export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>s==='CD'?'(?<![A-Za-z])CD(?![A-Za-z])':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+export const combatIconPattern = Object.keys(combatIconLookup).sort((a,b)=>b.length-a.length).map(s=>(s==='CD'||s==='DOT')?'(?<![A-Za-z])'+s+'(?![A-Za-z])':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');

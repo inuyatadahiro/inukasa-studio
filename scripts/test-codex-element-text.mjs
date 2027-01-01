@@ -29,7 +29,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,76);
+assert.equal(Object.keys(combatIconRegistry).length,89);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:href|on\w+)=/i);
@@ -88,6 +88,29 @@ assert.equal(markup('免疫、逃脱、无法选中、招架、防反'),combat('
 for(const id of ['karma','collapse','attribute_reverse','thunder_armor','construct']){
  assert.ok(readFileSync('public/codex/combat-icons/'+id+'.svg','utf8').includes('viewBox="0 0 64 64"'));
  assert.ok(!Object.hasOwn(combatIconRegistry,id));
+}
+
+const incoming=linkedMarkup('承受空间属性伤害时增加20%（负面效果）');
+assert.match(incoming,/data-skill-icon="vulnerability"/);
+assert.match(incoming,/data-element-text="space"/);
+assert.match(incoming,/data-skill-icon="debuff"/);
+assert.doesNotMatch(incoming,/data-skill-icon="damage_bonus"/);
+const fiery=linkedMarkup('受到的火焰伤害增加20%');
+assert.match(fiery,/data-skill-icon="vulnerability"/);
+assert.doesNotMatch(fiery,/data-skill-icon="damage_bonus"/);
+assert.match(linkedMarkup('火焰伤害提高10%'),/data-skill-icon="damage_bonus"/);
+assert.match(linkedMarkup('面对无增益效果的敌人时，造成的伤害提升50%'),/data-skill-icon="buff".*data-skill-icon="damage_bonus"/);
+assert.match(linkedMarkup('扣除最大生命值5%的生命值'),/data-skill-icon="hp_cost"/);
+assert.doesNotMatch(linkedMarkup('减少300点生命值'),/data-skill-icon="hp_cost"/);
+assert.match(linkedMarkup('受到致命伤害时，为其保存 1 点生命值'),/data-skill-icon="death_prevention"/);
+assert.doesNotMatch(linkedMarkup('保留1点生命值'),/data-skill-icon="death_prevention"/);
+assert.match(linkedMarkup('获得珍贵采集物的概率提升，获得双倍采集物，铜钱'),/data-skill-icon="rare_gathering".*data-skill-icon="double_yield".*data-skill-icon="coin"/);
+assert.match(linkedMarkup('换位、蓄力、切换为势竹主武器'),/data-skill-icon="swap".*data-skill-icon="charge".*data-skill-icon="weapon_switch"/);
+assert.match(linkedMarkup('受DOT影响'),/data-skill-icon="dot"/);
+assert.equal(markup('DOTS、ADOT、定身'),'DOTS、ADOT、定身');
+for(const phrase of ['承受空间属性伤害时增加20%（负面效果）','受到的火焰伤害增加20%','火焰伤害提高10%','扣除最大生命值5%的生命值','受到致命伤害时，为其保存 1 点生命值','获得珍贵采集物的概率提升，获得双倍采集物，铜钱','换位、蓄力、切换为势竹主武器','受DOT影响']){
+ assert.equal(markup(phrase).replace(/<[^>]*>/g,''),phrase);
+ assert.equal(runInNewContext(elementTextScript+'elementTextMarkup('+JSON.stringify(phrase)+')'),markup(phrase));
 }
 
 const luminance=hex=>{const rgb=hex.match(/../g).slice(-3).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
