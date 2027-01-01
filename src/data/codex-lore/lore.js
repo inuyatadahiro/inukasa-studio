@@ -43,7 +43,6 @@
     const tip = document.createElement('div');
     tip.id = 'tip'; tip.setAttribute('role', 'tooltip');
     document.body.appendChild(tip);
-    const colorVar = { E: '--r-E', C: '--r-C', B: '--r-B', A: '--r-A', 'A+': '--r-Ap', 'A++': '--r-App', EX: '--gold' };
     let tipCleanup = [];
     const cleanTip = () => { tipCleanup.forEach(f => f()); tipCleanup = []; };
     const show = el => {
@@ -52,9 +51,8 @@
       tip.dataset.rank = r.base;
       if(r.key)tip.dataset.rankEffect=r.key;else delete tip.dataset.rankEffect;
       if(r.transcendent)tip.dataset.rankTranscendent='true';else delete tip.dataset.rankTranscendent;
-      tip.style.setProperty('--c', `var(${colorVar[r.base] || '--r-E'})`);
       tip.innerHTML = t ? `
-        <div class="th"><b>${LORE.elementText(t.name,false)}</b><span class="rk" ${r.base === 'EX' ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : ''}>${r.content}</span><span class="kind">${esc(t.kind || '')}</span></div>
+        <div class="th"><b>${LORE.elementText(t.name,false)}</b><span class="rk">${r.content}</span><span class="kind">${esc(t.kind || '')}</span></div>
         <p>${LORE.elementText(t.desc || '')}</p>${r.observation?`<p class="rank-observation-note">${esc(r.observation)}</p>`:''}
         ${t.effects && t.effects.length ? `<ul>${t.effects.map(([a, b]) => `<li><span>${LORE.elementText(a)}</span><span>${LORE.elementText(b)}</span></li>`).join('')}</ul>` : ''}`
         : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;

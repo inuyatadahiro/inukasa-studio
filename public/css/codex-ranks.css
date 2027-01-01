@@ -1,6 +1,7 @@
 /* EX++: a separate prismatic tier, not a recolored ordinary rank.
    Animated spectrum runs through the border and rank badge; no layout movement. */
 :root{
+ --ex-standard-prism:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB,#D9A23A);
  --ex-prism:linear-gradient(105deg,#a84b52 0%,#b86f24 12%,#28805d 27%,#177f9c 40%,#5162c9 53%,#9951bd 66%,#c04985 79%,#b86f24 91%,#a84b52 100%);
  --explus-prism:linear-gradient(110deg,#8b318a 0%,#b34363 9%,#bd8023 18%,#2a9972 29%,#147eab 40%,#6057d7 51%,#9c43b7 62%,#c23d72 73%,#bf8026 84%,#288b83 93%,#8b318a 100%);
 }
@@ -9,8 +10,8 @@
  background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--ex-prism) border-box;
  background-size:100% 100%,300% 100%;animation:codexPrismBorder 5s linear infinite;
 }
-.term[data-rank="EX"] .rk,#tip[data-rank="EX"] .rk,.equipment-quality[data-rank="EX"] b,.rkb[data-rank="EX"]{
- background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite;
+:is(.term[data-rank="EX"] .rk,#tip[data-rank="EX"] .th .rk,.equipment-quality[data-rank="EX"] b,.rkb[data-rank="EX"]){
+ background:var(--ex-standard-prism);background-size:300% 100%;animation:codexPrismBadge 6s linear infinite;
  text-shadow:0 1px 2px #201336a0;
 }
 .term[data-rank="EX++"],.equipment-quality[data-rank="EX++"]{
@@ -19,12 +20,12 @@
  background-size:100% 100%,300% 100%;animation:codexPrismBorder 3.6s linear infinite;
  box-shadow:0 0 0 1px rgba(171,118,228,.12),0 0 9px rgba(142,100,232,.22);
 }
-.term[data-rank="EX++"] .rk,#tip[data-rank="EX++"] .rk,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{
+:is(.term[data-rank="EX++"] .rk,#tip[data-rank="EX++"] .th .rk,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]){
  position:relative;isolation:isolate;overflow:hidden;
  background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite;
  text-shadow:0 1px 3px rgba(23,12,55,.88),0 0 5px rgba(255,255,255,.32);
 }
-.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{
+.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .th .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(118deg,transparent 24%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.44) 48%,rgba(255,255,255,.78) 51%,rgba(255,255,255,.13) 58%,transparent 72%);
  transform:translateX(-115%);animation:codexPrismGlint 2.8s ease-in-out infinite;
@@ -35,17 +36,17 @@
  background-size:200% 100%;animation:codexPrismBadge 4.8s linear infinite;
 }
 #tip[data-rank="EX++"]::before{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
-#tip[data-rank="EX"]::before{background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite}
+#tip[data-rank="EX"]::before{background:var(--ex-standard-prism);background-size:300% 100%;animation:codexPrismBadge 6s linear infinite}
 @keyframes codexPrismBorder{from{background-position:0 0,0 0}to{background-position:0 0,150% 0}}
 @keyframes codexPrismBadge{from{background-position:0 0}to{background-position:150% 0}}
 @keyframes codexPrismGlint{0%,24%{transform:translateX(-115%);opacity:0}30%{opacity:1}64%{transform:translateX(115%);opacity:.85}70%,100%{transform:translateX(115%);opacity:0}}
-@media(prefers-reduced-motion:reduce){.term[data-rank="EX"],.term[data-rank="EX++"],.term[data-rank="EX"] .rk,.term[data-rank="EX++"] .rk,.term[data-rank="EX++"] .nm,#tip[data-rank="EX"] .rk,#tip[data-rank="EX++"] .rk,#tip[data-rank="EX"]::before,#tip[data-rank="EX++"]::before,.equipment-quality[data-rank="EX"],.equipment-quality[data-rank="EX++"],.equipment-quality[data-rank="EX"] b,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{animation:none}.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{display:none}}
+@media(prefers-reduced-motion:reduce){.term[data-rank="EX"],.term[data-rank="EX++"],.term[data-rank="EX"] .rk,.term[data-rank="EX++"] .rk,.term[data-rank="EX++"] .nm,#tip[data-rank="EX"] .th .rk,#tip[data-rank="EX++"] .th .rk,#tip[data-rank="EX"]::before,#tip[data-rank="EX++"]::before,.equipment-quality[data-rank="EX"],.equipment-quality[data-rank="EX++"],.equipment-quality[data-rank="EX"] b,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{animation:none}.term[data-rank="EX++"] .rk::after,#tip[data-rank="EX++"] .th .rk::after,.equipment-quality[data-rank="EX++"] b::after,.rkb[data-rank="EX++"]::after{display:none}}
 
 .equipment-quality[data-rank="EX"] b,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]{color:#fff}
 
 .rkb[data-rank="EX"],.rkb[data-rank="EX++"]{color:#fff;display:inline-block;padding:3px 9px;font-weight:900;line-height:1.35}
 .rkb[data-rank="EX++"]{box-shadow:0 0 0 1px rgba(171,118,228,.12),0 0 9px rgba(142,100,232,.22)}
-@media(prefers-reduced-motion:reduce){.rkb[data-rank="EX"],.rkb[data-rank="EX++"]{animation:none!important}.rkb[data-rank="EX++"]::after{display:none}}
+@media(prefers-reduced-motion:reduce){:is(.term[data-rank="EX"] .rk,#tip[data-rank="EX"] .th .rk,.equipment-quality[data-rank="EX"] b,.rkb[data-rank="EX"],.term[data-rank="EX++"] .rk,#tip[data-rank="EX++"] .th .rk,.equipment-quality[data-rank="EX++"] b,.rkb[data-rank="EX++"]){animation:none!important}.rkb[data-rank="EX++"]::after{display:none}}
 
 /* Special grades: keep rank semantics separate from the element assigned to an artifact. */
 :root{
@@ -54,17 +55,17 @@
 }
 .term[data-rank="E-EX"],.equipment-quality[data-rank="E-EX"]{--c:#818594;border-color:#85818f;box-shadow:0 0 7px #7779ad35}
 .term[data-rank="EX—未知"],.equipment-quality[data-rank="EX—未知"]{--c:#626471;border-color:#6a6e7c}
-:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"]){
+:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .th .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"]){
  position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#fff;background:var(--rank-range-spectrum);text-shadow:0 1px 3px #252239b0
 }
-:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after{
+:is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .th .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after{
  content:"";position:absolute;inset:0 0 0 43%;pointer-events:none;background:linear-gradient(115deg,transparent 10%,#ffffff8c 48%,transparent 88%);mix-blend-mode:screen;animation:rank-range-prism 2.9s ease-in-out infinite
 }
 @keyframes rank-range-prism{0%,15%,100%{opacity:.08;translate:-12% 0}48%{opacity:.82;translate:7% 0}76%{opacity:.18;translate:12% 0}}
-:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"]){
+:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .th .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"]){
  position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:#fff;background:var(--rank-unknown-spectrum);text-shadow:0 1px 3px #151524;
 }
-:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{
+:is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .th .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{
  content:"";position:absolute;inset:0 60% 0 0;pointer-events:none;background:linear-gradient(112deg,transparent,#e9edff91,transparent);mix-blend-mode:screen;animation:rank-range-prism 3.4s ease-in-out infinite
 }
 #tip[data-rank="E-EX"]::before{background:var(--rank-range-spectrum)}
@@ -74,7 +75,7 @@
 [data-rank="EX∞"]{--infinity-bg:linear-gradient(115deg,#3b414e,#20242d);--infinity-border:#78818e;--infinity-shadow:#1f24364d;--infinity-text:#f7f8fc;--infinity-tip:linear-gradient(#454b58,#262c37)}
 [data-rank="EX∞"][data-rank-effect="dark"]{--infinity-bg:radial-gradient(ellipse at 58% 55%,#170e23 0%,#362049 58%,#100a1e 100%);--infinity-border:#8258a4;--infinity-shadow:#4f2b6d50;--infinity-text:#f7ebff;--infinity-tip:linear-gradient(#1d0e2e,#78428e,#190c23)}
 .term[data-rank="EX∞"],.equipment-quality[data-rank="EX∞"]{--c:var(--infinity-border);border:1px solid var(--infinity-border);box-shadow:0 0 7px var(--infinity-shadow)}
-:is(.term[data-rank="EX∞"] .rk,#tip[data-rank="EX∞"] .rk,.equipment-quality[data-rank="EX∞"] b,.rkb[data-rank="EX∞"]){
+:is(.term[data-rank="EX∞"] .rk,#tip[data-rank="EX∞"] .th .rk,.equipment-quality[data-rank="EX∞"] b,.rkb[data-rank="EX∞"]){
  position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;color:var(--infinity-text);background:var(--infinity-bg);border:1px solid var(--infinity-border);text-shadow:0 1px 3px #090510,0 0 6px #180720;box-shadow:0 0 12px var(--infinity-shadow);min-height:24px
 }
 .rkb[data-rank="EX∞"]{padding:4px 10px}
@@ -91,17 +92,10 @@
 #tip[data-rank="EX∞"]::before{background:var(--infinity-tip)}
 @keyframes rank-dark-vortex{from{transform:rotate(0deg) scale(.95)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(.95)}}
 @media(prefers-reduced-motion:reduce){
- :is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after,
- :is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{animation:none;opacity:.2}
+ :is(.term[data-rank="E-EX"] .rk,#tip[data-rank="E-EX"] .th .rk,.equipment-quality[data-rank="E-EX"] b,.rkb[data-rank="E-EX"])::after,
+ :is(.term[data-rank="EX—未知"] .rk,#tip[data-rank="EX—未知"] .th .rk,.equipment-quality[data-rank="EX—未知"] b,.rkb[data-rank="EX—未知"])::before{animation:none;opacity:.2}
  .codex-rank-fx-source .profile-badge-fx .fx-fallback::before,.codex-rank-fx-source .profile-badge-fx .fx-fallback::after{animation:none!important}
 }
-
-/* Lore tooltip uses #tip .th .rk; outrank that base color without changing its layout. */
-#tip[data-rank="E-EX"] .th .rk{background:var(--rank-range-spectrum)}
-#tip[data-rank="EX—未知"] .th .rk{background:var(--rank-unknown-spectrum)}
-#tip[data-rank="EX∞"] .th .rk{background:var(--infinity-bg)}
-#tip[data-rank="EX++"] .th .rk{background:var(--explus-prism);background-size:300% 100%;animation:codexPrismBadge 3.6s linear infinite}
-@media(prefers-reduced-motion:reduce){#tip[data-rank="EX++"] .th .rk{animation:none}}
 
 /* EX∞ lightning: a luminous indigo field, not the neutral/dark plate.
    Keep the genuine flowing lightning shader; no static decorative arc around the text. */
@@ -115,7 +109,7 @@
 }
 
 /* 超越 = 超规格观测状态；与底色、有限阶级的 +/++ 和明确属性独立。 */
-:is(.term[data-rank-transcendent] .rk,#tip[data-rank-transcendent] .rk,.equipment-quality[data-rank-transcendent] b,.rkb[data-rank-transcendent]){position:relative;isolation:isolate;overflow:hidden;white-space:nowrap}
+:is(.term[data-rank-transcendent] .rk,#tip[data-rank-transcendent] .th .rk,.equipment-quality[data-rank-transcendent] b,.rkb[data-rank-transcendent]){position:relative;isolation:isolate;overflow:hidden;white-space:nowrap}
 .rank-transcendent-sweep,.rank-transcendent-particles{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .rank-transcendent-sweep{background:linear-gradient(116deg,transparent 20%,#ffffff15 37%,#e1eaffb0 48%,#fff 50%,#ffffff28 55%,transparent 70%);mix-blend-mode:screen;animation:rank-observation-sweep 4.2s ease-in-out infinite}
 @keyframes rank-observation-sweep{0%,38%{transform:translateX(-120%);opacity:0}43%{opacity:.8}62%{transform:translateX(120%);opacity:.8}68%,100%{transform:translateX(120%);opacity:0}}
@@ -138,6 +132,17 @@
 .rank-observation-note{font-size:12px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.rank-transcendent-sweep,.rank-transcendent-particles{animation:none;display:none}}
 
+/* Both character and lore details inherit a single finite rank palette.
+   Grade spelling stays intact: minor variants retain the base grade's swatch. */
+#tip{--c:var(--r-E)}
+.term[data-rank="A-"],#tip[data-rank="A"],#tip[data-rank="A-"]{--c:var(--r-A)}
+.term[data-rank="B-"],#tip[data-rank="B"],#tip[data-rank="B-"]{--c:var(--r-B)}
+#tip[data-rank="C"]{--c:var(--r-C)}
+#tip[data-rank="A+"]{--c:var(--r-Ap)}
+#tip[data-rank="A++"]{--c:var(--r-App)}
+.rkb[data-rank="B-"]{--rc:var(--r-B)}
+.equipment-quality[data-rank="B-"] b{background:var(--r-B);color:white}
+
 /* Ordinary finite equipment ranks share the same base swatches as terms/materials. */
 .equipment-quality[data-rank="E"] b,.equipment-quality[data-rank="E-"] b{background:var(--r-E);color:white}
 .equipment-quality[data-rank="C"] b{background:var(--r-C);color:white}
@@ -148,9 +153,9 @@
 
 /* EX- preserves its authored grade, using the shared EX spectrum without the EX++ glint. */
 .term[data-rank="EX-"]{--c:#8d72b1;border-color:#8d72b1}
-.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .rk,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{background:var(--ex-prism);background-size:300% 100%;filter:saturate(.70);animation:codexPrismBadge 5s linear infinite;color:#fff}
-#tip[data-rank="EX-"]::before{background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite}
-@media(prefers-reduced-motion:reduce){.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .rk,#tip[data-rank="EX-"]::before,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{animation:none}}
+.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .th .rk,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{background:var(--ex-prism);background-size:300% 100%;filter:saturate(.70);animation:codexPrismBadge 5s linear infinite;color:#fff}
+#tip[data-rank="EX-"]::before{background:var(--ex-prism);background-size:300% 100%;filter:saturate(.70);animation:codexPrismBadge 5s linear infinite}
+@media(prefers-reduced-motion:reduce){.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .th .rk,#tip[data-rank="EX-"]::before,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{animation:none}}
 
 /* EX∞ psychic: the real 12-mode shader, scaled to the rank plaque.
    The canvas may reach beyond the edge, but glyphs remain above the field.
@@ -160,7 +165,7 @@
  --infinity-border:#9774c6;--infinity-shadow:#ad8de070;--infinity-text:#fff;
  --infinity-tip:linear-gradient(115deg,#9166c5,#a780d8,#258e86);
 }
-:is(.term[data-rank="EX∞"][data-rank-effect="psychic"] .rk,#tip[data-rank="EX∞"][data-rank-effect="psychic"] .rk,.equipment-quality[data-rank="EX∞"][data-rank-effect="psychic"] b,.rkb[data-rank="EX∞"][data-rank-effect="psychic"]){overflow:visible;isolation:isolate}
+:is(.term[data-rank="EX∞"][data-rank-effect="psychic"] .rk,#tip[data-rank="EX∞"][data-rank-effect="psychic"] .th .rk,.equipment-quality[data-rank="EX∞"][data-rank-effect="psychic"] b,.rkb[data-rank="EX∞"][data-rank-effect="psychic"]){overflow:visible;isolation:isolate}
 .term[data-rank="EX∞"][data-rank-effect="psychic"]{overflow:visible;position:relative}
 .codex-rank-psychic-source{left:0;top:0;width:100%;height:100%;transform:none;overflow:visible;clip-path:none}
 .codex-rank-psychic-source .profile-badge-fx{overflow:visible}
