@@ -145,3 +145,9 @@
 .equipment-quality[data-rank="A"] b,.equipment-quality[data-rank="A-"] b{background:var(--r-A);color:white}
 .equipment-quality[data-rank="A+"] b{background:var(--r-Ap);color:white}
 .equipment-quality[data-rank="A++"] b{background:var(--r-App);color:white}
+
+/* EX- preserves its authored grade, using the shared EX spectrum without the EX++ glint. */
+.term[data-rank="EX-"]{--c:#8d72b1;border-color:#8d72b1}
+.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .rk,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{background:var(--ex-prism);background-size:300% 100%;filter:saturate(.70);animation:codexPrismBadge 5s linear infinite;color:#fff}
+#tip[data-rank="EX-"]::before{background:var(--ex-prism);background-size:300% 100%;animation:codexPrismBadge 5s linear infinite}
+@media(prefers-reduced-motion:reduce){.term[data-rank="EX-"] .rk,#tip[data-rank="EX-"] .rk,#tip[data-rank="EX-"]::before,.equipment-quality[data-rank="EX-"] b,.rkb[data-rank="EX-"]{animation:none}}

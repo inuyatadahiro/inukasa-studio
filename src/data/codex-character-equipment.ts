@@ -25,9 +25,9 @@ export function renderCharacterEquipment(characterId: string) {
     const quality = relic.quality ? `<span class="equipment-quality" ${r.attrs} aria-label="品质 ${esc(r.label)}${r.observation?'，'+r.observation:''}"><small>品质</small><b>${r.content}</b></span>` : '';
     return [`<a class="equipment-slot" href="/codex/entry/${encodeURIComponent(relic.id)}/" aria-label="${esc(relic.name)}${relic.quality ? ": 品质 "+esc(relic.quality) : ""}，查看武器／神器设定"><span class="equipment-copy"><span class="equipment-kind">武器 / 神器</span><span class="equipment-name-line"><strong>${esc(relic.name)}</strong>${quality}</span>${relic.qualityNote ? `<span class="equipment-rank-note">${esc(relic.qualityNote)}</span>` : ''}<span class="equipment-link-label">查看神器设定集 <span aria-hidden="true">›</span></span></span>${attribute}</a>`];
   });
-  const pending = jsonCharacterWeapons[characterId];
-  if (!slots.length && pending) {
-    slots.push(`<div class="equipment-slot" data-equipment-pending="true" aria-label="${esc(pending.name)}，神器档案待补充"><span class="equipment-copy"><span class="equipment-kind">武器 / 神器</span><span class="equipment-name-line"><strong>${esc(pending.name)}</strong></span><span class="equipment-rank-note">神器档案待补充</span></span>${getCharacterBadgeMarkup(pending.element,'equipment')}</div>`);
+  const pending = jsonCharacterWeapons[characterId] || [];
+  if (!slots.length) for (const weapon of pending) {
+    slots.push(`<div class="equipment-slot" data-equipment-pending="true" aria-label="${esc(weapon.name)}，神器档案待补充"><span class="equipment-copy"><span class="equipment-kind">武器 / 神器</span><span class="equipment-name-line"><strong>${esc(weapon.name)}</strong></span><span class="equipment-rank-note">神器档案待补充</span></span>${getCharacterBadgeMarkup(weapon.element,'equipment')}</div>`);
   }
   // Keep empty character profiles clean; add entries to this shared table when authored.
   return slots.length ? '<div class="profile-equipment" aria-label="武器与神器">'+slots.join('')+'</div>' : '';
