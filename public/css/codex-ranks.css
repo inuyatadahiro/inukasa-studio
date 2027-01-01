@@ -136,12 +136,12 @@
    Grade spelling stays intact: minor variants retain the base grade's swatch. */
 #tip{--c:var(--r-E)}
 .term[data-rank="A-"],#tip[data-rank="A"],#tip[data-rank="A-"]{--c:var(--r-A)}
-.term[data-rank="B-"],#tip[data-rank="B"],#tip[data-rank="B-"]{--c:var(--r-B)}
+.term[data-rank="B-"],.term[data-rank="B+"],.term[data-rank="B++"],#tip[data-rank="B"],#tip[data-rank="B-"],#tip[data-rank="B+"],#tip[data-rank="B++"]{--c:var(--r-B)}
 #tip[data-rank="C"]{--c:var(--r-C)}
 #tip[data-rank="A+"]{--c:var(--r-Ap)}
 #tip[data-rank="A++"]{--c:var(--r-App)}
-.rkb[data-rank="B-"]{--rc:var(--r-B)}
-.equipment-quality[data-rank="B-"] b{background:var(--r-B);color:white}
+.rkb[data-rank="B-"],.rkb[data-rank="B+"],.rkb[data-rank="B++"]{--rc:var(--r-B)}
+.equipment-quality[data-rank="B-"] b,.equipment-quality[data-rank="B+"] b,.equipment-quality[data-rank="B++"] b{background:var(--r-B);color:white}
 
 /* Ordinary finite equipment ranks share the same base swatches as terms/materials. */
 .equipment-quality[data-rank="E"] b,.equipment-quality[data-rank="E-"] b{background:var(--r-E);color:white}

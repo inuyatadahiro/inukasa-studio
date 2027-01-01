@@ -87,7 +87,7 @@ export const combatIconRegistry = {
   gathering: {label:'采集物',aliases:[]},
   rare_gathering: {label:'珍贵采集物获取概率',aliases:['获得珍贵采集物的概率','珍贵采集物的概率']},
   double_yield: {label:'双倍采集物',aliases:[]},
-  coin: {label:'铜钱',aliases:[]},
+  coin: {label:'铜钱',aliases:['铜币']},
   charge: {label:'蓄力',aliases:[]},
   weapon_switch: {label:'武器／形态切换',aliases:['切换主武器形态','武器切换','切换武器','形态切换','切刀']},
   swap: {label:'换位',aliases:[]},

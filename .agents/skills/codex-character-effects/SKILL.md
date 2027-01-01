@@ -212,3 +212,6 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 ### 设定集字体统一（2027-01-02）
 - 目录、季别人物选择、搜索、人物／神器详情使用同一 Noto CJK SC 黑体正文与控件、宋体标题和名字。公共字体为 `src/styles/codex-typography.css`，独立于首页、活动与阅读器；目录和详情采用分离、互不重叠的 Unicode 子集，文件名带内容哈希。原 327 字形旧子集不再用于设定集文字，详情不依赖 Google Fonts；原有字号、铭牌、印章、故障字、古天坛语和动效不动。
 - 每次新增公开词条或改变 UI 后先构建 Astro，再执行 `/usr/bin/python3 scripts/build/build-codex-fonts.py --check`（依赖 fontTools、Brotli、Noto CJK SC）。若缺字，执行同脚本不带 --check 重新生成全部子集及 cmap 对应 CSS，再构建并运行 `node scripts/test-codex-font-coverage.mjs`；提交字体资源及生成 CSS。GitHub Pages 构建守卫会提示缺失字形，不可绕过。只收集已构建的公开设定集与公开词典，不纳入私稿。
+
+### 二郎（2027-01-02）
+- s1-jirou 独立人物 JSON，主题 brownRed 棕红色，属性 none，边框与属性珠仍是银白色；无武器、立绘、画师时按规范留空。作者确认地名为白州湖。五项被动与拳头重击按原稿，B++ 继承 B 蓝色铭牌并保留原等级字样；B+ 亦同。铜币以铜钱现有纹章及词典展示，原文保留铜币；完美素材稀有度具体规则未给出，不与珍贵采集物混淆。当前词典仍 108 项。执行字体构建与全字形检查，再部署。
