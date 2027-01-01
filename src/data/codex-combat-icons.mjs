@@ -70,13 +70,13 @@ export const combatIconRegistry = {
   corrosion: {label:'侵蚀',aliases:['侵蚀状态']},
   escape: {label:'逃脱',aliases:[]},
   flat_reduction: {label:'固定减伤抗性',aliases:['固定减伤']},
-  // Existing authored phrases, no unapproved stand-alone rule or tooltip.
-  karma_small: {label:'业障',aliases:[],iconOnly:true},
-  wrath_fire: {label:'嗔火',aliases:[],iconOnly:true},
-  untargetable: {label:'无法选中',aliases:[],iconOnly:true},
-  final_damage: {label:'最终伤害',aliases:[],iconOnly:true},
-  counter: {label:'防反',aliases:[],iconOnly:true},
-  blink: {label:'瞬移',aliases:[],iconOnly:true},
+  // New public glossary entries; unresolved parameters are not invented.
+  karma_small: {label:'业障',aliases:[]},
+  wrath_fire: {label:'嗔火',aliases:[]},
+  untargetable: {label:'无法选中',aliases:[]},
+  final_damage: {label:'最终伤害',aliases:[]},
+  counter: {label:'防反',aliases:[]},
+  blink: {label:'瞬移',aliases:[]},
   // Reserved source assets: karma (large), annihilate, collapse, attribute_reverse,
   // thunder_armor, construct. Do not auto-match or invent definitions for these.
 };

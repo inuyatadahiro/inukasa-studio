@@ -70,13 +70,14 @@ assert.equal(markup('暴击之章',false),'暴击之章');
 assert.equal(markup('雷属性元素精通',false),span('雷属性元素精通','lightning'));
 assert.equal(runInNewContext(elementTextScript+'elementTextMarkup("暴击率")'),combat('暴击率','crit'));
 
-// Author-supplied batch: distinct icons and no invented glossary for new mechanics.
+// Author-supplied batch: distinct icons and linked public glossary for new mechanics.
 for(const [label,id] of [['灼烧','burn'],['中毒','poison'],['冻伤','frostbite'],['感电','shock'],['流血','bleed'],['侵蚀','corrosion'],['逃脱','escape'],['固定减伤抗性','flat_reduction']]){
  assert.match(linkedMarkup(label),new RegExp('data-glossary="'+label+'"'));
  assert.equal(markup(label),combat(label,id));
 }
 for(const [label,id] of [['业障','karma_small'],['嗔火','wrath_fire'],['无法选中','untargetable'],['最终伤害','final_damage'],['防反','counter'],['瞬移','blink']]){
- assert.equal(linkedMarkup(label),combat(label,id));
+ assert.equal(markup(label),combat(label,id));
+ assert.match(linkedMarkup(label),new RegExp('data-glossary="'+label+'"'));
  assert.equal(runInNewContext(elementTextScript+'elementTextMarkup('+JSON.stringify(label)+')'),combat(label,id));
  assert.equal(markup(label,false),label);
 }

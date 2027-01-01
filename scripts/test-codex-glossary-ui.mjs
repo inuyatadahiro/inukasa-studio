@@ -51,6 +51,18 @@ try{
   await page.goto(base+'/codex/entry/s1-shizhu-weapon/',{waitUntil:'domcontentloaded'});
   const pure=page.locator('.af-effect [data-glossary="净属性"]').first();
   await open(pure,'免疫或豁免');await dismiss();
+  await page.goto(base+'/codex/entry/s1-wuming/',{waitUntil:'domcontentloaded'});
+  const wrath=page.locator('#passives [data-glossary="嗔火"]').first();
+  await open(wrath,'固定数值的真实伤害');
+  assert.ok((await page.locator('.glossary-body').textContent()).includes('不受固定减伤影响'));
+  await act(page.locator('#codex-glossary-dialog summary'));
+  assert.match(await page.locator('.glossary-formula').textContent(),/固定数值 × 实际结算次数/);
+  await dismiss();
+  const karma=page.locator('#passives [data-glossary="业障"]').first();
+  await open(karma,'专属资源');await dismiss();
+  await page.goto(base+'/codex/entry/s1-wuming-ina-weapon/',{waitUntil:'domcontentloaded'});
+  const artifactWrath=page.locator('.af-effect [data-glossary="嗔火"]').first();
+  await open(artifactWrath,'固定数值的真实伤害');await dismiss();
   assert.deepEqual(errors,[],'runtime errors');
   console.log('PASS',mobile?'mobile touch 390×844':'desktop dark', 'inline and nested talent, formula, artifact, cache, no overflow');
   await ctx.close();
