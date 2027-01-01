@@ -27,7 +27,7 @@
     "url": "https://b23.tv/mGOihel"
   },
   "character": {
-    "portrait": "/codex/portraits/s1-wuming.png",
+    "portrait": "/codex/portraits/s1-wuming-profile.png",
     "portraitFit": "contain",
     "element": "fire",
     "name": "无名",
@@ -161,7 +161,8 @@
         "term": "beyond",
         "note": "无效果"
       }
-    ]
+    ],
+    "portraitPos": "center top"
   },
   "terms": {
     "affinity": {

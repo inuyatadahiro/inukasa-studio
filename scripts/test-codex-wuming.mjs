@@ -23,7 +23,7 @@ assert.match(html, /势竹-祟神/);
 assert.match(html, /伊那-嗤炎/);
 assert.match(html, /异铭/);
 assert.equal((html.match(/data-equipment-pending="true"/g)||[]).length,2);
-assert.match(html, /codex\/portraits\/s1-wuming.png/);
+assert.match(html, /codex\/portraits\/s1-wuming-profile.png/);
 assert.match(readFileSync('dist/codex/s1/index.html','utf8'), /s1-wuming/);
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()) new Script(m[1]);
 console.log('PASS: Wuming canonical data, independent psychic transcend, dual attributes, two equipment slots, original portrait, season route, valid scripts');

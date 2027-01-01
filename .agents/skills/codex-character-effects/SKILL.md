@@ -175,7 +175,7 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - 两个独立单色 SVG：second_crit（双星）和 second_crit_damage（空心爆裂星 + 追加符号），现在共 61 个战斗术语图标；最长词优先，不能降级为普通 crit/crit_damage。
 
 ## 无名 · 第一季紫火主题（2027-01-02）
-- `s1-wuming` 使用独立 JSON 档案，主属性 fire、副属性 none；主题 purpleFire 只给本角色的火焰背光与登场层着色，不改变原画、属性珠、武器属性或其他人物。原月夜立绘复用已授权卡牌素材，画师异铭及原始链接；本人名字、读音、印章、台词、天赋原文仅按作者本次公开档案呈现。
+- `s1-wuming` 使用独立 JSON 档案，主属性 fire、副属性 none；主题 purpleFire 只给本角色的火焰背光与登场层着色，不改变原画、属性珠、武器属性或其他人物。原月夜立绘复用已授权卡牌素材；详情头像裁除卡牌纵向扩图的底部 334px，保留原图独立文件及 1060×1150 裁切版，不重绘；画师异铭及原始链接；本人名字、读音、印章、台词、天赋原文仅按作者本次公开档案呈现。
 - `域外生命` 为 EX∞超越，rankEffect 明确为 psychic；独立精神属性效果及超越扫光，不因角色主属性自动变火。EX- 保留原文品阶，使用普通 EX 分支的低饱和虹彩，不添加 EX++ 扫光。
 - 变体武器「势竹-祟神」「伊那-嗤炎」分别使用 minghui、fire。尚未录入这两个变体的独立神器档案，仅显示两张已知名称与属性的待补充武器槽，不擅自链接其他时间线神器或推断品质。新 JSON 支持有序 secondaryElements、artist 和 weapons 数组，旧单武器数据继续兼容。
 - 发布前运行 `node scripts/test-codex-wuming.mjs`、`node scripts/test-character-badges.mjs`、`node scripts/test-codex-wuqing.mjs`、`node scripts/test-codex-palu.mjs`。未获作者公开授权的世界线及结局不写入源码。
