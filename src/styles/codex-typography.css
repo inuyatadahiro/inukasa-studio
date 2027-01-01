@@ -1,0 +1,22 @@
+/* Scoped to codex catalog/search and dossier pages; same Noto CJK SC
+   Song/Mincho title + sans UI scheme as the homepage, with codex glyphs. */
+@import './codex-font-faces.css';
+
+body.codex-typography {
+  --codex-sans: 'Inukasa Codex Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --codex-serif: 'Inukasa Codex Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans: var(--codex-sans);
+  --font-serif: var(--codex-serif);
+  --font-display: var(--codex-serif);
+  --font-body: var(--codex-sans);
+  --font-mono: 'IBM Plex Mono', 'Inukasa Codex Sans SC', ui-monospace, Consolas, monospace;
+  font-family: var(--codex-sans);
+}
+body.codex-typography :is(button, input, select, textarea, .navitem, .topbar__user-name, .back, .cat, .crumb a, .season__badge, .season__lock, .season__cat, .results__empty, .codex-glossary-close) {
+  font-family: var(--codex-sans);
+}
+/* Explicit titles/names keep their designed serif families. No global sizing
+   changes and no override for the author's alternate scripts or rank glyphs. */
+body.codex-typography :is(.head__title,.group__title,.item__name,.main__title,.season__name,.results__name) {
+  font-family: var(--codex-serif);
+}

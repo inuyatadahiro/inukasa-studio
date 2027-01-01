@@ -208,3 +208,7 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 
 ### 言灵·天行健书（2027-01-02）
 - 菅旬神器 s1-sugawara-shun-tianxing-weapon 独立 JSON、A++、明晦、书籍，与人物双向链接。传承记录为单条作者叙事，`timeline[].narrative` 可使用帕鲁同款故障字 `⟦原字|原字⟧` 语法；只有作者指定的首尾两段应用 RGB 三层裁切，普通连接文字不变。无明确备用字不得猜测。共享 glitchMarkup/glitchCss、离屏暂停与减少动态效果；不另做文字特效或虚构传承人链接。
+
+### 设定集字体统一（2027-01-02）
+- 目录、季别人物选择、搜索、人物／神器详情使用同一 Noto CJK SC 黑体正文与控件、宋体标题和名字。公共字体为 `src/styles/codex-typography.css`，独立于首页、活动与阅读器；目录和详情采用分离、互不重叠的 Unicode 子集，文件名带内容哈希。原 327 字形旧子集不再用于设定集文字，详情不依赖 Google Fonts；原有字号、铭牌、印章、故障字、古天坛语和动效不动。
+- 每次新增公开词条或改变 UI 后先构建 Astro，再执行 `/usr/bin/python3 scripts/build/build-codex-fonts.py --check`（依赖 fontTools、Brotli、Noto CJK SC）。若缺字，执行同脚本不带 --check 重新生成全部子集及 cmap 对应 CSS，再构建并运行 `node scripts/test-codex-font-coverage.mjs`；提交字体资源及生成 CSS。GitHub Pages 构建守卫会提示缺失字形，不可绕过。只收集已构建的公开设定集与公开词典，不纳入私稿。

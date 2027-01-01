@@ -20,6 +20,8 @@ jobs:
       - uses: withastro/action@v3
         env:
           PUBLIC_API_BASE: ${{ vars.API_BASE }}
+      - name: Verify published codex glyph coverage
+        run: node scripts/test-codex-font-coverage.mjs
   deploy:
     needs: build
     runs-on: ubuntu-latest
