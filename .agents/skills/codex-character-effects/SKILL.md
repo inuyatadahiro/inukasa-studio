@@ -179,3 +179,5 @@ description: 为犬笠工作室《大愿陟遐》设定集维护角色、神器�
 - `域外生命` 为 EX∞超越，rankEffect 明确为 psychic；独立精神属性效果及超越扫光，不因角色主属性自动变火。EX- 保留原文品阶，使用普通 EX 分支的低饱和虹彩，不添加 EX++ 扫光。
 - 变体武器「势竹-祟神」「伊那-嗤炎」分别使用 minghui、fire。尚未录入这两个变体的独立神器档案，仅显示两张已知名称与属性的待补充武器槽，不擅自链接其他时间线神器或推断品质。新 JSON 支持有序 secondaryElements、artist 和 weapons 数组，旧单武器数据继续兼容。
 - 发布前运行 `node scripts/test-codex-wuming.mjs`、`node scripts/test-character-badges.mjs`、`node scripts/test-codex-wuqing.mjs`、`node scripts/test-codex-palu.mjs`。未获作者公开授权的世界线及结局不写入源码。
+
+- 无名技能组（作者最新原文）：独立「嗤杀剑」「祟神刀」两张普攻技能卡，CD 0 秒，逐段与防反成功／失败／无攻击分支原文完整录入，不再使用「参考被动」占位。域外生命 EX∞ 精神铭牌须保留真正精神 shader 并提供可辨识的紫绿发光底色与小型越框竖瞳、荧光触须；无 WebGL2 时仍显示眼和触须，超越扫光限于铭牌面内。此规范仅适用于明确 rankEffect 为 psychic 的 EX∞，不得改变人物属性珠及其他来源品阶。
