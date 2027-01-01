@@ -15,6 +15,7 @@ assert.equal(parseRank(d.terms['spirit-blade'].rank).base,'EX—未知');
 assert.equal(d.terms['beyond-product'].rankEffect,'psychic');
 assert.equal(rankPresentation(d.terms['beyond-product'].rank,'psychic',{psychic:'fx'}).variant,'sweep');
 assert.match(d.terms.unreachable.desc,/每点业障提升5%最终伤害/);
+assert.match(d.terms.unreachable.desc,/仅在双魂共鸣期间击杀敌人时获得1点业障/);
 assert.match(d.terms.unreachable.desc,/承受空间属性伤害时增加20%（负面效果）/);
 const html=readFileSync('dist/codex/entry/s1-wuming-shizhu-weapon/index.html','utf8');
 assert.match(html,/s1-wuming/);assert.match(html,/七支之剑/);assert.match(html,/永远无法抵达的境界/);

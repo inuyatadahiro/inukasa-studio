@@ -9,6 +9,8 @@ for(const [alias,key] of Object.entries(glossaryLookup)){assert.ok(names.has(key
 const wrath=glossaryEntries.find(e=>e.name==='嗔火');
 assert.match(wrath.summary,/固定数值的真实伤害/);
 assert.match(wrath.summary,/不受固定减伤影响/);
+assert.match(wrath.summary,/可直接致死/);
+assert.match(glossaryEntries.find(e=>e.name==='业障').summary,/仅双魂共鸣期间击杀敌人获得1点业障/);
 assert.match(wrath.formula,/固定数值 × 实际结算次数/);
 assert.match(glossaryEntries.find(e=>e.name==='固定减伤抗性').summary,/真实伤害不受影响/);
 assert.match(glossaryEntries.find(e=>e.name==='固定减伤抗性').formula,/max\(0, 原始伤害 − 固定减伤\)/);

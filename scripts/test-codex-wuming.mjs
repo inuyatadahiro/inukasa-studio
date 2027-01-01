@@ -18,6 +18,8 @@ assert(data.character.skills.every(s=>s.kind==='普攻，CD0秒'));
 assert.match(data.character.skills[0].desc,/第7段：捏爆黑火击飞敌人/);
 for(const branch of ['防反成功','防反失败','无被攻击'])assert(data.character.skills[1].desc.includes(branch));
 assert(!data.character.skills.some(s=>s.desc==='参考被动'));
+assert.match(data.terms.dual.desc,/仅在双魂共鸣期间击杀敌人时获得1点业障/);
+assert.equal(data.character.passives.find(p=>p.term==='dual').note,data.terms.dual.desc);
 assert.deepEqual(data.weapons.map(w=>w.element),['minghui','fire']);
 const html=readFileSync('dist/codex/entry/s1-wuming/index.html','utf8');
 assert(html.includes('--character-accent:#70428e'));
