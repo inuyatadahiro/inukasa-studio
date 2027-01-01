@@ -77,7 +77,8 @@ export const combatIconRegistry = {
   final_damage: {label:'最终伤害',aliases:[]},
   counter: {label:'防反',aliases:[]},
   blink: {label:'瞬移',aliases:[]},
-  // Reserved source assets: karma (large), annihilate, collapse, attribute_reverse,
+  annihilate: {label:'泯灭',aliases:[]},
+  // Reserved source assets: karma (large), collapse, attribute_reverse,
   // thunder_armor, construct. Do not auto-match or invent definitions for these.
 };
 export const combatIconLookup = Object.fromEntries(Object.entries(combatIconRegistry).flatMap(([id, {label, aliases}])=>[label,...aliases].map(term=>[term,id])));

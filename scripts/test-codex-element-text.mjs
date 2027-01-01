@@ -29,7 +29,7 @@ for(const type of ['passive','active','ultimate','special','physical','elemental
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:fill|stroke)="#/i);
  assert.ok(elementTextCss.includes('/codex/skill-icons/'+type+'.svg'));
 }
-assert.equal(Object.keys(combatIconRegistry).length,75);
+assert.equal(Object.keys(combatIconRegistry).length,76);
 for(const [id,{label,aliases}] of Object.entries(combatIconRegistry)){
  const svg=readFileSync('public/codex/combat-icons/'+id+'.svg','utf8');
  assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/fill="currentColor"/);assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)|(?:href|on\w+)=/i);
@@ -82,8 +82,10 @@ for(const [label,id] of [['业障','karma_small'],['嗔火','wrath_fire'],['无�
  assert.equal(markup(label,false),label);
 }
 assert.equal(markup('每点业障提升5%最终伤害'), '每点'+combat('业障','karma_small')+'提升5%'+combat('最终伤害','final_damage'));
+assert.equal(markup('斩杀、残忍击杀、泯灭'),combat('斩杀','execute')+'、'+combat('残忍击杀','brutal_kill')+'、'+combat('泯灭','annihilate'));
+assert.match(linkedMarkup('泯灭'),/data-glossary="泯灭"/);
 assert.equal(markup('免疫、逃脱、无法选中、招架、防反'),combat('免疫','immune')+'、'+combat('逃脱','escape')+'、'+combat('无法选中','untargetable')+'、'+combat('招架','parry')+'、'+combat('防反','counter'));
-for(const id of ['karma','annihilate','collapse','attribute_reverse','thunder_armor','construct']){
+for(const id of ['karma','collapse','attribute_reverse','thunder_armor','construct']){
  assert.ok(readFileSync('public/codex/combat-icons/'+id+'.svg','utf8').includes('viewBox="0 0 64 64"'));
  assert.ok(!Object.hasOwn(combatIconRegistry,id));
 }
