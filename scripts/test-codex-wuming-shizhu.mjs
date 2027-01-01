@@ -7,7 +7,7 @@ assert.equal(d.entry.name,'势竹·祟神');
 assert.equal(d.entry.quality,'EX-');
 assert.deepEqual(d.elements,['minghui']);
 assert.equal(d.states.length,1);
-assert.deepEqual(d.states[0].timeline,[{name:'未知',role:''}]);
+assert.deepEqual(d.states[0].timeline,[{name:'无名',role:'',cls:'accent'}]);
 assert.deepEqual(d.states[0].facts.at(-1),['现持有者',{link:'无名'}]);
 assert.deepEqual(d.states[0].materials,[['钨钢合金','制作龙骨与刀身','A-'],['竹与木材','制作刀鞘与护手','B']]);
 assert.deepEqual(Object.values(d.terms).map(t=>t.rank),['EX∞超越！','EX-未知','EX-未知','A++','E']);
@@ -21,4 +21,4 @@ assert.match(html,/s1-wuming/);assert.match(html,/七支之剑/);assert.match(ht
 assert.match(html,/codex-rank-psychic-source/);assert.match(html,/psychic/);
 assert.match(readFileSync('dist/codex/s1/index.html','utf8'),/s1-wuming-shizhu-weapon/);
 for(const s of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(s[1].trim())new Script(s[1]);
-console.log('PASS: independent Wuming Shizhu record, canonical text, mixed pending/linked weapon, explicit psychic transcend, unknown grades and timeline');
+console.log('PASS: independent Wuming Shizhu record, canonical text, mixed pending/linked weapon, explicit psychic transcend, unknown grades and corrected holder timeline');

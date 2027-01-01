@@ -99,8 +99,9 @@
       "timelineSubtitle": "传承记录",
       "timeline": [
         {
-          "name": "未知",
-          "role": ""
+          "name": "无名",
+          "role": "",
+          "cls": "accent"
         }
       ]
     }
