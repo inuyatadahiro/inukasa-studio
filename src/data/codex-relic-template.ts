@@ -14,6 +14,8 @@ import inaWeaponData from './codex-lore/ina-weapon-data.js?raw';
 import akashaWeaponData from './codex-lore/akasha-weapon-data.js?raw';
 import featherArtifact from './codex-lore/s1-haishihagiri-weapon.json';
 import shizhuArtifact from './codex-lore/s1-shizhu-weapon.json';
+import wumingShizhuArtifact from './codex-lore/s1-wuming-shizhu-weapon.json';
+import wumingInaArtifact from './codex-lore/s1-wuming-ina-weapon.json';
 import type { CharacterElement } from './codex-character-effects';
 
 /** New artifacts can be pure JSON, with authored links and shared term references.
@@ -45,6 +47,8 @@ const publishedArtifactData: Record<string,{data:string, elements: CharacterElem
   // Author approved the full JSON record, 2026-12-25 JST.
   's1-haishihagiri-weapon': {data:jsonArtifactScript(featherArtifact),elements:featherArtifact.elements as CharacterElement[]},
   's1-shizhu-weapon': {data:jsonArtifactScript(shizhuArtifact),elements:shizhuArtifact.elements as CharacterElement[]},
+  's1-wuming-shizhu-weapon': {data:jsonArtifactScript(wumingShizhuArtifact),elements:wumingShizhuArtifact.elements as CharacterElement[]},
+  's1-wuming-ina-weapon': {data:jsonArtifactScript(wumingInaArtifact),elements:wumingInaArtifact.elements as CharacterElement[]},
 };
 const script = (code: string) => '<script>' + code.replace(/<\/script/gi,'<\\/script') + '</script>';
 

@@ -1,0 +1,165 @@
+{
+  "entry": {
+    "id": "s1-wuming-ina-weapon",
+    "season": "s1",
+    "category": "relic",
+    "name": "伊那·嗤炎",
+    "quality": "EX-",
+    "alias": [
+      "イナ・シエン",
+      "嗤杀之剑",
+      "伊那-嗤炎"
+    ],
+    "summary": "无名常佩戴在腰间的刀，刀身赤红萦绕着淬火般的赤红色。",
+    "unlocked": true,
+    "tags": [
+      "神器",
+      "火",
+      "打刀"
+    ]
+  },
+  "elements": [
+    "fire"
+  ],
+  "states": [
+    {
+      "key": "current",
+      "stateTag": "当前状态",
+      "label": "打刀",
+      "element": "fire",
+      "seal": "嗤",
+      "ghost": "伊那·嗤炎",
+      "glow": "214,56,95",
+      "kana": "イナ・シエン",
+      "aliases": [
+        "嗤杀之剑"
+      ],
+      "image": "",
+      "artist": "",
+      "facts": [
+        [
+          "铸造者",
+          "未知"
+        ],
+        [
+          "产地",
+          "疑似东之国伊津地区"
+        ],
+        [
+          "材质",
+          "钢铁合金，灾兽原核·火（EX∞超越！ 火属性）"
+        ],
+        [
+          "现持有者",
+          {
+            "link": "无名"
+          }
+        ]
+      ],
+      "specs": [
+        [
+          "尺寸",
+          "105cm",
+          false
+        ],
+        [
+          "类型",
+          "打刀",
+          false
+        ],
+        [
+          "外观",
+          "刀身散发淬火般的火光，高温灼烧空气中的杂质，挥刀时带动一圈火焰，甚至可以震动空气中的粒子，凭空创造出火焰。",
+          false
+        ]
+      ],
+      "traitKeys": [
+        "magatsu-blade",
+        "unloved-hiruko",
+        "his-memento",
+        "beyond-object",
+        "hundred-wars"
+      ],
+      "materials": [
+        [
+          "钢铁合金",
+          "刀身本体",
+          "A-"
+        ],
+        [
+          "火之灾兽的原核",
+          "未知",
+          "EX∞超越！",
+          "fire"
+        ]
+      ],
+      "materialsSubtitle": "构成神器的材料",
+      "legend": [
+        "未知"
+      ],
+      "timelineSubtitle": "传承记录",
+      "timeline": [
+        {
+          "name": "无名",
+          "role": "",
+          "cls": "accent"
+        }
+      ]
+    }
+  ],
+  "terms": {
+    "magatsu-blade": {
+      "name": "祸津凭依·刀",
+      "rank": "EX-未知",
+      "kind": "附带词条",
+      "desc": "攻击造成火属性伤害，且赋予敌人嗔火 使其受到的火焰伤害增加20%",
+      "effects": [
+        [
+          "嗔火：敌人受到的火焰伤害",
+          "增加20%"
+        ]
+      ]
+    },
+    "unloved-hiruko": {
+      "name": "不被宠爱的蛭子",
+      "rank": "EX++超越！",
+      "kind": "附带词条",
+      "desc": "三速降低30%（负面效果）每次施放嗤炎斩扣除最大生命值5%的生命值",
+      "effects": [
+        [
+          "三速（负面效果）",
+          "降低30%"
+        ],
+        [
+          "每次施放嗤炎斩扣除生命值",
+          "最大生命值5%"
+        ]
+      ]
+    },
+    "his-memento": {
+      "name": "他的形見",
+      "rank": "E-",
+      "kind": "附带词条",
+      "desc": "无效果"
+    },
+    "beyond-object": {
+      "name": "域外之物",
+      "rank": "EX∞超越！",
+      "kind": "附带词条",
+      "desc": "无效果",
+      "rankEffect": "psychic"
+    },
+    "hundred-wars": {
+      "name": "千百战争",
+      "rank": "A++",
+      "kind": "附带词条",
+      "desc": "基础攻击力增加50点。",
+      "effects": [
+        [
+          "基础攻击力",
+          "增加50点"
+        ]
+      ]
+    }
+  }
+}

@@ -37,5 +37,5 @@ export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [r
 export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => {
   const weapons = 'weapons' in record ? record.weapons : ('weapon' in record && record.weapon ? [record.weapon] : []);
   return weapons.length ? [[record.entry.id, weapons]] : [];
-})) as Record<string, {name:string; element:CharacterElement}[]>;
+})) as Record<string, {name:string; element:CharacterElement; relicId?:string}[]>;
 

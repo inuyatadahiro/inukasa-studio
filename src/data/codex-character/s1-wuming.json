@@ -337,7 +337,7 @@
     },
     "beyond": {
       "name": "域外生命",
-      "rank": "EX∞超越",
+      "rank": "EX∞超越！",
       "kind": "天赋",
       "desc": "无效果",
       "effects": [],
@@ -346,12 +346,14 @@
   },
   "weapons": [
     {
-      "name": "势竹-祟神",
-      "element": "minghui"
+      "name": "势竹·祟神",
+      "element": "minghui",
+      "relicId": "s1-wuming-shizhu-weapon"
     },
     {
-      "name": "伊那-嗤炎",
-      "element": "fire"
+      "name": "伊那·嗤炎",
+      "element": "fire",
+      "relicId": "s1-wuming-ina-weapon"
     }
   ]
 }
