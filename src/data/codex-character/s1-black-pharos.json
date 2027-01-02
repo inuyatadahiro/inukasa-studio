@@ -1,0 +1,204 @@
+{
+  "entry": {
+    "id": "s1-black-pharos",
+    "season": "s1",
+    "category": "character",
+    "name": "黑·法洛斯",
+    "alias": [
+      "ブラック・ファロス",
+      "永恒的契约"
+    ],
+    "summary": "永恒的契约。",
+    "unlocked": true,
+    "tags": [
+      "人物",
+      "暗"
+    ]
+  },
+  "theme": "abyssPurple",
+  "effect": "dark",
+  "tiantan": true,
+  "character": {
+    "portrait": "",
+    "element": "dark",
+    "name": "黑·法洛斯",
+    "kana": "ブラック・ファロス",
+    "epithet": "永恒的契约",
+    "epithetGlitch": true,
+    "seal": "Fa",
+    "quote": "dohi wa em, do kazuri de.\ntari wa em, ro dohi de.",
+    "facts": [
+      [
+        "性别",
+        "Pu"
+      ],
+      [
+        "种族",
+        "ShiYut"
+      ],
+      [
+        "生日",
+        "四月二十二"
+      ],
+      [
+        "年龄",
+        "652岁"
+      ],
+      [
+        "身高",
+        "1MeTa8cm"
+      ],
+      [
+        "体重",
+        "135Zin"
+      ],
+      [
+        "血型",
+        "AB"
+      ],
+      [
+        "出身",
+        "ShiYut"
+      ],
+      [
+        "所属",
+        "HozuTanho"
+      ],
+      [
+        "阵营",
+        "hozu tanho no shin"
+      ]
+    ],
+    "factDisplay": {
+      "生日": "4:22"
+    },
+    "stats": [
+      {
+        "k": "atk",
+        "n": "攻击力",
+        "v": null
+      },
+      {
+        "k": "def",
+        "n": "防御力",
+        "v": null
+      },
+      {
+        "k": "spd",
+        "n": "速度",
+        "v": null
+      },
+      {
+        "k": "mag",
+        "n": "耐力",
+        "v": null
+      },
+      {
+        "k": "luk",
+        "n": "幸运",
+        "v": null
+      },
+      {
+        "k": "tec",
+        "n": "智力",
+        "v": null
+      }
+    ],
+    "likes": {
+      "喜欢": [
+        "█████████"
+      ],
+      "讨厌": [
+        "███████████████"
+      ],
+      "爱好": [
+        "█████"
+      ]
+    },
+    "bio": [
+      "早在██████████的██████没有██████████存在于██████████的██████████中█████。"
+    ],
+    "skills": [
+      {
+        "ico": "",
+        "name": "ShiYut",
+        "kind": "当前剧情线",
+        "terms": [],
+        "desc": ""
+      }
+    ],
+    "passives": [
+      {
+        "term": "hozu",
+        "note": "ShiYut"
+      },
+      {
+        "term": "sadohi",
+        "note": "KoWa KaLuTuAn no TaKi Me WaKaYu.\nKoWa ShiRo no YaRiO YoWa em, TaMaRi no NaRi YoBuWan, ToMi no Shin!\nTaMaRi wa Do FoTa ShiToKuRa ni KiWaI! ToKiTaOii!!!"
+      },
+      {
+        "term": "tamaki",
+        "note": "GiRuDo… Me NoRoi. SaIKuReDo wa Zu no TaMaKi.\nMoRi KaRa, KoWa GiRuKen DaNo, YoKun DaNo! MeZuWaza no Tame!\nKaLuTuAn! KoWa KaKuMa, TaMaRi no KeWa MoTsuKa!"
+      },
+      {
+        "term": "rapurasu",
+        "note": "ShiYut"
+      },
+      {
+        "term": "datao",
+        "note": "shiyut"
+      },
+      {
+        "term": "kotari",
+        "note": "ShiYut"
+      }
+    ]
+  },
+  "terms": {
+    "hozu": {
+      "name": "hozu tanho no shin",
+      "rank": "EX++",
+      "kind": "天赋",
+      "desc": "ShiYut",
+      "effects": []
+    },
+    "sadohi": {
+      "name": "SaDoHi · YoRoZunaToSaTaKiZa",
+      "rank": "EX∞超越！",
+      "kind": "天赋",
+      "desc": "KoWa KaLuTuAn no TaKi Me WaKaYu.\nKoWa ShiRo no YaRiO YoWa em, TaMaRi no NaRi YoBuWan, ToMi no Shin!\nTaMaRi wa Do FoTa ShiToKuRa ni KiWaI! ToKiTaOii!!!",
+      "effects": [],
+      "rankEffect": "psychic"
+    },
+    "tamaki": {
+      "name": "Hi No TaMaKi",
+      "rank": "EX∞超越！",
+      "kind": "天赋",
+      "desc": "GiRuDo… Me NoRoi. SaIKuReDo wa Zu no TaMaKi.\nMoRi KaRa, KoWa GiRuKen DaNo, YoKun DaNo! MeZuWaza no Tame!\nKaLuTuAn! KoWa KaKuMa, TaMaRi no KeWa MoTsuKa!",
+      "effects": [],
+      "rankEffect": "light"
+    },
+    "rapurasu": {
+      "name": "YoRoZu na RaPuRaSu no Ma",
+      "rank": "EX",
+      "kind": "天赋",
+      "desc": "ShiYut",
+      "effects": []
+    },
+    "datao": {
+      "name": "DaTaO na Shin!!! DaTaO na DaNo!!!",
+      "rank": "EX++",
+      "kind": "天赋",
+      "desc": "shiyut",
+      "effects": []
+    },
+    "kotari": {
+      "name": "KoTari no InoChi",
+      "rank": "EX∞超越！",
+      "kind": "特殊能力",
+      "desc": "ShiYut",
+      "effects": [],
+      "rankEffect": "psychic"
+    }
+  }
+}

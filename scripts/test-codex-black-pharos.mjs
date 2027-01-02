@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Script,createContext,runInContext} from 'node:vm';
+const d=JSON.parse(readFileSync('src/data/codex-character/s1-black-pharos.json','utf8'));
+assert.equal(d.entry.name,'黑·法洛斯');assert.equal(d.character.kana,'ブラック・ファロス');
+assert.equal(d.theme,'abyssPurple');assert.equal(d.effect,'dark');assert.equal(d.tiantan,true);
+assert.equal(d.character.epithet,'永恒的契约');assert.equal(d.character.epithetGlitch,true);
+assert.equal(d.character.seal,'Fa');
+assert.equal(d.character.quote,'dohi wa em, do kazuri de.\ntari wa em, ro dohi de.');
+assert.equal(d.character.facts.find(f=>f[0]==='生日')[1],'四月二十二');
+assert.equal(d.character.factDisplay['生日'],'4:22');
+assert.equal(d.character.facts.find(f=>f[0]==='身高')[1],'1MeTa8cm');
+assert.equal(d.character.facts.find(f=>f[0]==='体重')[1],'135Zin');
+assert.deepEqual(d.character.stats.map(s=>s.v),Array(6).fill(null));
+assert.deepEqual(Object.values(d.terms).map(t=>t.rank),['EX++','EX∞超越！','EX∞超越！','EX','EX++','EX∞超越！']);
+assert.equal(d.terms.sadohi.rankEffect,'psychic');assert.equal(d.terms.tamaki.rankEffect,'light');
+assert.equal(d.terms.kotari.kind,'特殊能力');assert.equal(d.terms.kotari.rankEffect,'psychic');
+assert.equal(d.character.skills[0].name,'ShiYut');assert.equal(d.character.skills[0].desc,'');
+for(const p of d.character.passives)assert.equal(p.note,d.terms[p.term].desc);
+const html=readFileSync('dist/codex/entry/s1-black-pharos/index.html','utf8');
+assert.match(html,/--character-accent:#5a307e/);
+assert.match(html,/class="codex-element-fx" data-effect="dark"/);
+assert.match(html,/tiantan.css\?v=4/);
+assert.match(html,/font-family:'InuryuScript'/);
+assert.match(readFileSync('dist/codex/s1/index.html','utf8'),/s1-black-pharos/);
+for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Script(m[1]);
+const hexScript=html.match(/const SVGNS = [\s\S]*?(?=\/\* ============ 词条提示框)/)[0];
+function node(tag){return {tag,attrs:{},children:[],dataset:{},textContent:'',setAttribute(k,v){this.attrs[k]=String(v)},appendChild(x){this.children.push(x)}}}
+for(const reduce of [false,true]){
+ const root=node('svg'),ctx=createContext({CHARACTER:d.character,$:()=>root,document:{createElementNS:(ns,t)=>node(t)},window:{matchMedia:()=>({matches:reduce})}});
+ runInContext(hexScript+'buildHex();drawHex();',ctx);
+ assert.equal(root.dataset.statState,'unknown');
+ assert.match(root.attrs['aria-label'],/六项能力值均无法观测/);
+ const all=n=>[n,...n.children.flatMap(all)],nodes=all(root);
+ assert.equal(nodes.filter(n=>n.tag==='circle').length,0);
+ assert.equal(nodes.filter(n=>n.tag==='animate').length,reduce?0:2);
+ assert.ok(nodes.some(n=>n.textContent==='无法观测'));
+ assert.equal(nodes.filter(n=>n.textContent==='?¿?').length,6);
+ assert.ok(nodes.every(n=>!Object.values(n.attrs).some(v=>v.includes('NaN'))));
+}
+console.log('PASS: exact TianTan source, birth display, six unobserved values, decorative jumping graph, reduced motion, explicit ranks.');

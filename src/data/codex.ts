@@ -4,6 +4,7 @@
  * 时间线随季变化：主角会长大，所以每季有自己的年份。
  */
 
+import blackPharosCharacter from './codex-character/s1-black-pharos.json';
 import sergeiCharacter from './codex-character/s1-sergei.json';
 import makiriCharacter from './codex-character/s1-makiri.json';
 import woldCharacter from './codex-character/s1-wold.json';
@@ -87,6 +88,7 @@ export const entries: CodexEntry[] = [
   woldCharacter.entry as CodexEntry,
   makiriCharacter.entry as CodexEntry,
   sergeiCharacter.entry as CodexEntry,
+  blackPharosCharacter.entry as CodexEntry,
   { id: 's1-runa', season: 's1', category: 'character', name: '露露琪亚', alias: ['ルーナ', '灰烬教派的女祭司'], summary: '灰烬教派的女祭司。', unlocked: true, tags: ['人物', '精神', '北之国', '灰烬教派'] },
   { id: 's1-ina-weapon', season: 's1', category: 'relic', name: '伊那真炎（伊那正铭）', quality: 'EX++', alias: ['伊那真炎', '伊那正铭'], summary: '忠孝的武器。详细设定待补充。', unlocked: true, tags: ['神器', '武器'] },
   featherArtifact.entry as CodexEntry,

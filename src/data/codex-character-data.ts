@@ -1,4 +1,5 @@
 /** Keep new character records as data, independent of the shared renderer. */
+import blackPharos from './codex-character/s1-black-pharos.json';
 import sergei from './codex-character/s1-sergei.json';
 import makiri from './codex-character/s1-makiri.json';
 import wold from './codex-character/s1-wold.json';
@@ -21,6 +22,7 @@ type CharacterData = {
   character: Record<string, unknown>;
   terms: Record<string, unknown>;
   secondaryElements?: string[];
+  tiantan?: boolean;
   artist?: {name:string; url?:string};
 };
 const scriptJSON = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -35,12 +37,13 @@ function parseCharacterData(data: CharacterData) {
     theme: data.theme as keyof typeof characterThemes,
     strikeEpithet: false,
     compactTerms: false,
+    tiantan: data.tiantan === true,
     secondaryElements: (data.secondaryElements || []).filter((key): key is CharacterElement => Object.prototype.hasOwnProperty.call(elementPresets,key)),
     source: 'const CHARACTER = ' + scriptJSON(data.character) + ';\nconst TERMS = ' + scriptJSON(data.terms) + ';\n',
     artist: 'document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",'+scriptJSON('<div class="artist-credit">'+credit+'</div>')+')'
   };
 }
-const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold, makiri, sergei] as const;
+const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold, makiri, sergei, blackPharos] as const;
 export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [record.entry.id, parseCharacterData(record)]));
 /** An authored name/element may precede the full artifact dossier; no invented link or grade. */
 export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => {
