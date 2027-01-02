@@ -2,6 +2,7 @@
 import palu from './codex-character/s1-palu.json';
 import wuqing from './codex-character/s1-wuqing.json';
 import wuming from './codex-character/s1-wuming.json';
+import tarou from './codex-character/s1-tarou.json';
 import jirou from './codex-character/s1-jirou.json';
 import sugawaraShun from './codex-character/s1-sugawara-shun.json';
 import type { CharacterElement } from './codex-character-effects';
@@ -33,7 +34,7 @@ function parseCharacterData(data: CharacterData) {
     artist: 'document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",'+scriptJSON('<div class="artist-credit">'+credit+'</div>')+')'
   };
 }
-const records = [palu, wuqing, sugawaraShun, jirou, wuming] as const;
+const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming] as const;
 export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [record.entry.id, parseCharacterData(record)]));
 /** An authored name/element may precede the full artifact dossier; no invented link or grade. */
 export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => {
