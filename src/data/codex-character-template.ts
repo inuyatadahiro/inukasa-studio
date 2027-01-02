@@ -23,8 +23,18 @@ export function renderCodexCharacter(id: string, season: string) {
   const rankFx = Object.fromEntries((Object.keys(elementPresets) as CharacterElement[]).map(key=>[key,getRankFxMarkup('EX∞',key)]));
   const scripts = '<script>const PROFILE = ' + options + ';\n' + profile.source + rankSystemScript + elementTextScript + 'const RANK_FX = ' + JSON.stringify(rankFx) + ';\n' + 'const glitchMarkup = ' + glitchMarkup.toString() + ';\n' + runtime + '</script><script>' + profile.artist + '</script>' + (effect.script ? '<script>' + effect.script + '</script>' : '') + '<script>' + badge.script + '</script>';
   const tiantanCss = `
-.codex-tiantan{font-family:'InuryuScript',var(--font-body),serif!important;letter-spacing:0;word-spacing:-.16em;font-size:1.32em;font-weight:400;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+.codex-tiantan{font-family:'InuryuScript',var(--font-body),serif!important;letter-spacing:0;word-spacing:-.12em;font-size:clamp(13px,3.55vw,16.5px);font-weight:400;white-space:normal;overflow-wrap:anywhere;line-height:1.36}
+#cquote .codex-tiantan{white-space:pre-line}
 #seal .codex-tiantan{font-size:1em;line-height:1}
+.prow p:has(.codex-tiantan){line-height:1.36}
+.prow p .codex-tiantan{display:block;white-space:normal;line-height:1.36;word-break:normal}
+.term:has(.codex-tiantan){min-height:32px;max-width:100%;align-items:stretch}
+.term:has(.codex-tiantan) .rk{flex:0 0 auto;white-space:nowrap}
+.term:has(.codex-tiantan) .nm{display:flex;align-items:center;min-width:0;padding:4px 9px;gap:4px}
+.term .nm .codex-tiantan{min-width:0;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+.term:has(.codex-tiantan) .codex-hidden-passive{flex:0 0 auto;margin:0}
+#tip .codex-tiantan{white-space:normal;line-height:1.36}
+@media(max-width:520px){.term:has(.codex-tiantan) .nm{padding-inline:6px}.term:has(.codex-tiantan) .rk{padding-inline:6px}}
 #hex[data-stat-state="unknown"] .shape{fill:var(--hex-fill);stroke-dasharray:4 2;stroke-width:2.6}
 #hex[data-stat-state="unknown"] .unknown-echo{fill:none;stroke:#9a64e5;opacity:.6;stroke-width:1.4;stroke-dasharray:2 4;pointer-events:none}
 #hex[data-stat-state="unknown"] .val,#hex[data-stat-state="unknown"] .core{text-shadow:1px 0 #c05ba8,-1px 0 #5d76d7}
