@@ -24,6 +24,7 @@ const extras = {
   '冻伤状态':'冻伤','灼烧状态':'灼烧','感电状态':'感电','中毒状态':'中毒',
   '流血状态':'流血','侵蚀状态':'侵蚀','时空定格':'凝滞',
   '多子技能':'多子技能（特殊技能）',
+  '异常状态':'异常状态','异常':'异常状态',
   '冷却缩减':'冷却时间','固定减伤抗性':'固定减伤抗性'
 };
 for (const [term,key] of Object.entries(extras)) { if (!names.has(key)) throw new Error(key); lookup[term]=key; }
