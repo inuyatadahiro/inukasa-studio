@@ -12,7 +12,8 @@
     "unlocked": true,
     "tags": [
       "人物",
-      "暗"
+      "暗",
+      "精神"
     ]
   },
   "theme": "abyssPurple",
@@ -200,5 +201,8 @@
       "effects": [],
       "rankEffect": "psychic"
     }
-  }
+  },
+  "secondaryElements": [
+    "psychic"
+  ]
 }
