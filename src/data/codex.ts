@@ -4,6 +4,7 @@
  * 时间线随季变化：主角会长大，所以每季有自己的年份。
  */
 
+import haidaCharacter from './codex-character/s1-haida.json';
 import bofukeCharacter from './codex-character/s1-bofuke.json';
 import paluCharacter from './codex-character/s1-palu.json';
 import wuqingCharacter from './codex-character/s1-wuqing.json';
@@ -75,6 +76,7 @@ export const entries: CodexEntry[] = [
   sugawaraShunCharacter.entry as CodexEntry,
   jirouCharacter.entry as CodexEntry,
   tarouCharacter.entry as CodexEntry,
+  haidaCharacter.entry as CodexEntry,
   wumingCharacter.entry as CodexEntry,
   bofukeCharacter.entry as CodexEntry,
   { id: 's1-runa', season: 's1', category: 'character', name: '露露琪亚', alias: ['ルーナ', '灰烬教派的女祭司'], summary: '灰烬教派的女祭司。', unlocked: true, tags: ['人物', '精神', '北之国', '灰烬教派'] },
