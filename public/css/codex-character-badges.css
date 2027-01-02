@@ -109,3 +109,7 @@ body:has(.profile-wrap){overflow-x:clip}
  .profile-attribute-group .profile-orb-fx-source{transform:translate(-50%,-50%) scale(.28)}
  .profile-attribute-group .profile-attribute-label{font-size:11px}
 }
+
+/* Multiple explicitly authored equipment elements use the existing orb group. */
+.equipment-slot:has(.equipment-attribute-group){grid-template-columns:minmax(0,1fr) auto}
+.profile-equipment .equipment-attribute-group .equipment-attribute{width:auto}

@@ -36,7 +36,7 @@ for(const state of states){
  assert.equal((motes[1].match(/<i>/g)||[]).length,state.element==='none'?8:4);
  assert(page.includes('data-rank="'+state.rank+'"'));
 }
-assert(html.includes('/css/codex-character-badges.css?v=6'));
+assert(html.includes('/css/codex-character-badges.css?v=7'));
 const badgeCss=readFileSync('dist/css/codex-character-badges.css','utf8');
 assert(badgeCss.includes('profile-neutral-drift') && badgeCss.includes('display:block;z-index:3'));
 assert(scripts.some(code=>code.includes('window.mountCodexAttributeBadges')&&code.includes('registerCleanup?.(dispose)')));
