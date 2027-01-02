@@ -1,4 +1,5 @@
 /** Keep new character records as data, independent of the shared renderer. */
+import makiri from './codex-character/s1-makiri.json';
 import wold from './codex-character/s1-wold.json';
 import shuiyue from './codex-character/s1-shuiyue.json';
 import haida from './codex-character/s1-haida.json';
@@ -38,11 +39,11 @@ function parseCharacterData(data: CharacterData) {
     artist: 'document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",'+scriptJSON('<div class="artist-credit">'+credit+'</div>')+')'
   };
 }
-const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold] as const;
+const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold, makiri] as const;
 export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [record.entry.id, parseCharacterData(record)]));
 /** An authored name/element may precede the full artifact dossier; no invented link or grade. */
 export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => {
   const weapons = 'weapons' in record ? record.weapons : ('weapon' in record && record.weapon ? [record.weapon] : []);
   return weapons.length ? [[record.entry.id, weapons]] : [];
-})) as Record<string, {name:string; element:CharacterElement; secondaryElements?:CharacterElement[]; relicId?:string}[]>;
+})) as Record<string, {name:string; element:CharacterElement; secondaryElements?:CharacterElement[]; relicId?:string; state?:'lost'}[]>;
 

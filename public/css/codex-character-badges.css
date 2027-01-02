@@ -113,3 +113,10 @@ body:has(.profile-wrap){overflow-x:clip}
 /* Multiple explicitly authored equipment elements use the existing orb group. */
 .equipment-slot:has(.equipment-attribute-group){grid-template-columns:minmax(0,1fr) auto}
 .profile-equipment .equipment-attribute-group .equipment-attribute{width:auto}
+
+/* Holder-relative lost equipment, independent of artifact rank or elemental identity. */
+.equipment-slot[data-equipment-state="lost"]{border:1px dashed var(--muted);border-left:3px dashed var(--muted);color:var(--muted);background:color-mix(in srgb,var(--surface) 84%,var(--muted));box-shadow:none}
+.equipment-slot[data-equipment-state="lost"] .equipment-lost-label{padding:3px 7px;border:1px dashed currentColor;font-size:12px;font-weight:700;line-height:1.4;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+.equipment-slot[data-equipment-state="lost"] .equipment-attribute{filter:grayscale(.85);opacity:.72}
+.equipment-slot[data-equipment-state="lost"] .equipment-link-label{color:var(--muted)}
+.equipment-slot[data-equipment-state="lost"]:hover,.equipment-slot[data-equipment-state="lost"]:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--surface) 91%,var(--muted))}
