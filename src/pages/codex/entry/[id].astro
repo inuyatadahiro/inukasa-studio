@@ -16,7 +16,7 @@ const relic = renderCodexRelic(entry);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>{entry.name}｜设定集 — 犬笠工作室</title>
+  <title>{`${entry.name}｜设定集 — 犬笠工作室`}</title>
   <meta name="description" content={entry.unlocked ? entry.summary || entry.name : '词条未解锁'} />
   <link rel="icon" href="/favicon.ico" />
   {character && <style is:inline set:html={character.css} />}
