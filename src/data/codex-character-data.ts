@@ -1,4 +1,5 @@
 /** Keep new character records as data, independent of the shared renderer. */
+import sergei from './codex-character/s1-sergei.json';
 import makiri from './codex-character/s1-makiri.json';
 import wold from './codex-character/s1-wold.json';
 import shuiyue from './codex-character/s1-shuiyue.json';
@@ -39,7 +40,7 @@ function parseCharacterData(data: CharacterData) {
     artist: 'document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",'+scriptJSON('<div class="artist-credit">'+credit+'</div>')+')'
   };
 }
-const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold, makiri] as const;
+const records = [palu, wuqing, sugawaraShun, jirou, tarou, wuming, bofuke, haida, shuiyue, wold, makiri, sergei] as const;
 export const jsonCharacterProfiles = Object.fromEntries(records.map(record => [record.entry.id, parseCharacterData(record)]));
 /** An authored name/element may precede the full artifact dossier; no invented link or grade. */
 export const jsonCharacterWeapons = Object.fromEntries(records.flatMap(record => {
