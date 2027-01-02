@@ -15,6 +15,7 @@ assert.equal(d.character.facts.find(f=>f[0]==='体重')[1],'135Zin');
 assert.deepEqual(d.character.stats.map(s=>s.v),Array(6).fill(null));
 assert.deepEqual(Object.values(d.terms).map(t=>t.rank),['EX++','EX∞超越！','EX∞超越！','EX','EX++','EX∞超越！']);
 assert.equal(d.terms.hozu.name,'HoZu TanHo No Shin');
+assert.equal(d.character.facts.find(f=>f[0]==='阵营')[1],d.terms.hozu.name);
 assert.equal(d.terms.datao.desc,'ShiYut');
 assert.equal(d.terms.sadohi.rankEffect,'psychic');assert.equal(d.terms.tamaki.rankEffect,'light');
 assert.equal(d.terms.kotari.kind,'特殊能力');assert.equal(d.terms.kotari.rankEffect,'psychic');
