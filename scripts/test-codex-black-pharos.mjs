@@ -15,6 +15,7 @@ assert.equal(d.character.facts.find(f=>f[0]==='体重')[1],'135Zin');
 assert.deepEqual(d.character.stats.map(s=>s.v),Array(6).fill(null));
 assert.deepEqual(Object.values(d.terms).map(t=>t.rank),['EX++','EX∞超越！','EX∞超越！','EX','EX++','EX∞超越！']);
 assert.equal(d.terms.hozu.name,'HoZu TanHo No Shin');
+assert.equal(d.terms.datao.desc,'ShiYut');
 assert.equal(d.terms.sadohi.rankEffect,'psychic');assert.equal(d.terms.tamaki.rankEffect,'light');
 assert.equal(d.terms.kotari.kind,'特殊能力');assert.equal(d.terms.kotari.rankEffect,'psychic');
 assert.equal(d.character.skills[0].name,'ShiYut');assert.equal(d.character.skills[0].desc,'');
@@ -26,6 +27,8 @@ assert.match(html,/profile-attribute-group/);
 assert.match(html,/精神属性/);
 assert.match(html,/tiantan.css\?v=4/);
 assert.match(html,/font-family:'InuryuScript'/);
+assert.match(html,/svg\.hex\[data-stat-state="unknown"\]\{overflow:hidden\}/);
+assert.match(html,/text-shadow:none;filter:none/);
 assert.match(html,/\.codex-tiantan\{[^}]*font-size:clamp\(18px,4\.8vw,21px\)/);
 assert.match(html,/\.term \.nm \.codex-tiantan,#tip \.th \.codex-tiantan\{[^}]*font-size:clamp\(13px,3\.55vw,16\.5px\)/);
 assert.match(html,/\.prow p \.codex-tiantan\{display:block;white-space:normal/);
@@ -43,6 +46,9 @@ for(const reduce of [false,true]){
  assert.equal(nodes.filter(n=>n.tag==='animate').length,reduce?0:2);
  assert.ok(nodes.some(n=>n.textContent==='无法观测'));
  assert.equal(nodes.filter(n=>n.textContent==='?¿?').length,6);
+const layer=root.children.find(n=>n.attrs.class==='unknown-graph-layer');
+assert.equal(layer.children.filter(n=>n.tag==='polygon').length,2);
+assert.equal(all(layer).filter(n=>n.tag==='text').length,0);
  assert.ok(nodes.every(n=>!Object.values(n.attrs).some(v=>v.includes('NaN'))));
 }
 console.log('PASS: exact TianTan source, birth display, six unobserved values, decorative jumping graph, reduced motion, explicit ranks.');
