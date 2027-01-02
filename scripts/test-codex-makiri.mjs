@@ -6,6 +6,7 @@ assert.equal(d.entry.name,'克勒特·马基里');
 assert.equal(d.character.kana,'クレット・マキリ');
 assert.equal(d.theme,'brown');assert.equal(d.effect,'space');
 assert.equal(d.character.portrait,'');
+assert.equal(d.character.facts.find(f=>f[0]==='年龄')[1],'45岁');
 assert.deepEqual(d.character.stats.map(x=>x.v),[66,66,61,50,75,70]);
 assert.deepEqual(Object.values(d.terms).map(t=>t.rank),['A','EX','EX','A++','B-','A','EX']);
 assert.equal(d.terms.mahesvara.desc,'已遗失');
