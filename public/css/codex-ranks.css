@@ -180,3 +180,20 @@
 [data-rank="EX∞"][data-rank-effect="psychic"] .rank-transcendent-sweep{transform:none;background-size:220% 100%;animation:psychic-plaque-sweep 4.2s ease-in-out infinite}
 @keyframes psychic-plaque-sweep{0%,38%{background-position:100% 0;opacity:0}43%{opacity:.8}62%{background-position:0 0;opacity:.8}68%,100%{background-position:0 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.codex-rank-psychic-source .profile-badge-fx[data-renderer="css"][data-render-error] .fx-fallback{background-image:url('/codex/rank-fx/psychic-rank-static.png')}[data-rank="EX∞"][data-rank-effect="psychic"] .rank-transcendent-sweep{display:none;animation:none}}
+
+/* Conventional minus grades: darken the original rank family; dashed
+   plaques distinguish the modifier without confusing it with an unknown grade.
+   EX variants retain their dedicated spectrum/observation treatment. */
+[data-rank="E-"]{--rank-minus:#62697a}
+[data-rank="C-"]{--rank-minus:#226a49}
+[data-rank="B-"]{--rank-minus:#24599d}
+[data-rank="A-"]{--rank-minus:#65379b}
+:is(.term,.equipment-quality,#tip):is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]){--c:var(--rank-minus)}
+:is(.term,.equipment-quality):is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]){border:1px dashed var(--rank-minus);border-image:none}
+:is(.term,.equipment-quality):is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]) :is(.rk,b),
+#tip:is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]) .th .rk,
+.rkb:is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]){background:var(--rank-minus);color:#fff}
+#tip:is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]) .th .rk,
+.rkb:is([data-rank="E-"],[data-rank="C-"],[data-rank="B-"],[data-rank="A-"]){outline:1px dashed rgba(255,255,255,.66);outline-offset:-2px}
+[data-rank="C-"][data-rank-transcendent]{--rank-particle:#b7ffd0}
+[data-rank="B-"][data-rank-transcendent]{--rank-particle:#a9d9ff}

@@ -8,7 +8,7 @@ assert.equal(infinite.base,'EX∞');assert.equal(infinite.transcendent,false);
 assert.equal(plain.variant,'');assert.equal(finite.base,'A++');assert.equal(finite.variant,'particles');
 assert.equal(over.variant,'sweep');assert.equal(over.key,'lightning');
 assert.match(over.content,/rank-transcendent-sweep/);assert.match(finite.content,/rank-transcendent-particles/);
-for(const base of ['E-','E','D','C','B','A-','A','A+','A++','EX-','EX','EX++','E-EX','EX—未知']){
+for(const base of ['E-','E','D','C-','C','B-','B','A-','A','A+','A++','EX-','EX','EX++','E-EX','EX—未知']){
  assert.equal(rankPresentation(base+'超越!').base,base);assert.equal(rankPresentation(base+'超越！').variant,'particles');assert.equal(rankPresentation(base).variant,'');
 }
 assert.equal(rankPresentation('EX∞','dark',{dark:'<i>fx</i>'}).key,'dark');
@@ -30,6 +30,15 @@ const css=readFileSync('dist/css/codex-ranks.css','utf8');
 assert.match(css,/rank-observation-float/);assert.match(css,/rank-observation-sweep/);assert.match(css,/codexPrismGlint/);
 for(const grade of ['EX-','EX','EX++','E-EX','EX—未知','EX∞']) assert.ok(css.includes(`#tip[data-rank="${grade}"] .th .rk`),`tooltip header must match actual DOM for ${grade}`);
 assert.ok(css.includes('#tip[data-rank="A-"]')&&css.includes('#tip[data-rank="B-"]'));
+for(const [grade,color] of Object.entries({'E-':'#62697a','C-':'#226a49','B-':'#24599d','A-':'#65379b'})){
+ assert.ok(css.includes('[data-rank="'+grade+'"]{--rank-minus:'+color+'}'));
+ const r=rankPresentation(grade);
+ assert.equal(r.base,grade);
+}
+assert.match(css,/border:1px dashed var\(--rank-minus\)/);
+assert.match(css,/outline:1px dashed rgba\(255,255,255,\.66\)/);
+assert.match(readFileSync('dist/codex/entry/s1-wold/index.html','utf8'),/codex-ranks\.css\?v=13/);
+
 const loreSource=readFileSync('src/data/codex-lore/lore.js','utf8');assert.doesNotMatch(loreSource,/tip\.style\.setProperty\('--c'/);assert.doesNotMatch(loreSource,/r\.base === 'EX' \?/);
 const charSource=readFileSync('dist/codex/entry/s1-wuming/index.html','utf8');assert.doesNotMatch(charSource,/tip\.style\.setProperty\("--c"/);
 for(const id of ['s1-tadataka','s1-xiaowu','s1-palu','s1-runa','s1-madagou']){
